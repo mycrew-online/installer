@@ -8,7 +8,8 @@ applications, for the current user and without administrator rights.
 | Guest | anyone, no account | SimConnect SDK tools, free for non-commercial use |
 | MyCrew account | signed in (OpenID Connect) | MyCrew itself |
 
-Status: early, with no release yet.
+Status: early. Download it from the
+[latest release](https://github.com/mycrew-online/installer/releases/latest).
 
 - **Phase one:** guest mode.
 - **Phase two:** sign-in with a MyCrew account (Microsoft Entra). The code is here,
