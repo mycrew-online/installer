@@ -58,7 +58,12 @@ type Item struct {
 	Docs        string `json:"docs,omitempty"`
 	Requires    string `json:"requires,omitempty"`
 	Licence     string `json:"licence"`
-	LicenceURL  string `json:"licenceUrl,omitempty"`
+	// Game puts it on the page of games.
+	Game bool `json:"game,omitempty"`
+	// On is what differs on another system than Windows, by GOOS, with {arch} for
+	// the processor in Asset; without an entry for it, it is not offered there.
+	On         map[string]json.RawMessage `json:"on,omitempty"`
+	LicenceURL string                     `json:"licenceUrl,omitempty"`
 }
 
 // MCP is an MCP server's entry in an assistant's settings.
@@ -72,37 +77,63 @@ var raw []byte
 
 var idPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]*$`)
 
-// Load reads the built-in catalogue and checks it.
-func Load() ([]Item, error) { return parse(raw) }
+// Load reads the built-in catalogue for a system and checks it.
+func Load(goos, goarch string) ([]Item, error) {
+	items, err := parse(raw)
+	if err != nil || goos == "windows" {
+		return items, err
+	}
+	return on(items, goos, goarch)
+}
+
+func on(items []Item, goos, goarch string) ([]Item, error) {
+	here := []Item{}
+	for _, it := range items {
+		diff, ok := it.On[goos]
+		if !ok {
+			continue
+		}
+		if err := json.Unmarshal(diff, &it); err != nil {
+			return nil, fmt.Errorf("catalog: %s on %s: %w", it.ID, goos, err)
+		}
+		it.Asset, it.On = strings.ReplaceAll(it.Asset, "{arch}", goarch), nil
+		here = append(here, it)
+	}
+	return here, check(here)
+}
 
 func parse(b []byte) ([]Item, error) {
 	var items []Item
 	if err := json.Unmarshal(b, &items); err != nil {
 		return nil, fmt.Errorf("catalog: %w", err)
 	}
+	return items, check(items)
+}
+
+func check(items []Item) error {
 	seen := map[string]bool{}
 	for _, it := range items {
 		switch {
 		case !idPattern.MatchString(it.ID) || seen[it.ID]:
-			return nil, fmt.Errorf("catalog: bad or repeated id %q", it.ID)
+			return fmt.Errorf("catalog: bad or repeated id %q", it.ID)
 		case it.Name == "" || it.Licence == "":
-			return nil, fmt.Errorf("catalog: %s needs a name and a licence", it.ID)
+			return fmt.Errorf("catalog: %s needs a name and a licence", it.ID)
 		case it.Page != "" && !strings.HasPrefix(it.Page, "http://127.0.0.1:"):
-			return nil, fmt.Errorf("catalog: %s: page must be on this computer", it.ID)
+			return fmt.Errorf("catalog: %s: page must be on this computer", it.ID)
 		case it.Community != "" && (it.Exe != "" || !idPattern.MatchString(it.Community)):
-			return nil, fmt.Errorf("catalog: %s: community must be a plain folder name, without an exe", it.ID)
+			return fmt.Errorf("catalog: %s: community must be a plain folder name, without an exe", it.ID)
 		case it.Community == "" && (it.Exe == "" || filepath.Base(it.Exe) != it.Exe):
-			return nil, fmt.Errorf("catalog: %s: exe must be a plain file name", it.ID)
+			return fmt.Errorf("catalog: %s: exe must be a plain file name", it.ID)
 		case it.Access != Guest && it.Access != Account:
-			return nil, fmt.Errorf("catalog: %s: unknown access %q", it.ID, it.Access)
+			return fmt.Errorf("catalog: %s: unknown access %q", it.ID, it.Access)
 		case it.Source == GitHub && (it.Repo == "" || it.Asset == ""):
-			return nil, fmt.Errorf("catalog: %s needs a repo and an asset", it.ID)
+			return fmt.Errorf("catalog: %s needs a repo and an asset", it.ID)
 		case it.Source == MyCrew && it.Access != Account:
-			return nil, fmt.Errorf("catalog: %s: the MyCrew API needs an account", it.ID)
+			return fmt.Errorf("catalog: %s: the MyCrew API needs an account", it.ID)
 		case it.Source != GitHub && it.Source != MyCrew:
-			return nil, fmt.Errorf("catalog: %s: unknown source %q", it.ID, it.Source)
+			return fmt.Errorf("catalog: %s: unknown source %q", it.ID, it.Source)
 		}
 		seen[it.ID] = true
 	}
-	return items, nil
+	return nil
 }

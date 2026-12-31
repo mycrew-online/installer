@@ -58,6 +58,15 @@
     },
     "docs": "https://simconnect-mcp.mrlm.net",
     "requires": "Microsoft Flight Simulator 2020 or 2024 and the SimConnect SDK for live data",
+    "on": {
+      "darwin": {
+        "asset": "simconnect-mcp_*_darwin_{arch}.tar.gz",
+        "exe": "simconnect-mcp",
+        "summary": "Lets an AI assistant read the SimConnect documentation on your Mac. The simulator itself needs Windows. Your assistant starts it: once installed, copy its settings into the assistant's MCP configuration.",
+        "requires": "an AI assistant that can use MCP servers",
+        "mcp": { "name": "simconnect", "env": { "MCP_MODE": "docs" } }
+      }
+    },
     "licence": "BSL 1.1, free for non-commercial use",
     "licenceUrl": "https://github.com/mrlm-net/simconnect-mcp/blob/main/LICENSE"
   },

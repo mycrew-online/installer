@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"time"
 
 	"github.com/mycrew-online/installer/internal/catalog"
@@ -18,6 +19,12 @@ var self = catalog.Item{
 	Source: catalog.GitHub,
 	Repo:   "mycrew-online/installer",
 	Asset:  "mycrew-installer.exe",
+}
+
+func init() {
+	if runtime.GOOS == "darwin" {
+		self.Asset = "mycrew-installer-macos.zip"
+	}
 }
 
 // selfUpdate is the version the installer should change to, "" when there is none or it

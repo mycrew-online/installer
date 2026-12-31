@@ -1,6 +1,3 @@
-// Package setup installs the installer itself, for this user only: its file in
-// the user's programs, a Start menu entry, and an entry in Windows' list of
-// installed apps, through which it is removed.
 package setup
 
 import (
@@ -18,28 +15,22 @@ import (
 
 const file = "mycrew-installer.exe"
 
-// How the running installer relates to the installed one.
-const (
-	None  = "none"  // not installed
-	Here  = "here"  // the running one is the installed one
-	Same  = "same"  // installed, and the running file is a copy of it
-	Other = "other" // another version is installed
-)
-
 // Setup installs the running program under Name.
 type Setup struct {
-	Name    string
+	Name    string // of its folder
+	Title   string // on the screen
 	Version string
 	exe     string // the running program
 	target  string
 	link    string
+	oldLink string // from before it had its title
 
 	mu    sync.Mutex
 	state string
 }
 
 // New finds the places for name.
-func New(name, version string) (*Setup, error) {
+func New(name, title, version string) (*Setup, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return nil, err
@@ -49,9 +40,10 @@ func New(name, version string) (*Setup, error) {
 		return nil, errors.New("the user's application data folders are not known")
 	}
 	s := &Setup{
-		Name: name, Version: version, exe: exe,
-		target: filepath.Join(local, "Programs", name, file),
-		link:   filepath.Join(roaming, "Microsoft", "Windows", "Start Menu", "Programs", name+".lnk"),
+		Name: name, Title: title, Version: version, exe: exe,
+		target:  filepath.Join(local, "Programs", name, file),
+		link:    filepath.Join(roaming, "Microsoft", "Windows", "Start Menu", "Programs", title+".lnk"),
+		oldLink: filepath.Join(roaming, "Microsoft", "Windows", "Start Menu", "Programs", name+".lnk"),
 	}
 	s.state = s.look()
 	return s, nil
@@ -63,6 +55,9 @@ func (s *Setup) Started() {
 	if s.State() == Here {
 		os.Remove(s.target + ".old")
 		s.register()
+		if _, err := os.Stat(s.oldLink); err == nil && s.oldLink != s.link {
+			s.shortcut()
+		}
 	}
 }
 
@@ -176,7 +171,13 @@ func (s *Setup) shortcut() error {
 	if err := os.MkdirAll(filepath.Dir(s.link), 0o755); err != nil {
 		return err
 	}
-	return makeLink(s.link, s.target, filepath.Dir(s.target), s.Name)
+	if err := makeLink(s.link, s.target, filepath.Dir(s.target), s.Title); err != nil {
+		return err
+	}
+	if s.oldLink != s.link {
+		os.Remove(s.oldLink)
+	}
+	return nil
 }
 
 func (s *Setup) key() string {
@@ -185,7 +186,7 @@ func (s *Setup) key() string {
 
 func (s *Setup) register() error {
 	for _, v := range [][3]string{
-		{"DisplayName", "REG_SZ", s.Name},
+		{"DisplayName", "REG_SZ", s.Title},
 		{"DisplayVersion", "REG_SZ", s.Version},
 		{"Publisher", "REG_SZ", "WANTED.solutions s.r.o."},
 		{"DisplayIcon", "REG_SZ", s.target},
@@ -208,6 +209,7 @@ func (s *Setup) Remove() error {
 	if err := os.Remove(s.link); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return err
 	}
+	os.Remove(s.oldLink)
 	if err := reg("delete", s.key(), "/f"); err != nil {
 		return err
 	}

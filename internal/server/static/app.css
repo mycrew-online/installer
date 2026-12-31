@@ -63,6 +63,7 @@ header button { flex: none; }
 header .small { margin-right: auto; }
 .mark { width: 35px; height: 40px; flex: none; background: var(--heading); display: grid; place-items: center; }
 .mark svg { width: 18px; stroke: var(--surface); stroke-width: 2.4; fill: none; }
+[hidden] { display: none !important; }
 h1 { margin: 0; font: 500 20px/1 Oswald, sans-serif; text-transform: uppercase; color: var(--heading); }
 
 section { padding: clamp(28px, 4vw, 48px) var(--gutter); }

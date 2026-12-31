@@ -8,16 +8,6 @@ import (
 	"unsafe"
 )
 
-// Found is a simulator on this computer that programs can talk to through
-// SimConnect.
-type Found struct {
-	Name      string `json:"name"`
-	Store     string `json:"store,omitempty"`
-	Community string `json:"community,omitempty"` // its add-on folder, MSFS only
-	Dir       string `json:"dir,omitempty"`       // its program folder, where known
-	Running   bool   `json:"running,omitempty"`
-}
-
 // Detect finds them, the newest first.
 func Detect() []Found {
 	run, _ := processes()

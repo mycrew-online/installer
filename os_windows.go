@@ -1,7 +1,6 @@
 package main
 
 import (
-	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,6 +11,12 @@ import (
 
 	"github.com/mycrew-online/installer/internal/catalog"
 )
+
+// appsBase is where the installed applications and the settings are kept.
+func appsBase() (string, error) { return os.UserCacheDir() } // %LOCALAPPDATA%
+
+// detach is for macOS.
+func detach() (bool, error) { return false, nil }
 
 func openURL(u string) error {
 	// Not "cmd /c start", which reads the & in a URL as its own.
@@ -105,25 +110,15 @@ func startConsole(exe string, args []string, dir string, show bool) error {
 	return syscall.CloseHandle(pi.Process)
 }
 
-// answers reports whether a page is served at u.
-func answers(u string) bool {
-	res, err := (&http.Client{Timeout: 2 * time.Second}).Get(u)
-	if err != nil {
-		return false
-	}
-	res.Body.Close()
-	return res.StatusCode == http.StatusOK
-}
-
 // confirm asks a yes or no question.
 func confirm(text string) bool {
 	t, err := syscall.UTF16PtrFromString(text)
 	if err != nil {
 		return false
 	}
-	title, _ := syscall.UTF16PtrFromString("MyCrew installer")
+	caption, _ := syscall.UTF16PtrFromString(title)
 	const yesNo, iconQuestion, yes = 0x4, 0x20, 6
-	r, _, _ := syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(title)), yesNo|iconQuestion)
+	r, _, _ := syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(caption)), yesNo|iconQuestion)
 	return r == yes
 }
 
@@ -133,7 +128,7 @@ func showError(text string) {
 	if err != nil {
 		return
 	}
-	title, _ := syscall.UTF16PtrFromString("MyCrew installer")
+	caption, _ := syscall.UTF16PtrFromString(title)
 	const iconError = 0x10
-	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(title)), iconError)
+	syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(caption)), iconError)
 }

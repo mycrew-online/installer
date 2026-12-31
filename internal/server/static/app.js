@@ -178,6 +178,17 @@ function setCard(p, blocked) {
   return li;
 }
 
+// onMac takes out what is about Windows: the simulators and their liveries.
+let mac = false;
+function onMac() {
+  mac = true;
+  document.querySelector('[data-view=liveries]').hidden = true;
+  for (const id of ['sims', 'sims-row', 'sims-list', 'sims-note', 'community-label', 'community-dir']) $(id).hidden = true;
+  $('tools-title').textContent = 'Free for your Mac';
+  $('tools-lead').textContent = 'Tools for non-commercial use. No account needed.';
+  $('updateTools-note').textContent = 'When you open the installer.';
+}
+
 function drawSims(sims) {
   const name = (f) => f.name + (f.running ? ' (running)' : '');
   $('sims').textContent = sims.length ? 'Found on this PC: ' + sims.map(name).join(', ') : 'No simulator was found on this PC.';
@@ -264,10 +275,14 @@ function drawUpdates(s) {
 function draw(s) {
   const focus = document.activeElement && document.activeElement.dataset.key;
   const show = (want) => s.items.filter(want).map((i) => kept(i.id, i, () => card(i)));
-  put($('tools'), show((i) => i.access === 'guest' && !i.community));
+  put($('tools'), show((i) => i.access === 'guest' && !i.community && !i.game));
+  const games = show((i) => i.game);
+  put($('games'), games);
+  document.querySelector('[data-view=games]').hidden = !games.length;
+  if (s.platform === 'darwin' && !mac) onMac();
   put($('liveries'), show((i) => i.access === 'guest' && i.community));
   // Nothing to install there until sign-in exists.
-  put($('account'), s.account.available ? show((i) => i.access === 'account') : []);
+  put($('account'), s.account.available ? show((i) => i.access === 'account' && !i.game) : []);
   const sets = s.sets, note = sets.problem || sets.blocked || (sets.checking ? 'Looking for liveries…' : '');
   $('sets-note').textContent = note;
   $('sets-note').hidden = !note;
@@ -282,10 +297,10 @@ function draw(s) {
   const me = s.self, job = me.job || {};
   updating = !!job.busy;
   $('update-text').textContent = job.busy ? 'Updating…' + (job.total ? ' ' + mb(job.done) + ' of ' + mb(job.total) : '') :
-    job.error ? job.error : 'The installer restarts; your tools and liveries stay.' + (me.state === 'none' ? ' It is then also in the Start menu.' : '');
+    job.error ? job.error : mac ? 'The installer restarts; what you installed stays.' : 'The installer restarts; your tools and liveries stay.' + (me.state === 'none' ? ' It is then also in the Start menu.' : '');
   $('update-button').hidden = !me.state || !!job.busy;
   for (const k of ['updateSelf', 'updateTools']) $(k).checked = s.settings[k];
-  $('self-state').textContent = { here: 'Installed. Remove it in Windows Settings, under Apps.', same: 'Installed. Open it from the Start menu; this is the file you downloaded.', other: 'Another version is installed.', none: 'Not installed; this is the file you downloaded.' }[me.state] || 'Unknown';
+  $('self-state').textContent = (mac ? { here: 'Installed in Applications. Move it to the Bin to remove it.', same: 'Installed. Open it from Applications; this is the copy you downloaded.', other: 'Another version is installed.', none: 'Not installed; this is the copy you downloaded.' } : { here: 'Installed. Remove it in Windows Settings, under Apps.', same: 'Installed. Open it from the Start menu; this is the file you downloaded.', other: 'Another version is installed.', none: 'Not installed; this is the file you downloaded.' })[me.state] || 'Unknown';
   $('tools-dir').textContent = s.folders.tools;
   $('community-dir').textContent = s.folders.community || 'Microsoft Flight Simulator 2024 was not found';
   drawSims(s.sims || []);
@@ -293,7 +308,7 @@ function draw(s) {
   // An outdated copy is updated, not installed.
   const offer = !s.update && (me.state === 'none' || me.state === 'other');
   $('self').hidden = !offer;
-  $('self-text').textContent = me.state === 'other' ? 'Another version of this installer is installed on this PC.' : 'Keep this installer: add it to the Start menu. You can remove it in Windows Settings, under Apps.';
+  $('self-text').textContent = me.state === 'other' ? 'Another version of this installer is installed on this PC.' : mac ? 'Keep this installer: put it into your Applications folder.' : 'Keep this installer: add it to the Start menu. You can remove it in Windows Settings, under Apps.';
   $('self-button').textContent = me.state === 'other' ? 'Replace it with this one' : 'Install the installer';
   const a = s.account, b = $('account-button');
   if (!s.sets.checking && s.items.every((i) => !i.checking)) offerTour(s.settings.toured);
@@ -302,7 +317,7 @@ function draw(s) {
     a.signedIn ? 'You are signed in.' :
     a.waiting ? 'Finish signing in on the page that opened in your browser.' :
     a.error ? 'Sign-in failed: ' + a.error :
-    'Sign in to install MyCrew.';
+    mac ? 'MyCrew itself needs Windows and the simulator.' : 'Sign in to install MyCrew.';
   b.hidden = !a.available;
   $('to-account').hidden = !a.available;
   $('to-account').textContent = a.signedIn ? 'Account' : a.waiting ? 'Signing in…' : 'Sign in';
@@ -358,7 +373,7 @@ $('quit').onclick = async () => {
 $('message-close').onclick = () => say('');
 
 // turnTo changes the page, each keeping its place.
-const views = ['tools', 'liveries', 'mycrew', 'settings'], places = {};
+const views = ['tools', 'liveries', 'games', 'mycrew', 'settings'], places = {};
 let view = 'tools', before = 'tools';
 function turnTo(next) {
   if (next === view) return;
@@ -406,7 +421,7 @@ $('update-button').onclick = async () => {
 $('self-button').onclick = async () => {
   const b = $('self-button');
   b.disabled = true;
-  try { await call('POST', '/api/self/install'); say('Installed. You find MyCrew Installer in the Start menu.', true); } catch (e) { say(e.message); }
+  try { await call('POST', '/api/self/install'); say('Installed. You find DreamBuiltSim.com Installer in ' + (mac ? 'your Applications folder.' : 'the Start menu.'), true); } catch (e) { say(e.message); }
   b.disabled = false;
   last = '';
   refresh();

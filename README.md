@@ -1,7 +1,8 @@
-# MyCrew installer
+# DreamBuiltSim.com Installer
 
-One Windows program that installs and updates our Microsoft Flight Simulator
-applications, for the current user and without administrator rights.
+One program that installs and updates our simulator applications and games, for the
+current user and without administrator rights. For Windows; a Mac version is being
+built and is not released yet.
 
 ![The installer: free simulator tools, MyCrew, and more from DreamBuiltSim](docs/installer.png)
 
@@ -105,7 +106,7 @@ Go 1.27.5 or newer, on Windows. No other dependencies.
 
 ```bash
 go test ./...
-go build -o bin/mycrew-installer.exe .
+go build -o bin/mycrew-installer.exe .   # on a Mac: scripts/mac-app.sh
 bin/mycrew-installer.exe
 ```
 

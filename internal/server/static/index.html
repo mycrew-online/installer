@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="installer-key" content="{{.Key}}">
-<title>MyCrew installer</title>
+<title>DreamBuiltSim.com Installer</title>
 <link rel="icon" href="/static/icon.svg">
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/app.js" defer></script>
@@ -14,7 +14,7 @@
 <div class="top">
 <header>
   <span class="mark hex" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M9 1v12M4 8l5 5 5-5M2 18h14"/></svg></span>
-  <h1>MyCrew installer</h1>
+  <h1>DreamBuiltSim.com <span>Installer</span></h1>
   <span class="small">{{.Version}}</span>
   <button id="to-account" class="main" hidden>Sign in</button>
   <button id="to-settings" aria-expanded="false" aria-controls="settings">Settings</button>
@@ -23,6 +23,7 @@
 <nav aria-label="Pages">
   <button data-view="tools">Tools <b id="n-tools" hidden></b></button>
   <button data-view="liveries">Liveries <b id="n-liveries" hidden></b></button>
+  <button data-view="games" hidden>Games</button>
   <button data-view="mycrew">MyCrew</button>
 </nav>
 <p id="message" role="alert" hidden><span id="message-text"></span> <button id="message-close">Close</button></p>
@@ -35,7 +36,7 @@
     <h2 id="settings-title" tabindex="-1">Settings</h2>
     <div class="row"><h3>Updates</h3></div>
     <label class="set"><input type="checkbox" id="updateSelf"> <span>Update this installer automatically <small>When you open it. It restarts once. Only once it is installed on this PC.</small></span></label>
-    <label class="set"><input type="checkbox" id="updateTools"> <span>Update tools and liveries automatically <small>When you open the installer. Liveries only while the simulator is closed.</small></span></label>
+    <label class="set"><input type="checkbox" id="updateTools"> <span>Update tools and liveries automatically <small id="updateTools-note">When you open the installer. Liveries only while the simulator is closed.</small></span></label>
     <p class="actions"><button id="check">Check for updates now</button></p>
     <div class="row"><h3>Branches</h3></div>
     <p class="lead-in">Stable is tested and right for most. Experimental has new things to try early. Development is the newest work and can break. When a branch has nothing newer, you get the steadier version.</p>
@@ -43,23 +44,23 @@
     <div class="row"><h3>Tour</h3></div>
     <p class="lead-in">Captain Hale and First Officer Berg show you around the installer.</p>
     <p class="actions"><button id="tour-start">Take the tour</button></p>
-    <div class="row"><h3>Simulators on this PC</h3></div>
+    <div id="sims-row" class="row"><h3>Simulators on this PC</h3></div>
     <dl id="sims-list"></dl>
-    <p class="small">Everything here is made for Microsoft Flight Simulator; the liveries are for 2024.</p>
+    <p id="sims-note" class="small">Everything here is made for Microsoft Flight Simulator; the liveries are for 2024.</p>
     <div class="row"><h3>This installer</h3></div>
     <dl>
       <dt>Version</dt><dd>{{.Version}}</dd>
       <dt>On this PC</dt><dd id="self-state"></dd>
       <dt>Tools are in</dt><dd id="tools-dir" class="path"></dd>
-      <dt>Liveries are in</dt><dd id="community-dir" class="path"></dd>
+      <dt id="community-label">Liveries are in</dt><dd id="community-dir" class="path"></dd>
     </dl>
   </section>
   <section id="view-tools">
     <div class="intro">
       <div>
         <p class="label">Guest</p>
-        <h2>Free for your simulator</h2>
-        <p class="lead">Tools here, liveries on the next page, for non-commercial use. No account needed.</p>
+        <h2 id="tools-title">Free for your simulator</h2>
+        <p id="tools-lead" class="lead">Tools here, liveries on the next page, for non-commercial use. No account needed.</p>
         <p id="sims" class="small"></p>
       </div>
       <div class="host" aria-hidden="true">
@@ -69,6 +70,10 @@
     </div>
     <div class="row"><p class="label">Tools</p><h3>Built on our SimConnect SDK</h3></div>
     <ul id="tools" class="cards"><li>Loading…</li></ul>
+  </section>
+  <section id="view-games" hidden>
+    <h2>Games</h2>
+    <ul id="games" class="cards"></ul>
   </section>
   <section id="view-liveries" hidden>
     <h2 tabindex="-1">Liveries</h2>

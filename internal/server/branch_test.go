@@ -14,7 +14,7 @@ import (
 
 func TestInstallerFollowsItsBranch(t *testing.T) {
 	rel := func(tag string, pre bool) string {
-		return fmt.Sprintf(`{"tag_name":"%s","prerelease":%t,"assets":[{"name":"mycrew-installer.exe","digest":"sha256:%s"}]}`, tag, pre, strings.Repeat("ab", 32))
+		return fmt.Sprintf(`{"tag_name":"%s","prerelease":%t,"assets":[{"name":"%s","digest":"sha256:%s"}]}`, tag, pre, self.Asset, strings.Repeat("ab", 32))
 	}
 	gh := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if strings.HasSuffix(r.URL.Path, "/latest") {

@@ -14,7 +14,7 @@ func TestPutAndRemove(t *testing.T) {
 	t.Setenv("LOCALAPPDATA", filepath.Join(t.TempDir(), "Lo cal & more"))
 	t.Setenv("APPDATA", filepath.Join(t.TempDir(), "Roaming"))
 	name := "MyCrew Installer Test " + time.Now().Format("150405.000")
-	s, err := New(name, "v1.2.3")
+	s, err := New(name, "Title of "+name, "v1.2.3")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -22,8 +22,14 @@ func TestPutAndRemove(t *testing.T) {
 	if s.State() != None {
 		t.Fatal(s.State())
 	}
+	// A copy from before it had its title.
+	os.MkdirAll(filepath.Dir(s.oldLink), 0o755)
+	os.WriteFile(s.oldLink, nil, 0o644)
 	if err := s.Put(""); err != nil {
 		t.Fatal(err)
+	}
+	if _, err := os.Stat(s.oldLink); !os.IsNotExist(err) {
+		t.Fatal("the old Start menu entry is still there")
 	}
 	if s.State() != Same {
 		t.Fatal(s.State())

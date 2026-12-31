@@ -18,7 +18,7 @@ func TestSelfUpdateInState(t *testing.T) {
 	status := http.StatusOK
 	gh := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(status)
-		fmt.Fprintf(w, `{"tag_name":"v0.2.0","assets":[{"name":"mycrew-installer.exe","digest":"sha256:%s"}]}`, strings.Repeat("ab", 32))
+		fmt.Fprintf(w, `{"tag_name":"v0.2.0","assets":[{"name":"%s","digest":"sha256:%s"}]}`, self.Asset, strings.Repeat("ab", 32))
 	}))
 	defer gh.Close()
 	state := func(version string) string {

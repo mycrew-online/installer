@@ -3,7 +3,7 @@ package catalog
 import "testing"
 
 func TestBuiltIn(t *testing.T) {
-	items, err := Load()
+	items, err := Load("windows", "amd64")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,5 +30,15 @@ func TestRefused(t *testing.T) {
 		if _, err := parse([]byte(s)); err == nil {
 			t.Errorf("%s: accepted", name)
 		}
+	}
+}
+
+func TestOnAMac(t *testing.T) {
+	items, err := Load("darwin", "arm64")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(items) != 1 || items[0].ID != "simconnect-mcp" || items[0].Asset != "simconnect-mcp_*_darwin_arm64.tar.gz" || items[0].Exe != "simconnect-mcp" || items[0].MCP.Env["MCP_MODE"] != "docs" || items[0].Repo == "" {
+		t.Fatalf("%+v", items)
 	}
 }

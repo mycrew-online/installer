@@ -16,6 +16,7 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"runtime"
 	"sync"
 	"syscall"
 	"time"
@@ -298,6 +299,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	reply(w, map[string]any{
 		"items":    items,
 		"sets":     sets,
+		"platform": runtime.GOOS,
 		"update":   update,
 		"self":     s.selfView(),
 		"settings": s.settings,
@@ -356,10 +358,13 @@ func explain(err error) string {
 	if errors.As(err, &u) || errors.As(err, &n) || errors.Is(err, install.ErrConnection) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) || errors.Is(err, io.ErrUnexpectedEOF) {
 		return "No connection to the download service. Check your internet connection."
 	}
-	if errors.Is(err, diskFull) {
+	if errors.Is(err, diskFull) || errors.Is(err, syscall.ENOSPC) {
 		return "There is not enough free disk space."
 	}
-	if errors.Is(err, fs.ErrPermission) || errors.Is(err, syscall.Errno(32)) {
+	if errors.Is(err, fs.ErrPermission) || runtime.GOOS == "windows" && errors.Is(err, syscall.Errno(32)) {
+		if runtime.GOOS != "windows" {
+			return "The system did not allow a file to be changed. Check that you may write to the folder."
+		}
 		return "Windows did not allow a file to be changed. Another program, such as a virus scanner, may be using it. Try again in a moment."
 	}
 	return err.Error()

@@ -169,12 +169,16 @@ func (s *Store) Install(ctx context.Context, it catalog.Item, r release.Release,
 	}
 	defer os.RemoveAll(work)
 
-	file := filepath.Join(work, "download.zip")
+	file := filepath.Join(work, "download")
 	if err := s.download(ctx, r, file, progress); err != nil {
 		return err
 	}
 	next := filepath.Join(work, "app")
-	if err := unpack(file, next); err != nil {
+	open := unpack
+	if strings.HasSuffix(it.Asset, ".tar.gz") {
+		open = untar
+	}
+	if err := open(file, next); err != nil {
 		return err
 	}
 	if err := ctx.Err(); err != nil {
@@ -186,7 +190,7 @@ func (s *Store) Install(ctx context.Context, it catalog.Item, r release.Release,
 		needs = []string{"manifest.json", "layout.json"}
 	}
 	for _, f := range needs {
-		if fi, err := os.Stat(filepath.Join(next, f)); err != nil || !fi.Mode().IsRegular() {
+		if fi, err := os.Stat(filepath.Join(next, f)); err != nil || !fi.Mode().IsRegular() && !(fi.IsDir() && strings.HasSuffix(f, ".app")) {
 			return fmt.Errorf("The download has no %s, so it was not installed.", f)
 		}
 	}

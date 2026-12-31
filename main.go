@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"time"
 
@@ -34,6 +35,9 @@ var (
 	apiBase  = ""
 	// productName is where it installs itself; tests use another.
 	productName = "MyCrew Installer"
+	// title is its name on the screen. The one above stays, as installed copies
+	// update themselves in that folder.
+	title = "DreamBuiltSim.com Installer"
 )
 
 func main() {
@@ -41,7 +45,13 @@ func main() {
 	dir := flag.String("dir", "", "folder to install into (default: MyCrew\\installer\\apps in the user's local application data)")
 	quiet := flag.Bool("no-browser", false, "do not open the browser; print the address")
 	uninstall := flag.Bool("uninstall", false, "take the installer itself off this computer")
+	flag.Bool("no-detach", false, "used by the Mac app: this is the installer it started")
 	flag.Parse()
+	if done, err := detach(); err != nil {
+		fail(err)
+	} else if done {
+		return
+	}
 	if *uninstall {
 		if err := remove(); err != nil {
 			fail(err)
@@ -55,19 +65,19 @@ func main() {
 
 // remove is what Windows' list of installed apps starts.
 func remove() error {
-	st, err := setup.New(productName, version)
+	st, err := setup.New(productName, title, version)
 	if err != nil {
 		return err
 	}
-	if base, err := os.UserCacheDir(); err == nil {
+	if base, err := appsBase(); err == nil {
 		// Its file cannot be deleted while it runs.
 		one := &instance{dir: filepath.Join(base, "MyCrew", "installer", "apps"), version: version}
-		if one.hold() == sharingViolation {
-			return errors.New("The MyCrew installer is open. Close it, then remove it.")
+		if errors.Is(one.hold(), errHeld) {
+			return errors.New(title + " is open. Close it, then remove it.")
 		}
 		defer one.release()
 	}
-	if !confirm("Remove the MyCrew installer from this computer?\n\nThe tools and liveries you installed with it stay. To remove those too, choose No and remove them in the installer first.") {
+	if !confirm("Remove " + title + " from this computer?\n\nThe tools and liveries you installed with it stay. To remove those too, choose No and remove them in the installer first.") {
 		return nil
 	}
 	return st.Remove()
@@ -75,13 +85,13 @@ func remove() error {
 
 func run(addr, dir string, quiet bool) error {
 	if dir == "" {
-		base, err := os.UserCacheDir() // %LOCALAPPDATA%
+		base, err := appsBase()
 		if err != nil {
 			return err
 		}
 		dir = filepath.Join(base, "MyCrew", "installer", "apps")
 	}
-	items, err := catalog.Load()
+	items, err := catalog.Load(runtime.GOOS, runtime.GOARCH)
 	if err != nil {
 		return err
 	}
@@ -117,9 +127,13 @@ func run(addr, dir string, quiet bool) error {
 	store.Community, store.SimRunning = sim.Community, sim.Running
 	store.Clean()
 	var self server.Setup
-	if st, err := setup.New(productName, version); err == nil {
+	if st, err := setup.New(productName, title, version); err == nil {
 		st.Started()
 		self = &running{st, one}
+	}
+	var sets *install.Sets
+	if runtime.GOOS == "windows" { // the simulators are
+		sets = &install.Sets{Store: store, URL: install.SetsURL}
 	}
 	s := server.New(server.Config{
 		Setup:   self,
@@ -129,7 +143,7 @@ func run(addr, dir string, quiet bool) error {
 		Items:   items,
 		Store:   store,
 		Finder:  release.New(apiBase),
-		Sets:    &install.Sets{Store: store, URL: install.SetsURL},
+		Sets:    sets,
 		Auth:    acc,
 		OpenURL: openURL, // the sign-in belongs in the player's own browser
 		Launch:  launch,
