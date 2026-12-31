@@ -11,7 +11,7 @@
 </head>
 <body>
 <header>
-  <span class="mark" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M9 1v12M4 8l5 5 5-5M2 18h14"/></svg></span>
+  <span class="mark hex" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M9 1v12M4 8l5 5 5-5M2 18h14"/></svg></span>
   <h1>MyCrew installer</h1>
   <span class="small">{{.Version}}</span>
   <button id="quit">Quit</button>
@@ -20,17 +20,42 @@
   <p id="update" role="status" hidden>Installer <span id="update-version"></span> is available. <a href="https://github.com/mycrew-online/installer/releases/latest" target="_blank" rel="noreferrer">Download it</a>, then quit this one and run the new file. Your installed tools stay.</p>
   <p id="message" role="alert" hidden></p>
   <section>
-    <p class="label">Guest</p>
-    <h2>Free simulator tools</h2>
-    <p>Built on our SimConnect SDK, for non-commercial use. No account needed.</p>
-    <ul id="guest"></ul>
+    <div class="intro">
+      <div>
+        <p class="label">Guest</p>
+        <h2>Free simulator tools</h2>
+        <p class="lead">Built on our SimConnect SDK, for non-commercial use. No account needed.</p>
+      </div>
+      <div class="host" aria-hidden="true">
+        <svg viewBox="0 0 100 115.47"><path d="M50 .6l49.4 28.5v57.2L50 114.9.6 86.3V29.1z"/></svg>
+        <img class="hex" src="/static/crew/vogel.webp" alt="">
+      </div>
+    </div>
+    <ul id="guest" class="cards"></ul>
   </section>
   <section class="mycrew">
-    <p class="label">MyCrew account</p>
-    <h2>MyCrew</h2>
-    <p id="account-text"></p>
-    <button id="account-button" class="main" hidden></button>
-    <ul id="account"></ul>
+    <div class="pitch">
+      <p class="stamp">Coming 2027</p>
+      <p class="label gold">MyCrew</p>
+      <h2>A virtual crew for SimConnect sims</h2>
+      <p class="lead">A captain and a first officer beside you in MSFS 2024 and 2020.</p>
+      <p id="account-text"></p>
+      <button id="account-button" class="main" hidden></button>
+      <ul id="account" class="cards"></ul>
+    </div>
+    <div class="crew" aria-hidden="true">
+      <img src="/static/crew/hale.webp" alt="">
+      <img src="/static/crew/berg.webp" alt="">
+    </div>
+  </section>
+  <section class="ink">
+    <p class="label">More from DreamBuiltSim</p>
+    <ul class="more">
+      <li><a href="https://dreambuiltsim.com/#simulator" target="_blank" rel="noreferrer"><span>Fly our simulator in Prague</span> <b>See it</b></a></li>
+      <li><a href="https://dreambuiltsim.com/#games" target="_blank" rel="noreferrer"><span>ATC games and apps, coming in 2027</span> <b>Get notified</b></a></li>
+      <li><a href="https://simconnect.mrlm.net/docs/games" target="_blank" rel="noreferrer"><span>Build your own sim game with our SDK</span> <b>Read the guide</b></a></li>
+      <li><a href="https://dreambuiltsim.com/journal/" target="_blank" rel="noreferrer"><span>Hangar Journal</span> <b>Read</b></a></li>
+    </ul>
   </section>
 </main>
 </body>

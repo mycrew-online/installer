@@ -24,8 +24,10 @@ const (
 
 // Item is one application on offer.
 type Item struct {
-	ID      string `json:"id"`
-	Name    string `json:"name"`
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	// Kind is the line above the name.
+	Kind    string `json:"kind"`
 	Summary string `json:"summary"`
 	Access  string `json:"access"`
 	Source  string `json:"source"`

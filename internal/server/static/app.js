@@ -61,12 +61,13 @@ const plain = (v) => v.replace(/^v/, '');
 
 function card(it) {
   const li = el('li');
-  li.append(el('h3', it.name), el('p', it.summary));
+  li.append(el('p', it.kind, 'label'), el('h3', it.name), el('p', it.summary));
   if (it.requires) li.append(el('p', 'Needs ' + it.requires + '.', 'small'));
-  const lic = el('p', '', 'small');
-  lic.append('Licence: ', it.licenceUrl ? link(it.licence, it.licenceUrl) : it.licence);
-  if (it.docs) lic.append(' · ', link('Documentation', it.docs));
-  li.append(lic);
+  li.append(el('p', 'Licence: ' + it.licence + '.', 'small'));
+  const links = el('div', '', 'links');
+  if (it.docs) links.append(link('Documentation', it.docs));
+  if (it.licenceUrl) links.append(link('Licence', it.licenceUrl));
+  if (links.children.length) li.append(links);
 
   const v = [];
   if (it.installed) v.push('Installed ' + plain(it.installed));
@@ -99,14 +100,15 @@ function card(it) {
 }
 
 function draw(s) {
-  for (const who of ['guest', 'account']) {
-    $(who).replaceChildren(...s.items.filter((i) => i.access === who).map(card));
-  }
+  const show = (who) => s.items.filter((i) => i.access === who).map(card);
+  $('guest').replaceChildren(...show('guest'));
+  // Nothing to install there until sign-in exists.
+  $('account').replaceChildren(...(s.account.available ? show('account') : []));
   $('update').hidden = !s.update;
   $('update-version').textContent = plain(s.update);
   const a = s.account, b = $('account-button');
   $('account-text').textContent =
-    !a.available ? 'Sign-in comes in a later version. The free tools above need no account.' :
+    !a.available ? 'Sign-in for MyCrew comes in a later version. The free tools above need no account.' :
     a.signedIn ? 'You are signed in.' :
     a.waiting ? 'Finish signing in on the page that opened in your browser.' :
     a.error ? 'Sign-in failed: ' + a.error :

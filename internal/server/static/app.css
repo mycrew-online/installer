@@ -18,6 +18,7 @@
   --btn: light-dark(#070707, #f2f1ec);
   --btn-fg: light-dark(#fff, #15151a);
   --err: light-dark(#b33a27, #e98573);
+  --lead: light-dark(#070707, #f2f1ec);
   --gutter: clamp(16px, 4vw, 40px);
 }
 .mycrew {
@@ -31,21 +32,65 @@
   --btn: #d4af37;
   --btn-fg: #1a2436;
   --err: #f0968a;
+  --lead: #f8f9fa;
+}
+.ink {
+  --surface: light-dark(#070707, #08080b);
+  --edge: rgb(255 255 255 / .14);
+  --fg: #a8a8ae;
+  --heading: #fff;
+  --label: #a8a8ae;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 400 15px/1.6 Poppins, system-ui, sans-serif; }
-body, .mycrew { background: var(--surface); color: var(--fg); }
+body, .mycrew, .ink { background: var(--surface); color: var(--fg); }
 main { flex: 1; display: flex; flex-direction: column; }
+
+.hex { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
 
 header { display: flex; align-items: center; gap: 12px; padding: 14px var(--gutter); border-bottom: 1px solid var(--edge); }
 header button { margin-left: auto; }
-.mark { width: 35px; height: 40px; flex: none; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--heading); display: grid; place-items: center; }
+.mark { width: 35px; height: 40px; flex: none; background: var(--heading); display: grid; place-items: center; }
 .mark svg { width: 18px; stroke: var(--surface); stroke-width: 2.4; fill: none; }
 h1 { margin: 0; font: 500 20px/1 Oswald, sans-serif; text-transform: uppercase; color: var(--heading); }
 
 section { padding: clamp(28px, 4vw, 48px) var(--gutter); }
-.mycrew { flex: 1; }
+.lead { text-wrap: pretty; font-size: 17px; color: var(--lead); }
+
+/* A crew member in the site's dashed hexagon. */
+.intro { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.host { position: relative; width: 156px; aspect-ratio: .8660254; flex: none; }
+.host svg { position: absolute; inset: 0; width: 100%; fill: none; stroke: var(--line); stroke-width: .8; stroke-dasharray: 3 3; }
+.host img { position: absolute; inset: 9px; width: calc(100% - 18px); height: calc(100% - 18px); object-fit: cover; }
+
+.mycrew { flex: 1; display: flex; justify-content: space-between; gap: 32px; padding-block-end: 0; overflow: hidden; }
+.pitch { flex: 1; min-width: 0; padding-bottom: clamp(28px, 4vw, 48px); }
+.stamp { display: inline-block; margin-bottom: 18px; padding: 7px 12px; border: 3px double #d4af37; color: #d4af37; font-weight: 500; font-size: 11px; line-height: 1.4; letter-spacing: .2em; text-transform: uppercase; }
+.label.gold { color: #d4af37; }
+#account-text { margin-top: 10px; }
+/* Shown to above the cuffs: the captain's sleeves are drawn with three stripes. */
+.crew { display: flex; align-items: flex-start; align-self: flex-end; flex: none; height: 310px; overflow: hidden; }
+.crew img { height: 760px; }
+.crew img + img { margin-left: -28px; margin-top: 26px; }
+
+.more { list-style: none; margin: 14px 0 0; padding: 0; }
+.more li { border-bottom: 1px solid var(--edge); }
+.more a { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; font: 400 20px/1.25 Oswald, sans-serif; text-decoration: none; }
+.more b, .links a { font: 500 11px/1.4 Poppins, system-ui, sans-serif; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+.more b { color: var(--label); }
+.more b::after, .links a::after { content: ' ›'; }
+.more a:hover b { color: var(--heading); }
+.links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 6px; }
+.links a { text-decoration: none; }
+.links a:hover { text-decoration: underline; }
+
+@media (max-width: 760px) {
+  .host { width: 96px; align-self: flex-start; }
+  .mycrew { flex-direction: column; gap: 0; }
+  .crew { align-self: center; height: 226px; }
+  .crew img { height: 560px; }
+}
 .label { margin: 0; font-weight: 500; font-size: 11px; line-height: 1.4; letter-spacing: .2em; text-transform: uppercase; color: var(--label); }
 h2 { margin: 10px 0 6px; font: 500 clamp(30px, 3.4vw, 44px)/1.08 Oswald, sans-serif; text-transform: uppercase; color: var(--heading); text-wrap: balance; }
 h3 { margin: 0 0 6px; font: 400 clamp(22px, 2vw, 26px)/1.25 Oswald, sans-serif; color: var(--heading); }
@@ -53,8 +98,9 @@ p { margin: 0; }
 #update, #message { padding: 14px var(--gutter); border-bottom: 1px solid var(--edge); }
 #account-button { margin-top: 16px; }
 
-ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
-li { display: flex; flex-direction: column; gap: 6px; padding: 24px; background: var(--card); border: 1px solid var(--edge); }
+.cards:empty { display: none; }
+.cards { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+.cards li { display: flex; flex-direction: column; gap: 6px; padding: 24px; background: var(--card); border: 1px solid var(--edge); border-radius: 16px; }
 .small { font-size: 13px; }
 .version { margin-top: 8px; color: var(--heading); font-weight: 500; font-variant-numeric: tabular-nums; }
 .path { font: 13px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }

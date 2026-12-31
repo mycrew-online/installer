@@ -2,6 +2,7 @@
   {
     "id": "simvar-cli",
     "name": "SimVar CLI",
+    "kind": "Terminal tool",
     "summary": "Read, write and watch simulator variables and send events from a terminal, or work in its interactive prompt.",
     "access": "guest",
     "source": "github",
@@ -18,6 +19,7 @@
   {
     "id": "simconnect-mcp",
     "name": "SimConnect MCP",
+    "kind": "For AI assistants",
     "summary": "Lets an AI assistant read the SimConnect documentation, control the simulator and run AI traffic. Your assistant starts it: once installed, copy its settings into the assistant's MCP configuration.",
     "access": "guest",
     "source": "github",
@@ -34,6 +36,7 @@
   {
     "id": "mycrew",
     "name": "MyCrew",
+    "kind": "Desktop app",
     "summary": "The MyCrew desktop app. It updates itself once installed.",
     "access": "account",
     "source": "mycrew",
