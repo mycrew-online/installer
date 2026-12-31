@@ -22,6 +22,8 @@ Status: early. Download it from the
 The list is [`internal/catalog/catalog.json`](internal/catalog/catalog.json),
 built into the program.
 
+- **Airport Map**: a live map of the airport in your simulator, with AI traffic, the
+  tower and the ATC game; opens in your browser
 - **SimVar CLI**, from [mrlm-net/simconnect](https://github.com/mrlm-net/simconnect)
 - **SimConnect MCP**, from [mrlm-net/simconnect-mcp](https://github.com/mrlm-net/simconnect-mcp)
 - **MyCrew and KNKTR liveries** for the Cessna 172 in MSFS 2024, from

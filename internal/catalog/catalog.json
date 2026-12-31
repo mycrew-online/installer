@@ -19,6 +19,27 @@
     "licenceUrl": "https://github.com/mrlm-net/simconnect/blob/main/LICENSE"
   },
   {
+    "id": "airport-map",
+    "name": "Airport Map",
+    "kind": "Map and traffic",
+    "summary": "A live map of the airport in your simulator: taxi routes, AI traffic under your control, the tower and the ATC game. It opens in your browser and runs until you close its window.",
+    "access": "guest",
+    "source": "github",
+    "repo": "mrlm-net/simconnect",
+    "asset": "airport-map-*-windows-amd64.zip",
+    "exe": "airport-map.exe",
+    "console": true,
+    "args": [
+      "-addr=127.0.0.1:8090",
+      "-airways="
+    ],
+    "page": "http://127.0.0.1:8090/",
+    "docs": "https://github.com/mrlm-net/simconnect/tree/main/cmd/airport-map",
+    "requires": "Microsoft Flight Simulator 2020 or 2024 and the SimConnect SDK, and internet for the map background",
+    "licence": "BSL 1.1, free for non-commercial use",
+    "licenceUrl": "https://github.com/mrlm-net/simconnect/blob/main/LICENSE"
+  },
+  {
     "id": "simconnect-mcp",
     "name": "SimConnect MCP",
     "kind": "For AI assistants",

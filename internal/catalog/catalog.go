@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"strings"
 )
 
 // Who an entry is offered to.
@@ -45,6 +46,9 @@ type Item struct {
 	Console bool   `json:"console,omitempty"`
 	// Args go to Exe when the installer opens it.
 	Args []string `json:"args,omitempty"`
+	// Page is where the program shows itself: opened in the browser once the
+	// program answers there. On this computer only.
+	Page string `json:"page,omitempty"`
 	// StartedByOthers: another program starts it, so no Open button.
 	StartedByOthers bool `json:"startedByOthers,omitempty"`
 	// MCP is how an AI assistant starts it, for the settings to copy.
@@ -83,6 +87,8 @@ func parse(b []byte) ([]Item, error) {
 			return nil, fmt.Errorf("catalog: bad or repeated id %q", it.ID)
 		case it.Name == "" || it.Licence == "":
 			return nil, fmt.Errorf("catalog: %s needs a name and a licence", it.ID)
+		case it.Page != "" && !strings.HasPrefix(it.Page, "http://127.0.0.1:"):
+			return nil, fmt.Errorf("catalog: %s: page must be on this computer", it.ID)
 		case it.Community != "" && (it.Exe != "" || !idPattern.MatchString(it.Community)):
 			return nil, fmt.Errorf("catalog: %s: community must be a plain folder name, without an exe", it.ID)
 		case it.Community == "" && (it.Exe == "" || filepath.Base(it.Exe) != it.Exe):

@@ -1,11 +1,13 @@
 package main
 
 import (
+	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"github.com/mycrew-online/installer/internal/catalog"
@@ -34,14 +36,26 @@ func openWindow(u string) error {
 const createNewConsole = 0x10
 
 func launch(dir string, it catalog.Item) error {
-	c := exec.Command(filepath.Join(dir, it.Exe), it.Args...)
 	// Not in its own folder: that would keep the folder from being replaced.
-	c.Dir = filepath.Dir(dir)
+	cwd := filepath.Dir(dir)
+	if it.Page != "" {
+		if answers(it.Page) { // running already
+			return openURL(it.Page)
+		}
+		// It keeps files, such as logs, where it runs: beside it, so that they
+		// outlive an update.
+		cwd = dir + "-files"
+		if err := os.MkdirAll(cwd, 0o755); err != nil {
+			return err
+		}
+	}
+	c := exec.Command(filepath.Join(dir, it.Exe), it.Args...)
+	c.Dir = cwd
 	if it.Console {
 		// Through cmd, which keeps the window open when the tool fails: its
 		// message would be gone with it. Args are the catalogue's, never input.
 		c = exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "cmd.exe"))
-		c.Dir = filepath.Dir(dir)
+		c.Dir = cwd
 		c.SysProcAttr = &syscall.SysProcAttr{
 			CreationFlags: createNewConsole,
 			CmdLine:       `cmd.exe /d /s /c ""` + filepath.Join(dir, it.Exe) + `" ` + strings.Join(it.Args, " ") + ` || pause"`,
@@ -50,7 +64,27 @@ func launch(dir string, it catalog.Item) error {
 	if err := c.Start(); err != nil {
 		return err
 	}
+	if it.Page != "" {
+		go func() {
+			for end := time.Now().Add(30 * time.Second); time.Now().Before(end); time.Sleep(300 * time.Millisecond) {
+				if answers(it.Page) {
+					openURL(it.Page)
+					return
+				}
+			}
+		}()
+	}
 	return c.Process.Release()
+}
+
+// answers reports whether a page is served at u.
+func answers(u string) bool {
+	res, err := (&http.Client{Timeout: 2 * time.Second}).Get(u)
+	if err != nil {
+		return false
+	}
+	res.Body.Close()
+	return res.StatusCode == http.StatusOK
 }
 
 // showError is for the release build, which has no console.
