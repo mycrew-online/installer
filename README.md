@@ -47,7 +47,7 @@ prove who built it: releases are not code signed yet.
 
 ## Build
 
-Go 1.27 or newer, on Windows. No other dependencies.
+Go 1.27.5 or newer, on Windows. No other dependencies.
 
 ```bash
 go test ./...
