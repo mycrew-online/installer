@@ -15,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/mycrew-online/installer/internal/addons"
 	"github.com/mycrew-online/installer/internal/catalog"
 )
 
@@ -141,6 +142,15 @@ func (f *Finder) mycrew(ctx context.Context, token string) (Release, error) {
 		out.Token = token
 	}
 	return out, nil
+}
+
+// Addons asks the MyCrew API for the latest versions of add-ons.
+func (f *Finder) Addons(ctx context.Context, token string) ([]addons.Latest, error) {
+	var b json.RawMessage
+	if err := f.get(ctx, f.MyCrew+addons.Path, token, &b); err != nil {
+		return nil, err
+	}
+	return addons.Parse(b)
 }
 
 func (f *Finder) get(ctx context.Context, u, token string, into any) error {

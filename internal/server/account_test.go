@@ -11,6 +11,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -18,6 +20,7 @@ import (
 	"github.com/mycrew-online/installer/internal/catalog"
 	"github.com/mycrew-online/installer/internal/install"
 	"github.com/mycrew-online/installer/internal/release"
+	"github.com/mycrew-online/installer/internal/sim"
 )
 
 // service stands in for the sign-in service and the MyCrew API.
@@ -64,6 +67,9 @@ func service(t *testing.T) *httptest.Server {
 			"zip": map[string]any{"url": "/file", "sha256": hex.EncodeToString(sum[:]), "size": b.Len()},
 		}})
 	}))
+	mux.HandleFunc("/v1/dict/addon-versions", signedIn(func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, `{"packages":[{"folder":"plane","addon":"Plane","latest":"2.0"}]}`)
+	}))
 	mux.HandleFunc("/file", signedIn(func(w http.ResponseWriter, r *http.Request) { w.Write(b.Bytes()) }))
 	return s
 }
@@ -71,6 +77,9 @@ func service(t *testing.T) *httptest.Server {
 func TestAccountInstall(t *testing.T) {
 	const host = "127.0.0.1:1"
 	svc := service(t)
+	community := t.TempDir()
+	os.Mkdir(filepath.Join(community, "plane"), 0o755)
+	os.WriteFile(filepath.Join(community, "plane", "manifest.json"), []byte(`{"package_version":"1.0"}`), 0o644)
 	paid := catalog.Item{ID: "paid", Name: "Paid", Exe: "paid.exe", Access: catalog.Account, Source: catalog.MyCrew}
 	s := New(Config{
 		Version: "dev",
@@ -79,6 +88,7 @@ func TestAccountInstall(t *testing.T) {
 		Store:   install.New(t.TempDir()),
 		Finder:  release.New(svc.URL),
 		Auth:    auth.Config{Issuer: svc.URL, ClientID: "test"},
+		Detect:  func() []sim.Found { return []sim.Found{{Name: "Sim", Community: community}} },
 		OpenURL: func(u string) error {
 			go func() {
 				if res, err := http.Get(u); err == nil {
@@ -90,6 +100,7 @@ func TestAccountInstall(t *testing.T) {
 	})
 	type view struct {
 		Items   []itemState
+		Addons  *addonsView
 		Account struct {
 			SignedIn, Waiting bool
 			Error             string
@@ -112,6 +123,7 @@ func TestAccountInstall(t *testing.T) {
 
 	ask(s, "POST", host, "/api/signin", s.key)
 	until("signed in", func(v view) bool { return v.Account.SignedIn && !v.Items[0].Locked && v.Items[0].Latest == "9.9.9" })
+	until("told of the old add-on", func(v view) bool { return v.Addons != nil && len(v.Addons.Items) == 1 && v.Addons.Items[0].Outdated })
 	if w := ask(s, "POST", host, "/api/items/paid/install", s.key); w.Code != http.StatusAccepted {
 		t.Fatalf("install: %d %s", w.Code, w.Body)
 	}
@@ -119,7 +131,7 @@ func TestAccountInstall(t *testing.T) {
 
 	ask(s, "POST", host, "/api/signout", s.key)
 	until("signed out", func(v view) bool {
-		return !v.Account.SignedIn && v.Items[0].Locked && v.Items[0].Latest == "" && v.Items[0].Installed == "9.9.9"
+		return !v.Account.SignedIn && v.Addons == nil && v.Items[0].Locked && v.Items[0].Latest == "" && v.Items[0].Installed == "9.9.9"
 	})
 	if w := ask(s, "POST", host, "/api/items/paid/install", s.key); w.Code != http.StatusConflict {
 		t.Errorf("install after signing out: %d", w.Code)

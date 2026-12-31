@@ -60,6 +60,20 @@ The checksum shows that a download is what its source published. From v0.5.1 the
 installer itself is signed by WANTED.solutions s.r.o., for now with our own test
 certificate: Windows does not know it, so it still warns on the first start.
 
+## Keeping and updating it
+
+The file runs as it is. **Install the installer** adds it to the Start menu, for your
+user only; remove it in Windows Settings, under Apps. The tools and liveries you
+installed stay, so remove those in the installer first if you do not want them.
+
+Once installed, it updates itself when you open it. **Settings** turns that off, and
+turns on the same for tools and liveries. An update is checked against its published
+SHA-256 before it replaces anything.
+
+Settings also shows the simulators it found: Microsoft Flight Simulator 2024 and 2020,
+Prepar3D v4 to v6 and Flight Simulator X. Everything here is made for the Microsoft
+Flight Simulators of 2020 and 2024.
+
 ## Build
 
 Go 1.27.5 or newer, on Windows. No other dependencies.

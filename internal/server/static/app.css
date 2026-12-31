@@ -90,6 +90,22 @@ section { padding: clamp(28px, 4vw, 48px) var(--gutter); }
 .pick li > .err, .pick li > progress { flex-basis: 100%; margin: 0; }
 .pick button { padding: 8px 14px; min-height: 0; }
 
+.set { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-bottom: 1px solid var(--edge); color: var(--heading); cursor: pointer; }
+.set input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--btn); }
+.set small { display: block; }
+#settings h2:focus { outline: 0; }
+#settings dl { display: grid; grid-template-columns: max-content 1fr; gap: 10px 24px; margin: 18px 0 0; }
+#settings dl + .small { margin-top: 14px; }
+@media (max-width: 640px) { #settings dl { grid-template-columns: 1fr; gap: 2px; } #settings dd + dt { margin-top: 12px; } }
+#settings dt { color: var(--heading); }
+#settings dd { margin: 0; overflow-wrap: anywhere; }
+#to-settings { margin-left: auto; }
+#to-settings + #quit { margin-left: 0; }
+
+#addons { margin: 24px 0; }
+#addons-list { list-style: none; margin: 12px 0 0; padding: 0; }
+#addons-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; padding: 10px 0; border-top: 1px solid var(--edge); }
+
 .more { list-style: none; margin: 14px 0 0; padding: 0; }
 .more li { border-bottom: 1px solid var(--edge); }
 .more a { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; font: 400 20px/1.25 Oswald, sans-serif; text-decoration: none; }
@@ -111,7 +127,9 @@ section { padding: clamp(28px, 4vw, 48px) var(--gutter); }
 h2 { margin: 10px 0 6px; font: 500 clamp(30px, 3.4vw, 44px)/1.08 Oswald, sans-serif; text-transform: uppercase; color: var(--heading); text-wrap: balance; }
 h3 { margin: 0 0 6px; font: 400 clamp(22px, 2vw, 26px)/1.25 Oswald, sans-serif; color: var(--heading); }
 p { margin: 0; }
-#update, #message { padding: 14px var(--gutter); border-bottom: 1px solid var(--edge); }
+#update:not([hidden]), #self:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+#self { background: var(--card); }
+#update, #self, #message { padding: 14px var(--gutter); border-bottom: 1px solid var(--edge); }
 #account-button { margin-top: 16px; }
 
 .cards:empty { display: none; }

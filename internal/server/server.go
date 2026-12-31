@@ -23,6 +23,7 @@ import (
 	"github.com/mycrew-online/installer/internal/catalog"
 	"github.com/mycrew-online/installer/internal/install"
 	"github.com/mycrew-online/installer/internal/release"
+	"github.com/mycrew-online/installer/internal/sim"
 )
 
 //go:embed static
@@ -52,6 +53,15 @@ type Config struct {
 	OpenURL func(string) error
 	Launch  func(dir string, it catalog.Item) error
 	Quit    func()
+	Detect  func() []sim.Found // nil: none are looked for
+	Setup   Setup              // nil: the installer cannot install itself
+}
+
+// Setup installs the installer itself; see package setup for the states.
+type Setup interface {
+	State() string
+	Put(file string) error // "": the running one
+	Restart() error
 }
 
 type latest struct {
@@ -88,6 +98,11 @@ type Server struct {
 	latest    map[string]latest
 	jobs      map[string]*job
 	looking   map[string]bool // lookups under way
+	settings  settings
+	tried     map[string]bool // automatic updates begun, by item and version
+	addons    *addonList
+	found     []sim.Found
+	detected  time.Time
 	seen      time.Time
 	closed    time.Time // the page said it was closing then
 }
@@ -97,7 +112,9 @@ func New(cfg Config) *Server {
 	if cfg.Sets != nil {
 		cfg.Sets.Explain = explain
 	}
-	return &Server{cfg: cfg, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, looking: map[string]bool{}, seen: time.Now()}
+	s := &Server{cfg: cfg, tried: map[string]bool{}, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, looking: map[string]bool{}, seen: time.Now()}
+	s.settings = s.loadSettings()
+	return s
 }
 
 // Idle is how long the page has not asked anything; 0 while something installs.
@@ -164,6 +181,9 @@ func (s *Server) Handler() http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 		go s.cfg.Quit()
 	}))
+	mux.HandleFunc("POST /api/settings", s.guard(s.saveSettings))
+	mux.HandleFunc("POST /api/check", s.guard(s.check))
+	mux.HandleFunc("POST /api/self/{do}", s.guard(s.self))
 	mux.HandleFunc("POST /api/sets/{folder}/{id}/{do}", s.guard(s.livery))
 	mux.HandleFunc("POST /api/items/{id}/{do}", s.guard(s.item))
 
@@ -235,6 +255,13 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	update := s.selfUpdate()
+	s.auto(items, update)
+	sims := s.sims()
+	own := s.addonsView(token, sims)
+	folders := map[string]string{"tools": s.cfg.Store.Dir}
+	if s.cfg.Store.Community != nil {
+		folders["community"], _ = s.cfg.Store.Community()
+	}
 	var sets install.SetsView
 	if s.cfg.Sets != nil {
 		sets = s.cfg.Sets.View()
@@ -249,9 +276,14 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	reply(w, map[string]any{
-		"items":  items,
-		"sets":   sets,
-		"update": update,
+		"items":    items,
+		"sets":     sets,
+		"update":   update,
+		"self":     s.selfView(),
+		"settings": s.settings,
+		"folders":  folders,
+		"sims":     sims,
+		"addons":   own,
 		"account": map[string]any{
 			"available": s.cfg.Auth.Ready(),
 			"signedIn":  token != "",
@@ -373,6 +405,7 @@ func (s *Server) signOut(w http.ResponseWriter, r *http.Request) {
 
 // forgetAccount drops what was found for the player; s.mu is held.
 func (s *Server) forgetAccount() {
+	s.addons = nil
 	for _, it := range s.cfg.Items {
 		if it.Access == catalog.Account {
 			delete(s.latest, it.ID)

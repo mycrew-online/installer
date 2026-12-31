@@ -1,8 +1,14 @@
 package server
 
 import (
+	"context"
+	"errors"
+	"net/http"
+	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/mycrew-online/installer/internal/catalog"
 )
@@ -26,6 +32,94 @@ func (s *Server) selfUpdate() string {
 		return ""
 	}
 	return l.rel.Version
+}
+
+// selfView is how the installer itself is installed; s.mu is held.
+func (s *Server) selfView() map[string]any {
+	v := map[string]any{}
+	if s.cfg.Setup != nil {
+		v["state"] = s.cfg.Setup.State()
+	}
+	if j := s.jobs[self.ID]; j != nil {
+		v["job"] = *j
+	}
+	return v
+}
+
+// self installs the running installer, or replaces the installed one with the
+// latest version and starts that.
+func (s *Server) self(w http.ResponseWriter, r *http.Request) {
+	do := r.PathValue("do")
+	if s.cfg.Setup == nil || (do != "install" && do != "update") {
+		http.NotFound(w, r)
+		return
+	}
+	refuse := func(err error) { http.Error(w, explain(err), http.StatusConflict) }
+	if do == "install" {
+		if err := s.cfg.Setup.Put(""); err != nil {
+			refuse(err)
+			return
+		}
+		w.WriteHeader(http.StatusNoContent)
+		return
+	}
+	if err := s.startSelfUpdate(); err != nil {
+		refuse(err)
+		return
+	}
+	w.WriteHeader(http.StatusAccepted)
+}
+
+func (s *Server) startSelfUpdate() error {
+	if s.selfUpdate() == "" {
+		return errors.New("There is no newer version.")
+	}
+	if s.busy() {
+		return errors.New("Something is still being installed. Update when it is done.")
+	}
+	if err := s.begin(self); err != nil {
+		return err
+	}
+	go func() {
+		err := s.replaceSelf()
+		s.mu.Lock()
+		if err != nil {
+			s.jobs[self.ID] = &job{Error: explain(err)}
+		} else {
+			delete(s.jobs, self.ID)
+		}
+		s.mu.Unlock()
+		if err == nil {
+			s.cfg.Quit()
+		}
+	}()
+	return nil
+}
+
+func (s *Server) replaceSelf() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	defer cancel()
+	rel, err := s.find(ctx, self, "")
+	if err != nil {
+		return err
+	}
+	dir, err := os.MkdirTemp("", "mycrew-installer-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	file := filepath.Join(dir, self.Asset)
+	if err := s.cfg.Store.Fetch(ctx, rel, file, func(n int64) {
+		s.mu.Lock()
+		s.jobs[self.ID] = &job{Busy: true, Done: n, Total: rel.Size}
+		s.mu.Unlock()
+	}); err != nil {
+		return err
+	}
+	if err := s.cfg.Setup.Put(file); err != nil {
+		return err
+	}
+	return s.cfg.Setup.Restart()
 }
 
 // newer reports whether version a is higher than b; false if either is not

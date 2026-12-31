@@ -1,0 +1,124 @@
+package server
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"os"
+	"path/filepath"
+	"time"
+
+	"github.com/mycrew-online/installer/internal/catalog"
+	"github.com/mycrew-online/installer/internal/setup"
+)
+
+// settings are the player's choices, kept beside the installed tools.
+type settings struct {
+	// UpdateSelf: the installed installer updates itself when it is opened.
+	UpdateSelf bool `json:"updateSelf"`
+	// UpdateTools: so do the tools and liveries.
+	UpdateTools bool `json:"updateTools"`
+}
+
+func (s *Server) settingsFile() string { return filepath.Join(s.cfg.Store.Dir, "settings.json") }
+
+func (s *Server) loadSettings() settings {
+	v := settings{UpdateSelf: true}
+	if b, err := os.ReadFile(s.settingsFile()); err == nil {
+		json.Unmarshal(b, &v) // a damaged file leaves the defaults
+	}
+	return v
+}
+
+func (s *Server) saveSettings(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	v := s.settings
+	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&v); err != nil {
+		http.Error(w, "The settings could not be read.", http.StatusBadRequest)
+		return
+	}
+	b, _ := json.MarshalIndent(v, "", "  ")
+	err := os.MkdirAll(s.cfg.Store.Dir, 0o755)
+	if err == nil {
+		err = os.WriteFile(s.settingsFile(), b, 0o644)
+	}
+	if err != nil {
+		http.Error(w, "The settings could not be saved: "+explain(err), http.StatusConflict)
+		return
+	}
+	s.settings = v
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// check forgets what is known of the latest versions, but not answers from the
+// last minute: GitHub counts requests.
+func (s *Server) check(w http.ResponseWriter, r *http.Request) {
+	s.mu.Lock()
+	for id, l := range s.latest {
+		if time.Since(l.at) > time.Minute {
+			delete(s.latest, id)
+		}
+	}
+	clear(s.tried)
+	if s.addons != nil && time.Since(s.addons.at) > time.Minute {
+		s.addons = nil
+	}
+	s.mu.Unlock()
+	if s.cfg.Sets != nil {
+		s.cfg.Sets.Refresh()
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
+// auto starts the updates the player has left to the installer, each version
+// once: what failed is then theirs to try again. The installer goes first, as
+// it restarts.
+func (s *Server) auto(items []itemState, update string) {
+	s.mu.Lock()
+	on := s.settings
+	_, selfKnown := s.latest[self.ID]
+	s.mu.Unlock()
+	first := func(key string) bool {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.tried[key] {
+			return false
+		}
+		s.tried[key] = true
+		return true
+	}
+	if on.UpdateSelf && s.cfg.Setup != nil && s.cfg.Setup.State() == setup.Here {
+		if _, release := numbers(s.cfg.Version); release && !selfKnown {
+			return // not known yet
+		}
+		if update != "" && !s.busy() && first(self.ID+update) {
+			s.startSelfUpdate()
+			return
+		}
+	}
+	if !on.UpdateTools || s.busySelf() {
+		return
+	}
+	for _, st := range items {
+		if st.Installed != "" && st.Latest != "" && st.Installed != st.Latest && !st.SelfUpdates && st.Blocked == "" && !st.Locked && first(st.ID+st.Latest) {
+			s.install(st.Item)
+		}
+	}
+	if s.cfg.Sets != nil {
+		for _, p := range s.cfg.Sets.View().Sets {
+			for _, it := range p.Items {
+				if it.Outdated && !it.Busy && !it.Waiting && s.cfg.Store.Blocked(catalog.Item{Community: p.Folder}) == nil && first(p.Folder+"/"+it.ID+it.SHA256) {
+					s.cfg.Sets.Do(p.Folder, it.ID, false)
+				}
+			}
+		}
+	}
+}
+
+func (s *Server) busySelf() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	j := s.jobs[self.ID]
+	return j != nil && j.Busy
+}

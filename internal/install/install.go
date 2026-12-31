@@ -245,6 +245,11 @@ func rename(from, to string) error {
 	}
 }
 
+// Fetch downloads r into the file to and checks it.
+func (s *Store) Fetch(ctx context.Context, r release.Release, to string, progress func(int64)) error {
+	return s.download(ctx, r, to, progress)
+}
+
 func (s *Store) download(ctx context.Context, r release.Release, to string, progress func(int64)) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

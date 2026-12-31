@@ -87,6 +87,18 @@ func answers(u string) bool {
 	return res.StatusCode == http.StatusOK
 }
 
+// confirm asks a yes or no question.
+func confirm(text string) bool {
+	t, err := syscall.UTF16PtrFromString(text)
+	if err != nil {
+		return false
+	}
+	title, _ := syscall.UTF16PtrFromString("MyCrew installer")
+	const yesNo, iconQuestion, yes = 0x4, 0x20, 6
+	r, _, _ := syscall.NewLazyDLL("user32.dll").NewProc("MessageBoxW").Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(title)), yesNo|iconQuestion)
+	return r == yes
+}
+
 // showError is for the release build, which has no console.
 func showError(text string) {
 	t, err := syscall.UTF16PtrFromString(text)

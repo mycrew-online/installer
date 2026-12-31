@@ -1,10 +1,10 @@
 'use strict';
 const key = document.querySelector('meta[name=installer-key]').content;
 const $ = (id) => document.getElementById(id);
-let timer, last = '', stopped = false;
+let timer, last = '', stopped = false, updating = false;
 
-async function call(method, path) {
-  const res = await fetch(path, { method, headers: { 'X-Installer-Key': key } });
+async function call(method, path, body) {
+  const res = await fetch(path, { method, headers: { 'X-Installer-Key': key }, body: body && JSON.stringify(body) });
   if (!res.ok) throw new Error((await res.text()).trim());
   return res;
 }
@@ -141,6 +141,29 @@ function setCard(p, blocked) {
   return li;
 }
 
+function drawSims(sims) {
+  const name = (f) => f.name + (f.running ? ' (running)' : '');
+  $('sims').textContent = sims.length ? 'Found on this PC: ' + sims.map(name).join(', ') : 'No simulator was found on this PC.';
+  $('sims-list').replaceChildren(...(sims.length ? sims.flatMap((f) => [el('dt', name(f)), el('dd', [f.store, f.community || f.dir].filter(Boolean).join(' · '), 'path')]) : [el('dt', 'None found')]));
+}
+
+// drawAddons lists the add-ons with a newer version, for those signed in.
+function drawAddons(a) {
+  $('addons').hidden = !a;
+  if (!a) return;
+  const items = a.items || [], old = items.filter((i) => i.outdated), odd = items.filter((i) => i.unknown);
+  $('addons-text').textContent = a.problem || (a.checking ? 'Checking versions…' :
+    !items.length ? 'None of your add-ons is on the MyCrew list.' :
+    (old.length ? old.length + ' of ' + items.length + ' have a newer version. Update them with their own installer.' : 'No newer version known for the ' + items.length + ' on the MyCrew list.') +
+    (odd.length ? ' ' + odd.length + ' could not be compared.' : ''));
+  $('addons-list').replaceChildren(...old.map((i) => {
+    const li = el('li');
+    li.append(i.url ? link(i.addon, i.url) : el('span', i.addon), el('span', i.installed + ' → ' + i.latest));
+    if (i.addon !== i.folder) li.title = i.folder;
+    return li;
+  }));
+}
+
 function draw(s) {
   const focus = document.activeElement && document.activeElement.dataset.key;
   const show = (want) => s.items.filter(want).map(card);
@@ -155,6 +178,22 @@ function draw(s) {
   if (focus) { const f = [...document.querySelectorAll('[data-key]')].find((e) => e.dataset.key === focus); if (f) f.focus({ preventScroll: true }); }
   $('update').hidden = !s.update;
   $('update-version').textContent = plain(s.update);
+  const me = s.self, job = me.job || {};
+  updating = !!job.busy;
+  $('update-text').textContent = job.busy ? 'Updating…' + (job.total ? ' ' + mb(job.done) + ' of ' + mb(job.total) : '') :
+    job.error ? job.error : 'The installer restarts; your tools and liveries stay.';
+  $('update-button').hidden = !me.state || !!job.busy;
+  for (const k of ['updateSelf', 'updateTools']) $(k).checked = s.settings[k];
+  $('self-state').textContent = { here: 'Installed. Remove it in Windows Settings, under Apps.', same: 'Installed. Open it from the Start menu; this is the file you downloaded.', other: 'Another version is installed.', none: 'Not installed; this is the file you downloaded.' }[me.state] || 'Unknown';
+  $('tools-dir').textContent = s.folders.tools;
+  $('community-dir').textContent = s.folders.community || 'Microsoft Flight Simulator 2024 was not found';
+  drawSims(s.sims || []);
+  drawAddons(s.addons);
+  // An outdated copy is updated, not installed.
+  const offer = !s.update && (me.state === 'none' || me.state === 'other');
+  $('self').hidden = !offer;
+  $('self-text').textContent = me.state === 'other' ? 'Another version of this installer is installed on this PC.' : 'Keep this installer: add it to the Start menu. You can remove it in Windows Settings, under Apps.';
+  $('self-button').textContent = me.state === 'other' ? 'Replace it with this one' : 'Install the installer';
   const a = s.account, b = $('account-button');
   $('account-text').textContent =
     !a.available ? 'Sign-in for MyCrew comes in a later version. Everything above needs no account.' :
@@ -167,17 +206,29 @@ function draw(s) {
   b.onclick = () => call('POST', a.signedIn ? '/api/signout' : '/api/signin').catch((e) => say(e.message)).then(refresh);
 }
 
+function end(text) {
+  stopped = true;
+  clearTimeout(timer);
+  const s = el('section');
+  s.append(el('p', text));
+  document.querySelector('main').replaceChildren(s);
+  $('quit').remove();
+  $('to-settings').remove();
+  window.close(); // works in the installer's own window; a browser tab may stay
+}
+
 async function refresh() {
   clearTimeout(timer);
   if (stopped) return;
-  let wait = 5000;
+  let wait = updating ? 500 : 5000;
   try {
     const s = await (await call('GET', '/api/state')).json();
     const now = JSON.stringify(s);
     // Drawn only on a change, so the keyboard focus stays where it is.
     if (now !== last) { last = now; draw(s); }
-    if (s.account.waiting || s.sets.checking || (s.sets.sets || []).some((p) => p.items.some((i) => i.busy)) || s.items.some((i) => i.checking || (i.job && i.job.busy))) wait = 500;
+    if (s.account.waiting || s.sets.checking || (s.addons && s.addons.checking) || (s.self.job && s.self.job.busy) || (s.sets.sets || []).some((p) => p.items.some((i) => i.busy)) || s.items.some((i) => i.checking || (i.job && i.job.busy))) wait = 500;
   } catch (e) {
+    if (updating && e instanceof TypeError) { end('The new version is starting. You can close this window.'); return; }
     say(e instanceof TypeError ? 'The installer is not running. Start it again.' : e.message);
   }
   clearTimeout(timer);
@@ -186,13 +237,51 @@ async function refresh() {
 
 $('quit').onclick = async () => {
   try { await call('POST', '/api/quit'); } catch (e) { say(e.message); return; }
-  stopped = true;
-  clearTimeout(timer);
-  const end = el('section');
-  end.append(el('p', 'The installer has closed. You can close this window.'));
-  document.querySelector('main').replaceChildren(end);
-  $('quit').remove();
-  window.close(); // works in the installer's own window; a browser tab may stay
+  end('The installer has closed. You can close this window.');
+};
+
+$('to-settings').onclick = () => {
+  const open = $('settings').hidden;
+  $('settings').hidden = !open;
+  $('home').hidden = open;
+  $('to-settings').textContent = open ? 'Back' : 'Settings';
+  $('to-settings').setAttribute('aria-expanded', open);
+  scrollTo(0, 0);
+  if (open) $('settings-title').focus();
+};
+
+for (const k of ['updateSelf', 'updateTools']) {
+  $(k).onchange = async () => {
+    say('');
+    try { await call('POST', '/api/settings', { [k]: $(k).checked }); } catch (e) { say(e.message); }
+    last = '';
+    refresh();
+  };
+}
+
+$('check').onclick = async () => {
+  const b = $('check');
+  b.disabled = true;
+  b.textContent = 'Checking…';
+  try { await call('POST', '/api/check'); } catch (e) { say(e.message); }
+  last = '';
+  await refresh();
+  setTimeout(() => { b.disabled = false; b.textContent = 'Check for updates now'; }, 1500);
+};
+
+$('update-button').onclick = async () => {
+  try { await call('POST', '/api/self/update'); updating = true; } catch (e) { say(e.message); }
+  last = '';
+  refresh();
+};
+
+$('self-button').onclick = async () => {
+  const b = $('self-button');
+  b.disabled = true;
+  try { await call('POST', '/api/self/install'); say('Installed. You find MyCrew Installer in the Start menu.'); } catch (e) { say(e.message); }
+  b.disabled = false;
+  last = '';
+  refresh();
 };
 
 // Closing the window ends the installer; a reload comes back in time.

@@ -14,17 +14,38 @@
   <span class="mark hex" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M9 1v12M4 8l5 5 5-5M2 18h14"/></svg></span>
   <h1>MyCrew installer</h1>
   <span class="small">{{.Version}}</span>
+  <button id="to-settings" aria-expanded="false" aria-controls="settings">Settings</button>
   <button id="quit">Quit</button>
 </header>
 <main>
-  <p id="update" role="status" hidden>Installer <span id="update-version"></span> is available. <a href="https://github.com/mycrew-online/installer/releases/latest" target="_blank" rel="noreferrer">Download it</a>, then quit this one and run the new file. Your installed tools stay.</p>
+  <p id="update" role="status" hidden>Installer <span id="update-version"></span> is available. <span id="update-text"></span> <button id="update-button" class="main">Update now</button></p>
+  <p id="self" hidden><span id="self-text"></span> <button id="self-button"></button></p>
   <p id="message" role="alert" hidden></p>
+  <section id="settings" hidden>
+    <h2 id="settings-title" tabindex="-1">Settings</h2>
+    <div class="row"><h3>Updates</h3></div>
+    <label class="set"><input type="checkbox" id="updateSelf"> <span>Update this installer automatically <small>When you open it. It restarts once. Only once it is installed on this PC.</small></span></label>
+    <label class="set"><input type="checkbox" id="updateTools"> <span>Update tools and liveries automatically <small>When you open the installer. Liveries only while the simulator is closed.</small></span></label>
+    <p class="actions"><button id="check">Check for updates now</button></p>
+    <div class="row"><h3>Simulators on this PC</h3></div>
+    <dl id="sims-list"></dl>
+    <p class="small">Everything here is made for Microsoft Flight Simulator; the liveries are for 2024.</p>
+    <div class="row"><h3>This installer</h3></div>
+    <dl>
+      <dt>Version</dt><dd>{{.Version}}</dd>
+      <dt>On this PC</dt><dd id="self-state"></dd>
+      <dt>Tools are in</dt><dd id="tools-dir" class="path"></dd>
+      <dt>Liveries are in</dt><dd id="community-dir" class="path"></dd>
+    </dl>
+  </section>
+  <div id="home">
   <section>
     <div class="intro">
       <div>
         <p class="label">Guest</p>
         <h2>Free for your simulator</h2>
         <p class="lead">Tools and liveries for non-commercial use. No account needed.</p>
+        <p id="sims" class="small"></p>
       </div>
       <div class="host" aria-hidden="true">
         <svg viewBox="0 0 100 115.47"><path d="M50 .6l49.4 28.5v57.2L50 114.9.6 86.3V29.1z"/></svg>
@@ -49,6 +70,11 @@
       <p id="account-text"></p>
       <button id="account-button" class="main" hidden></button>
       <ul id="account" class="cards"></ul>
+      <div id="addons" hidden>
+        <h3>Your add-ons</h3>
+        <p id="addons-text"></p>
+        <ul id="addons-list"></ul>
+      </div>
     </div>
     <div class="crew" aria-hidden="true">
       <img src="/static/crew/hale.webp" alt="">
@@ -64,6 +90,7 @@
       <li><a href="https://dreambuiltsim.com/journal/" target="_blank" rel="noreferrer"><span>Hangar Journal</span> <b>Read</b></a></li>
     </ul>
   </section>
+  </div>
 </main>
 </body>
 </html>

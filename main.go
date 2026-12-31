@@ -19,6 +19,7 @@ import (
 	"github.com/mycrew-online/installer/internal/install"
 	"github.com/mycrew-online/installer/internal/release"
 	"github.com/mycrew-online/installer/internal/server"
+	"github.com/mycrew-online/installer/internal/setup"
 	"github.com/mycrew-online/installer/internal/sim"
 )
 
@@ -30,16 +31,37 @@ var (
 	clientID = ""
 	scopes   = ""
 	apiBase  = ""
+	// productName is where it installs itself; tests use another.
+	productName = "MyCrew Installer"
 )
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:0", "loopback address to serve the window at")
 	dir := flag.String("dir", "", "folder to install into (default: MyCrew\\installer\\apps in the user's local application data)")
 	quiet := flag.Bool("no-browser", false, "do not open the browser; print the address")
+	uninstall := flag.Bool("uninstall", false, "take the installer itself off this computer")
 	flag.Parse()
+	if *uninstall {
+		if err := remove(); err != nil {
+			fail(err)
+		}
+		return
+	}
 	if err := run(*addr, *dir, *quiet); err != nil {
 		fail(err)
 	}
+}
+
+// remove is what Windows' list of installed apps starts.
+func remove() error {
+	st, err := setup.New(productName, version)
+	if err != nil {
+		return err
+	}
+	if !confirm("Remove the MyCrew installer from this computer?\n\nThe tools and liveries you installed with it stay. To remove those too, choose No and remove them in the installer first.") {
+		return nil
+	}
+	return st.Remove()
 }
 
 func run(addr, dir string, quiet bool) error {
@@ -71,7 +93,14 @@ func run(addr, dir string, quiet bool) error {
 	store := install.New(dir)
 	store.Community, store.SimRunning = sim.Community, sim.Running
 	store.Clean()
+	var self server.Setup
+	if st, err := setup.New(productName, version); err == nil {
+		st.Started()
+		self = st
+	}
 	s := server.New(server.Config{
+		Setup:   self,
+		Detect:  sim.Detect,
 		Version: version,
 		Host:    ln.Addr().String(),
 		Items:   items,

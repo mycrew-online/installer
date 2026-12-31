@@ -118,6 +118,7 @@ type LiveryView struct {
 	Size      int64  `json:"size"`
 	Installed bool   `json:"installed,omitempty"`
 	Outdated  bool   `json:"outdated,omitempty"`
+	SHA256    string `json:"-"`
 	Waiting   bool   `json:"waiting,omitempty"`
 	Busy      bool   `json:"busy,omitempty"`
 	Done      int64  `json:"done,omitempty"`
@@ -190,7 +191,7 @@ func (s *Sets) View() SetsView {
 		}
 		for _, it := range p.Items {
 			got, ok := rec.Items[it.ID]
-			iv := LiveryView{ID: it.ID, Title: it.Title, Type: it.Type, Size: it.Size, Installed: ok, Outdated: ok && got.SHA256 != it.SHA256, Error: s.failed[p.Folder+"/"+it.ID]}
+			iv := LiveryView{ID: it.ID, Title: it.Title, Type: it.Type, Size: it.Size, SHA256: it.SHA256, Installed: ok, Outdated: ok && got.SHA256 != it.SHA256, Error: s.failed[p.Folder+"/"+it.ID]}
 			for i, c := range s.queue {
 				if c.set.Folder == p.Folder && c.item.ID == it.ID {
 					iv.Busy, iv.Waiting, iv.Done = i == 0, i > 0, c.done
@@ -201,6 +202,15 @@ func (s *Sets) View() SetsView {
 		v.Sets = append(v.Sets, pv)
 	}
 	return v
+}
+
+// Refresh has the next View fetch the catalogue again.
+func (s *Sets) Refresh() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if time.Since(s.at) > time.Minute {
+		s.at = time.Time{}
+	}
 }
 
 func (s *Sets) load() {
