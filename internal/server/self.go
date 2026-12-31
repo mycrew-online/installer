@@ -74,24 +74,18 @@ func (s *Server) startSelfUpdate() error {
 	if s.selfUpdate() == "" {
 		return errors.New("There is no newer version.")
 	}
-	if s.busy() {
-		return errors.New("Something is still being installed. Update when it is done.")
-	}
-	if err := s.begin(self); err != nil {
+	if err := s.begin(self, nil); err != nil {
 		return err
 	}
 	go func() {
 		err := s.replaceSelf()
-		s.mu.Lock()
-		if err != nil {
-			s.jobs[self.ID] = &job{Error: explain(err)}
-		} else {
-			delete(s.jobs, self.ID)
-		}
-		s.mu.Unlock()
 		if err == nil {
-			s.cfg.Quit()
+			s.cfg.Quit() // still marked as busy: nothing may begin now
+			return
 		}
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		s.jobs[self.ID] = &job{Error: explain(err)}
 	}()
 	return nil
 }
@@ -118,6 +112,12 @@ func (s *Server) replaceSelf() error {
 	}
 	if err := s.cfg.Setup.Put(file); err != nil {
 		return err
+	}
+	s.mu.Lock()
+	gone := !s.closed.IsZero() && !s.seen.After(s.closed)
+	s.mu.Unlock()
+	if gone {
+		return nil // its window was closed meanwhile: do not open another
 	}
 	return s.cfg.Setup.Restart()
 }

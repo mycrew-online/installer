@@ -15,6 +15,7 @@ import (
 	"io/fs"
 	"net"
 	"net/http"
+	"net/url"
 	"sync"
 	"syscall"
 	"time"
@@ -83,6 +84,9 @@ type job struct {
 	Total int64  `json:"total"`
 	Error string `json:"error,omitempty"`
 	Busy  bool   `json:"busy"`
+	// Cancel: it can still be called off.
+	Cancel bool `json:"cancel,omitempty"`
+	cancel context.CancelFunc
 }
 
 // Server is the installer's state.
@@ -127,6 +131,13 @@ func (s *Server) Idle() time.Duration {
 	return time.Since(s.seen)
 }
 
+// Touch counts as the page having asked something.
+func (s *Server) Touch() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.seen = time.Now()
+}
+
 // Closed reports whether the page was closed and did not come back (a reload
 // closes it too). What is being installed is finished first.
 func (s *Server) Closed() bool {
@@ -158,6 +169,7 @@ func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	page := template.Must(template.ParseFS(static, "static/index.html"))
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		s.Touch() // a second start brings a closed window back
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		page.Execute(w, map[string]string{"Key": s.key, "Version": s.cfg.Version})
 	})
@@ -207,9 +219,7 @@ func (s *Server) guard(next http.HandlerFunc) http.HandlerFunc {
 			http.Error(w, "This window is from an earlier run. Close it and start the installer again.", http.StatusForbidden)
 			return
 		}
-		s.mu.Lock()
-		s.seen = time.Now()
-		s.mu.Unlock()
+		s.Touch()
 		next(w, r)
 	}
 }
@@ -221,6 +231,8 @@ type itemState struct {
 	Latest    string `json:"latest,omitempty"`
 	Size      int64  `json:"size,omitempty"`
 	Problem   string `json:"problem,omitempty"`
+	// Soon: no version is published yet.
+	Soon bool `json:"soon,omitempty"`
 	// Blocked is why it cannot be installed or removed now.
 	Blocked string `json:"blocked,omitempty"`
 	// Checking: the latest version is being looked up.
@@ -248,6 +260,8 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		switch {
 		case !known:
 			st.Checking = true
+		case errors.Is(l.err, release.ErrNone):
+			st.Soon = true
 		case l.err != nil:
 			st.Problem = explain(l.err)
 		default:
@@ -325,12 +339,17 @@ func (s *Server) look(it catalog.Item, token string) (latest, bool) {
 
 // explain is err for the person at the screen, without the system's own words.
 func explain(err error) string {
-	var n net.Error // a *url.Error is one too
-	if errors.As(err, &n) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) || errors.Is(err, io.ErrUnexpectedEOF) {
+	// Not net.Error: Windows' own errors, such as a full disk, would be one.
+	var u *url.Error
+	var n *net.OpError
+	if errors.As(err, &u) || errors.As(err, &n) || errors.Is(err, install.ErrConnection) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) || errors.Is(err, io.ErrUnexpectedEOF) {
 		return "No connection to the download service. Check your internet connection."
 	}
 	if errors.Is(err, diskFull) {
 		return "There is not enough free disk space."
+	}
+	if errors.Is(err, fs.ErrPermission) || errors.Is(err, syscall.Errno(32)) {
+		return "Windows did not allow a file to be changed. Another program, such as a virus scanner, may be using it. Try again in a moment."
 	}
 	return err.Error()
 }
@@ -429,12 +448,18 @@ func (s *Server) item(w http.ResponseWriter, r *http.Request) {
 	case "install":
 		err = s.install(it)
 	case "remove":
-		if err = s.begin(it); err == nil {
+		if err = s.begin(it, nil); err == nil {
 			err = s.cfg.Store.Remove(it)
 			s.mu.Lock()
 			delete(s.jobs, it.ID)
 			s.mu.Unlock()
 		}
+	case "cancel":
+		s.mu.Lock()
+		if j := s.jobs[it.ID]; j != nil && j.cancel != nil {
+			j.cancel()
+		}
+		s.mu.Unlock()
 	case "open":
 		switch {
 		case it.Exe == "":
@@ -451,7 +476,7 @@ func (s *Server) item(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusConflict)
+		http.Error(w, explain(err), http.StatusConflict)
 		return
 	}
 	w.WriteHeader(http.StatusAccepted)
@@ -460,25 +485,56 @@ func (s *Server) item(w http.ResponseWriter, r *http.Request) {
 // livery installs or removes one livery of a set.
 func (s *Server) livery(w http.ResponseWriter, r *http.Request) {
 	do := r.PathValue("do")
-	if s.cfg.Sets == nil || (do != "install" && do != "remove") {
+	if s.cfg.Sets == nil || (do != "install" && do != "remove" && do != "cancel") {
 		http.NotFound(w, r)
 		return
 	}
-	if err := s.cfg.Sets.Do(r.PathValue("folder"), r.PathValue("id"), do == "remove"); err != nil {
-		http.Error(w, err.Error(), http.StatusConflict)
+	if do == "cancel" {
+		s.cfg.Sets.Cancel(r.PathValue("folder"), r.PathValue("id"))
+		w.WriteHeader(http.StatusAccepted)
+		return
+	}
+	if err := s.changeSet(r.PathValue("folder"), r.PathValue("id"), do == "remove"); err != nil {
+		http.Error(w, explain(err), http.StatusConflict)
 		return
 	}
 	w.WriteHeader(http.StatusAccepted)
 }
 
-// begin marks it as being worked on, one piece of work at a time.
-func (s *Server) begin(it catalog.Item) error {
+var errUpdating = errors.New("The installer is updating itself. Try again when it has restarted.")
+
+// changeSet is Sets.Do, but not while the installer replaces itself: it would
+// end in the middle.
+func (s *Server) changeSet(folder, id string, remove bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if j := s.jobs[self.ID]; j != nil && j.Busy {
+		return errUpdating
+	}
+	return s.cfg.Sets.Do(folder, id, remove)
+}
+
+// begin marks it as being worked on, one piece of work at a time; cancel, if
+// any, calls it off. The installer itself is replaced only when nothing else is
+// under way, and nothing else begins then.
+func (s *Server) begin(it catalog.Item, cancel context.CancelFunc) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if it.ID == self.ID {
+		busy := s.cfg.Sets != nil && s.cfg.Sets.Busy()
+		for _, j := range s.jobs {
+			busy = busy || j.Busy
+		}
+		if busy {
+			return errors.New("Something is still being installed. Update when it is done.")
+		}
+	} else if j := s.jobs[self.ID]; j != nil && j.Busy {
+		return errUpdating
+	}
 	if j := s.jobs[it.ID]; j != nil && j.Busy {
 		return errors.New(it.Name + " is already being installed or removed")
 	}
-	s.jobs[it.ID] = &job{Busy: true}
+	s.jobs[it.ID] = &job{Busy: true, Cancel: cancel != nil, cancel: cancel}
 	return nil
 }
 
@@ -487,11 +543,12 @@ func (s *Server) install(it catalog.Item) error {
 	if it.Access == catalog.Account && token == "" {
 		return errors.New("Sign in with your MyCrew account first.")
 	}
-	if err := s.begin(it); err != nil {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Hour)
+	if err := s.begin(it, cancel); err != nil {
+		cancel()
 		return err
 	}
 	go func() {
-		ctx, cancel := context.WithTimeout(context.Background(), time.Hour)
 		defer cancel()
 		rel, err := s.find(ctx, it, token)
 		if err == nil {
@@ -506,7 +563,7 @@ func (s *Server) install(it catalog.Item) error {
 		}
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		if err != nil {
+		if err != nil && ctx.Err() != context.Canceled { // not called off
 			s.jobs[it.ID] = &job{Error: explain(err)}
 			return
 		}

@@ -60,6 +60,13 @@ The checksum shows that a download is what its source published. From v0.5.1 the
 installer itself is signed by WANTED.solutions s.r.o., for now with our own test
 certificate: Windows does not know it, so it still warns on the first start.
 
+## Around the installer
+
+Tools, liveries and MyCrew each have a page. The first time, Captain Hale and First
+Officer Berg offer a short tour; it is in Settings afterwards. Downloads can be
+cancelled, and **Update all** takes every update at once. Starting the installer while
+it is open shows the open window. Closing the window lets a running download finish.
+
 ## Keeping and updating it
 
 The file runs as it is. **Install the installer** adds it to the Start menu, for your

@@ -17,6 +17,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/mycrew-online/installer/internal/catalog"
@@ -100,7 +101,7 @@ func (s *Store) Blocked(it catalog.Item) error {
 		return err
 	}
 	if _, err := os.Lstat(filepath.Join(c, it.Community)); err == nil && s.Get(it) == nil {
-		return errors.New("Already in your Community folder, but not put there by this installer, so it is left alone.")
+		return errors.New("Already in your Community folder, but not put there by this installer, so it is left alone. " + takeOver)
 	}
 	if s.SimRunning() {
 		return errors.New("Close Microsoft Flight Simulator to install or remove this.")
@@ -108,13 +109,16 @@ func (s *Store) Blocked(it catalog.Item) error {
 	return nil
 }
 
+// takeOver is how something put there by hand can be managed here.
+const takeOver = "To manage it here, close the simulator, move its folder out of Community, then install it here."
+
 // packageWork starts the names of working folders for simulator packages.
 const packageWork = ".mycrew-installer-"
 
 // beside is the folder the Community folder c really is in: on the same drive,
 // so a package moves in at once, and not read by the simulator.
 func beside(c string) (string, error) {
-	real, err := filepath.EvalSymlinks(c)
+	real, err := realPath(c)
 	if err != nil {
 		return "", err
 	}
@@ -171,6 +175,9 @@ func (s *Store) Install(ctx context.Context, it catalog.Item, r release.Release,
 	}
 	next := filepath.Join(work, "app")
 	if err := unpack(file, next); err != nil {
+		return err
+	}
+	if err := ctx.Err(); err != nil {
 		return err
 	}
 	needs := []string{it.Exe}
@@ -235,11 +242,17 @@ func (s *Store) Remove(it catalog.Item) error {
 
 var errInUse = errors.New("The installed files are in use. Close the application, and any AI assistant that uses it, then try again.")
 
+const sharingViolation = syscall.Errno(32)
+
+// ErrConnection is a download that broke off.
+var ErrConnection = errors.New("the connection was lost")
+
 // rename waits out a file held for a moment, as by a virus scan of new files.
 func rename(from, to string) error {
 	for end := time.Now().Add(3 * time.Second); ; time.Sleep(100 * time.Millisecond) {
 		err := os.Rename(from, to)
-		if err == nil || !errors.Is(err, fs.ErrPermission) || time.Now().After(end) {
+		held := errors.Is(err, fs.ErrPermission) || errors.Is(err, sharingViolation)
+		if !held || time.Now().After(end) {
 			return err
 		}
 	}
@@ -296,7 +309,10 @@ func (s *Store) download(ctx context.Context, r release.Release, to string, prog
 		}
 	}}), io.LimitReader(res.Body, maxDownload+1))
 	if err != nil {
-		return err
+		if on := (*fs.PathError)(nil); errors.As(err, &on) {
+			return err // the disk's
+		}
+		return fmt.Errorf("%w: %w", ErrConnection, err)
 	}
 	if n > maxDownload {
 		return errors.New("the download is too large")

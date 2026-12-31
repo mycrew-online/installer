@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"log"
@@ -58,6 +59,14 @@ func remove() error {
 	if err != nil {
 		return err
 	}
+	if base, err := os.UserCacheDir(); err == nil {
+		// Its file cannot be deleted while it runs.
+		one := &instance{dir: filepath.Join(base, "MyCrew", "installer", "apps"), version: version}
+		if one.hold() == sharingViolation {
+			return errors.New("The MyCrew installer is open. Close it, then remove it.")
+		}
+		defer one.release()
+	}
 	if !confirm("Remove the MyCrew installer from this computer?\n\nThe tools and liveries you installed with it stay. To remove those too, choose No and remove them in the installer first.") {
 		return nil
 	}
@@ -84,6 +93,20 @@ func run(addr, dir string, quiet bool) error {
 		return fmt.Errorf("%s is not a loopback address", addr)
 	}
 
+	u := "http://" + ln.Addr().String() + "/"
+	one := &instance{dir: dir, url: u, version: version}
+	if other, err := one.only(); err != nil {
+		return err
+	} else if other != "" { // open already: show that one
+		ln.Close()
+		if quiet {
+			fmt.Println(other)
+			return nil
+		}
+		return openWindow(other)
+	}
+	defer one.release()
+
 	ctx, quit := context.WithCancel(context.Background())
 	defer quit()
 	acc := auth.Config{Issuer: issuer, ClientID: clientID, Scopes: strings.Fields(scopes)}
@@ -96,7 +119,7 @@ func run(addr, dir string, quiet bool) error {
 	var self server.Setup
 	if st, err := setup.New(productName, version); err == nil {
 		st.Started()
-		self = st
+		self = &running{st, one}
 	}
 	s := server.New(server.Config{
 		Setup:   self,
@@ -116,11 +139,14 @@ func run(addr, dir string, quiet bool) error {
 	go func() {
 		// The page says when it is closed. If it could not, the installer ends
 		// once nothing has asked for a while.
-		for ctx.Err() == nil {
+		for last := time.Now(); ctx.Err() == nil; last = time.Now() {
 			if s.Closed() || s.Idle() > 10*time.Minute {
 				quit()
 			}
 			time.Sleep(time.Second)
+			if time.Since(last) > 10*time.Second {
+				s.Touch() // the computer slept, and so did the page
+			}
 		}
 	}()
 	go func() {
@@ -130,7 +156,6 @@ func run(addr, dir string, quiet bool) error {
 		srv.Shutdown(c)
 	}()
 
-	u := "http://" + ln.Addr().String() + "/"
 	if quiet {
 		fmt.Println(u)
 	} else if err := openWindow(u); err != nil {
@@ -140,6 +165,21 @@ func run(addr, dir string, quiet bool) error {
 		return err
 	}
 	return nil
+}
+
+// running is the installer that is running, which makes way for the new one.
+type running struct {
+	*setup.Setup
+	one *instance
+}
+
+func (r *running) Restart() error {
+	r.one.release()
+	err := r.Setup.Restart()
+	if err != nil {
+		r.one.hold()
+	}
+	return err
 }
 
 func fail(err error) {

@@ -49,20 +49,17 @@ func launch(dir string, it catalog.Item) error {
 			return err
 		}
 	}
-	c := exec.Command(filepath.Join(dir, it.Exe), it.Args...)
-	c.Dir = cwd
 	if it.Console {
-		// Through cmd, which keeps the window open when the tool fails: its
-		// message would be gone with it. Args are the catalogue's, never input.
-		c = exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "cmd.exe"))
-		c.Dir = cwd
-		c.SysProcAttr = &syscall.SysProcAttr{
-			CreationFlags: createNewConsole,
-			CmdLine:       `cmd.exe /d /s /c ""` + filepath.Join(dir, it.Exe) + `" ` + strings.Join(it.Args, " ") + ` || pause"`,
+		if err := startConsole(filepath.Join(dir, it.Exe), it.Args, cwd, true); err != nil {
+			return err
 		}
-	}
-	if err := c.Start(); err != nil {
-		return err
+	} else {
+		c := exec.Command(filepath.Join(dir, it.Exe), it.Args...)
+		c.Dir = cwd
+		if err := c.Start(); err != nil {
+			return err
+		}
+		c.Process.Release()
 	}
 	if it.Page != "" {
 		go func() {
@@ -74,7 +71,38 @@ func launch(dir string, it catalog.Item) error {
 			}
 		}()
 	}
-	return c.Process.Release()
+	return nil
+}
+
+// startConsole runs a program in a console window of its own, through cmd, which
+// keeps the window open when the program fails: its message would be gone with
+// it. Not with os/exec, which gives a program NUL in place of the console's
+// input and output. args are the catalogue's, never input.
+func startConsole(exe string, args []string, dir string, show bool) error {
+	cmd := filepath.Join(os.Getenv("SystemRoot"), "System32", "cmd.exe")
+	app, err := syscall.UTF16PtrFromString(cmd)
+	if err != nil {
+		return err
+	}
+	line, err := syscall.UTF16PtrFromString(`cmd.exe /d /s /c ""` + exe + `" ` + strings.Join(args, " ") + ` || pause"`)
+	if err != nil {
+		return err
+	}
+	cwd, err := syscall.UTF16PtrFromString(dir)
+	if err != nil {
+		return err
+	}
+	var si syscall.StartupInfo
+	var pi syscall.ProcessInformation
+	si.Cb = uint32(unsafe.Sizeof(si))
+	if !show {
+		si.Flags = syscall.STARTF_USESHOWWINDOW // with 0: hidden
+	}
+	if err := syscall.CreateProcess(app, line, nil, nil, false, createNewConsole, nil, cwd, &si, &pi); err != nil {
+		return err
+	}
+	syscall.CloseHandle(pi.Thread)
+	return syscall.CloseHandle(pi.Process)
 }
 
 // answers reports whether a page is served at u.

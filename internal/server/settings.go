@@ -18,6 +18,8 @@ type settings struct {
 	UpdateSelf bool `json:"updateSelf"`
 	// UpdateTools: so do the tools and liveries.
 	UpdateTools bool `json:"updateTools"`
+	// Toured: the tour was taken or declined, so it no longer starts by itself.
+	Toured bool `json:"toured"`
 }
 
 func (s *Server) settingsFile() string { return filepath.Join(s.cfg.Store.Dir, "settings.json") }
@@ -109,7 +111,7 @@ func (s *Server) auto(items []itemState, update string) {
 		for _, p := range s.cfg.Sets.View().Sets {
 			for _, it := range p.Items {
 				if it.Outdated && !it.Busy && !it.Waiting && s.cfg.Store.Blocked(catalog.Item{Community: p.Folder}) == nil && first(p.Folder+"/"+it.ID+it.SHA256) {
-					s.cfg.Sets.Do(p.Folder, it.ID, false)
+					s.changeSet(p.Folder, it.ID, false)
 				}
 			}
 		}

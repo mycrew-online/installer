@@ -49,6 +49,7 @@ type Sets struct {
 	at      time.Time
 	loading bool
 	missing map[string][]string
+	own     []string // folders in Community with a record
 	checked time.Time
 	queue   []*change // the first is under way
 	failed  map[string]string
@@ -81,6 +82,8 @@ type change struct {
 	item   livery
 	remove bool
 	done   int64
+	ctx    context.Context
+	cancel context.CancelFunc
 }
 
 type setRecord struct {
@@ -122,6 +125,7 @@ type LiveryView struct {
 	Waiting   bool   `json:"waiting,omitempty"`
 	Busy      bool   `json:"busy,omitempty"`
 	Done      int64  `json:"done,omitempty"`
+	Cancel    bool   `json:"cancel,omitempty"` // it can still be called off
 	Error     string `json:"error,omitempty"`
 }
 
@@ -152,7 +156,7 @@ func (s *Sets) blocked() error {
 	return nil
 }
 
-var errByHand = errors.New("Already in your Community folder, but not put there by this installer or the MyCrew app, so it is left alone.")
+var errByHand = errors.New("Already in your Community folder, but not put there by this installer or the MyCrew app, so it is left alone. " + takeOver)
 
 // View never waits for the network: the catalogue is fetched meanwhile.
 func (s *Sets) View() SetsView {
@@ -179,8 +183,17 @@ func (s *Sets) View() SetsView {
 	}
 	if community != "" && time.Since(s.checked) > 30*time.Second {
 		s.missing, s.checked = missing(filepath.Dir(community), s.sets), time.Now()
+		s.own = nil
+		files, _ := filepath.Glob(filepath.Join(community, "*", setState))
+		for _, f := range files {
+			s.own = append(s.own, filepath.Base(filepath.Dir(f)))
+		}
 	}
-	for _, p := range s.sets {
+	sets := s.sets
+	if !v.Checking {
+		sets = s.withInstalled(community)
+	}
+	for _, p := range sets {
 		pv := SetView{Folder: p.Folder, Title: p.Title, Missing: s.missing[p.Folder]}
 		var rec setRecord
 		if community != "" {
@@ -191,10 +204,11 @@ func (s *Sets) View() SetsView {
 		}
 		for _, it := range p.Items {
 			got, ok := rec.Items[it.ID]
-			iv := LiveryView{ID: it.ID, Title: it.Title, Type: it.Type, Size: it.Size, SHA256: it.SHA256, Installed: ok, Outdated: ok && got.SHA256 != it.SHA256, Error: s.failed[p.Folder+"/"+it.ID]}
+			iv := LiveryView{ID: it.ID, Title: it.Title, Type: it.Type, Size: it.Size, SHA256: it.SHA256, Installed: ok, Outdated: ok && it.SHA256 != "" && got.SHA256 != it.SHA256, Error: s.failed[p.Folder+"/"+it.ID]}
 			for i, c := range s.queue {
 				if c.set.Folder == p.Folder && c.item.ID == it.ID {
 					iv.Busy, iv.Waiting, iv.Done = i == 0, i > 0, c.done
+					iv.Cancel = i > 0 || !c.remove
 				}
 			}
 			pv.Items = append(pv.Items, iv)
@@ -202,6 +216,53 @@ func (s *Sets) View() SetsView {
 		v.Sets = append(v.Sets, pv)
 	}
 	return v
+}
+
+// withInstalled is the catalogue and the installed liveries it does not have:
+// it may not be reachable, or no longer list them, and they can be removed.
+// Those have no download. s.mu is held.
+func (s *Sets) withInstalled(community string) []set {
+	sets := slices.Clone(s.sets)
+	for _, folder := range s.own {
+		rec, err := readSet(filepath.Join(community, folder))
+		if err != nil || !setFolder.MatchString(folder) {
+			continue
+		}
+		at := slices.IndexFunc(sets, func(p set) bool { return p.Folder == folder })
+		if at < 0 {
+			at = len(sets)
+			sets = append(sets, set{Folder: folder, Title: folder})
+		}
+		p := &sets[at]
+		p.Items = slices.Clone(p.Items)
+		for _, id := range slices.Sorted(maps.Keys(rec.Items)) {
+			if !slices.ContainsFunc(p.Items, func(it livery) bool { return it.ID == id }) {
+				p.Items = append(p.Items, livery{ID: id, Title: id})
+			}
+		}
+		if len(p.Items) == 0 {
+			sets = slices.Delete(sets, at, at+1)
+		}
+	}
+	return sets
+}
+
+// Cancel calls off a livery that waits or is being downloaded.
+func (s *Sets) Cancel(folder, id string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for i, c := range s.queue {
+		if c.set.Folder != folder || c.item.ID != id {
+			continue
+		}
+		if i > 0 {
+			c.cancel()
+			s.queue = slices.Delete(s.queue, i, i+1)
+		} else if !c.remove {
+			c.cancel() // work goes on to the next
+		}
+		return
+	}
 }
 
 // Refresh has the next View fetch the catalogue again.
@@ -329,7 +390,7 @@ func (s *Sets) Do(folder, id string, remove bool) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	c := &change{remove: remove}
-	for _, p := range s.sets {
+	for _, p := range s.withInstalled(community) {
 		for _, it := range p.Items {
 			if p.Folder == folder && it.ID == id {
 				c.set, c.item = p, it
@@ -339,6 +400,9 @@ func (s *Sets) Do(folder, id string, remove bool) error {
 	if c.item.ID == "" {
 		return errors.New("That livery is not in the list.")
 	}
+	if c.item.URL == "" && !remove {
+		return errors.New("That livery is no longer published.")
+	}
 	if _, err := readSet(filepath.Join(community, folder)); err != nil {
 		return err
 	}
@@ -347,6 +411,7 @@ func (s *Sets) Do(folder, id string, remove bool) error {
 			return errors.New(c.item.Title + " is already being installed or removed.")
 		}
 	}
+	c.ctx, c.cancel = context.WithCancel(context.Background())
 	delete(s.failed, folder+"/"+id)
 	s.queue = append(s.queue, c)
 	if len(s.queue) == 1 {
@@ -367,7 +432,9 @@ func (s *Sets) work() {
 		s.mu.Unlock()
 		err := s.run(c)
 		s.mu.Lock()
-		if err != nil {
+		called := c.ctx.Err() != nil
+		c.cancel()
+		if err != nil && !called {
 			if s.failed == nil {
 				s.failed = map[string]string{}
 			}
@@ -399,7 +466,7 @@ func (s *Sets) run(c *change) error {
 	var files []string
 	if !c.remove {
 		file := filepath.Join(work, "livery.zip")
-		if err := s.Store.download(context.Background(), release.Release{URL: c.item.URL, SHA256: c.item.SHA256}, file, func(n int64) {
+		if err := s.Store.download(c.ctx, release.Release{URL: c.item.URL, SHA256: c.item.SHA256}, file, func(n int64) {
 			s.mu.Lock()
 			c.done = n
 			s.mu.Unlock()
@@ -410,9 +477,17 @@ func (s *Sets) run(c *change) error {
 			return err
 		}
 		os.Remove(file)
+		if err := c.ctx.Err(); err != nil {
+			return err
+		}
 		// Again: the simulator may have been started during the download.
 		if err := s.blocked(); err != nil {
 			return err
+		}
+	}
+	if c.set.Manifest == nil { // not in the catalogue: what it has stays
+		if b, err := os.ReadFile(filepath.Join(community, c.set.Folder, setManifest)); err != nil || json.Unmarshal(b, &c.set.Manifest) != nil || c.set.Manifest == nil {
+			return errors.New("The package's manifest.json could not be read, so nothing was changed.")
 		}
 	}
 	return changeSet(filepath.Join(community, c.set.Folder), c.set, c.item, next, files, filepath.Join(work, "old"))
@@ -548,6 +623,21 @@ func changeSet(dir string, p set, it livery, next string, files []string, old st
 			os.Remove(dir)
 		}
 	}()
+	// If the computer stops half way, the record must still own every file: the
+	// livery then shows as outdated, and updating or removing it puts it right.
+	all := slices.Clone(had)
+	for _, f := range files {
+		if !mine[strings.ToLower(f)] {
+			all = append(all, f)
+		}
+	}
+	rec.Items[it.ID] = setItem{Files: all}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	if err := writeJSON(filepath.Join(dir, setState), rec); err != nil {
+		return err
+	}
 	for _, f := range had {
 		from := filepath.Join(dir, filepath.FromSlash(f))
 		if _, err := os.Lstat(from); errors.Is(err, fs.ErrNotExist) {

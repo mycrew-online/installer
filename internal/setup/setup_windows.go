@@ -132,14 +132,15 @@ func (s *Setup) Put(from string) error {
 		return err
 	}
 	os.Remove(old) // not while it runs: then Started does it
-	if err := s.shortcut(); err != nil {
-		return fmt.Errorf("The Start menu entry could not be made: %w", err)
-	}
-	if err := s.register(); err != nil {
-		return fmt.Errorf("Windows' list of apps could not be changed: %w", err)
-	}
 	if s.state != Here {
 		s.state = s.look()
+	}
+	// The list first: through it the installer can be removed again.
+	if err := s.register(); err != nil {
+		return fmt.Errorf("The installer is in place, but Windows' list of apps could not be changed: %w", err)
+	}
+	if err := s.shortcut(); err != nil {
+		return fmt.Errorf("The installer is in place, but its Start menu entry could not be made: %w", err)
 	}
 	return nil
 }
@@ -171,17 +172,11 @@ func (s *Setup) Restart() error {
 	return c.Process.Release()
 }
 
-// shortcut goes through Windows' own scripting object. The paths are passed as
-// variables, so that nothing in them is read as code.
 func (s *Setup) shortcut() error {
-	c := hidden(filepath.Join(os.Getenv("SystemRoot"), "System32", "WindowsPowerShell", "v1.0", "powershell.exe"),
-		"-NoProfile", "-NonInteractive", "-Command",
-		"$ErrorActionPreference='Stop'; $l=(New-Object -ComObject WScript.Shell).CreateShortcut($env:MCI_LINK); $l.TargetPath=$env:MCI_TARGET; $l.WorkingDirectory=Split-Path $env:MCI_TARGET; $l.Description=$env:MCI_NAME; $l.Save()")
-	c.Env = append(os.Environ(), "MCI_LINK="+s.link, "MCI_TARGET="+s.target, "MCI_NAME="+s.Name)
 	if err := os.MkdirAll(filepath.Dir(s.link), 0o755); err != nil {
 		return err
 	}
-	return c.Run()
+	return makeLink(s.link, s.target, filepath.Dir(s.target), s.Name)
 }
 
 func (s *Setup) key() string {
