@@ -50,7 +50,7 @@ section { padding: clamp(28px, 4vw, 48px) var(--gutter); }
 h2 { margin: 10px 0 6px; font: 500 clamp(30px, 3.4vw, 44px)/1.08 Oswald, sans-serif; text-transform: uppercase; color: var(--heading); text-wrap: balance; }
 h3 { margin: 0 0 6px; font: 400 clamp(22px, 2vw, 26px)/1.25 Oswald, sans-serif; color: var(--heading); }
 p { margin: 0; }
-#message { padding: 14px var(--gutter); border-bottom: 1px solid var(--edge); }
+#update, #message { padding: 14px var(--gutter); border-bottom: 1px solid var(--edge); }
 #account-button { margin-top: 16px; }
 
 ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
@@ -58,6 +58,7 @@ li { display: flex; flex-direction: column; gap: 6px; padding: 24px; background:
 .small { font-size: 13px; }
 .version { margin-top: 8px; color: var(--heading); font-weight: 500; font-variant-numeric: tabular-nums; }
 .path { font: 13px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+#update { background: var(--card); color: var(--heading); }
 .err, #message { color: var(--err); }
 .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 14px; }
 

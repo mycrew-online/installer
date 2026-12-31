@@ -32,6 +32,10 @@ const KeyHeader = "X-Installer-Key"
 // requests an hour without a sign-in).
 const fresh = 10 * time.Minute
 
+// retry is how long a failed answer is kept: a short network drop must not
+// show for as long as an answer would.
+const retry = 30 * time.Second
+
 // Config is what the server works with.
 type Config struct {
 	Version string
@@ -50,6 +54,14 @@ type latest struct {
 	rel release.Release
 	err error
 	at  time.Time
+}
+
+// current reports whether l can still be used.
+func (l latest) current() bool {
+	if l.err != nil {
+		return time.Since(l.at) < retry
+	}
+	return time.Since(l.at) < fresh
 }
 
 type job struct {
@@ -185,6 +197,8 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 			st.Latest, st.Size = rel.Version, rel.Size
 		})
 	}
+	var update string
+	wg.Go(func() { update = s.selfUpdate(r.Context()) })
 	wg.Wait()
 
 	s.mu.Lock()
@@ -196,7 +210,8 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	reply(w, map[string]any{
-		"items": items,
+		"items":  items,
+		"update": update,
 		"account": map[string]any{
 			"available": s.cfg.Auth.Ready(),
 			"signedIn":  token != "",
@@ -220,7 +235,7 @@ func (s *Server) find(ctx context.Context, it catalog.Item, token string) (relea
 	s.mu.Lock()
 	l, ok := s.latest[it.ID]
 	s.mu.Unlock()
-	if ok && time.Since(l.at) < fresh {
+	if ok && l.current() {
 		// The token kept with it may be an older one.
 		if l.rel.Token != "" {
 			l.rel.Token = token

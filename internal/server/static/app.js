@@ -87,6 +87,8 @@ function draw(s) {
   for (const who of ['guest', 'account']) {
     $(who).replaceChildren(...s.items.filter((i) => i.access === who).map(card));
   }
+  $('update').hidden = !s.update;
+  $('update-version').textContent = plain(s.update);
   const a = s.account, b = $('account-button');
   $('account-text').textContent =
     !a.available ? 'Sign-in comes in a later version. The free tools above need no account.' :

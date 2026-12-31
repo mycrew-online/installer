@@ -37,6 +37,8 @@ author. Each application keeps its own licence, linked in the installer.
   or a build without a checksum, is not installed.
 - An update replaces the installed copy only once the new one is unpacked and
   checked. Close the application first.
+- The installer says when a newer version of itself is out and links to it. It
+  does not replace itself.
 - The sign-in happens in your own browser (authorization code with PKCE). The
   token is kept in memory and is gone when the installer closes.
 
