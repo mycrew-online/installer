@@ -11,21 +11,24 @@
 </head>
 <body>
 <header>
+  <span class="mark" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M9 1v12M4 8l5 5 5-5M2 18h14"/></svg></span>
   <h1>MyCrew installer</h1>
-  <span class="num">{{.Version}}</span>
+  <span class="small">{{.Version}}</span>
   <button id="quit">Quit</button>
 </header>
 <main>
   <p id="message" role="alert" hidden></p>
   <section>
-    <h2>Free for everyone</h2>
-    <p>SimConnect SDK tools for non-commercial use. No account needed.</p>
+    <p class="label">Guest</p>
+    <h2>Free simulator tools</h2>
+    <p>Built on our SimConnect SDK, for non-commercial use. No account needed.</p>
     <ul id="guest"></ul>
   </section>
-  <section>
-    <h2>With a MyCrew account</h2>
+  <section class="mycrew">
+    <p class="label">MyCrew account</p>
+    <h2>MyCrew</h2>
     <p id="account-text"></p>
-    <button id="account-button" hidden></button>
+    <button id="account-button" class="main" hidden></button>
     <ul id="account"></ul>
   </section>
 </main>

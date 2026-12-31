@@ -21,8 +21,8 @@ function el(tag, text, cls) {
   return e;
 }
 
-function button(label, path, ask) {
-  const b = el('button', label);
+function button(label, path, cls, ask) {
+  const b = el('button', label, cls);
   b.onclick = async () => {
     if (ask && !confirm(ask)) return;
     b.disabled = true;
@@ -48,8 +48,8 @@ const plain = (v) => v.replace(/^v/, '');
 function card(it) {
   const li = el('li');
   li.append(el('h3', it.name), el('p', it.summary));
-  if (it.requires) li.append(el('p', 'Needs ' + it.requires + '.', 'soft'));
-  const lic = el('p', '', 'soft');
+  if (it.requires) li.append(el('p', 'Needs ' + it.requires + '.', 'small'));
+  const lic = el('p', '', 'small');
   lic.append('Licence: ', it.licenceUrl ? link(it.licence, it.licenceUrl) : it.licence);
   if (it.docs) lic.append(' · ', link('Documentation', it.docs));
   li.append(lic);
@@ -57,10 +57,10 @@ function card(it) {
   const v = [];
   if (it.installed) v.push('Installed ' + plain(it.installed));
   if (it.latest && !(it.installed && it.selfUpdates)) v.push('Latest ' + plain(it.latest) + (it.size ? ' (' + mb(it.size) + ')' : ''));
-  if (v.length) li.append(el('p', v.join(' · '), 'num'));
-  if (it.startedByOthers && it.path) li.append(el('p', it.path + '\\' + it.exe, 'num'));
-  if (it.problem) li.append(el('p', 'Could not find the latest version: ' + it.problem, 'warn'));
-  if (it.job && it.job.error) li.append(el('p', it.job.error, 'warn'));
+  if (v.length) li.append(el('p', v.join(' · '), 'version'));
+  if (it.startedByOthers && it.path) li.append(el('p', it.path + '\\' + it.exe, 'path'));
+  if (it.problem) li.append(el('p', 'Could not find the latest version: ' + it.problem, 'err'));
+  if (it.job && it.job.error) li.append(el('p', it.job.error, 'err'));
 
   if (it.job && it.job.busy) {
     const p = el('progress');
@@ -72,12 +72,12 @@ function card(it) {
   const acts = el('div', '', 'actions');
   const at = '/api/items/' + it.id + '/';
   if (!it.locked && it.latest) {
-    if (!it.installed) acts.append(button('Install', at + 'install'));
-    else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button('Update', at + 'install'));
+    if (!it.installed) acts.append(button('Install', at + 'install', 'main'));
+    else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button('Update', at + 'install', 'main'));
   }
   if (it.installed) {
     if (!it.startedByOthers) acts.append(button('Open', at + 'open'));
-    acts.append(button('Remove', at + 'remove', 'Remove ' + it.name + ' from this computer?'));
+    acts.append(button('Remove', at + 'remove', '', 'Remove ' + it.name + ' from this computer?'));
   }
   if (acts.children.length) li.append(acts);
   return li;
@@ -120,7 +120,9 @@ $('quit').onclick = async () => {
   try { await call('POST', '/api/quit'); } catch (e) { say(e.message); return; }
   stopped = true;
   clearTimeout(timer);
-  document.querySelector('main').replaceChildren(el('p', 'The installer has closed. You can close this tab.'));
+  const end = el('section');
+  end.append(el('p', 'The installer has closed. You can close this tab.'));
+  document.querySelector('main').replaceChildren(end);
   $('quit').remove();
 };
 refresh();

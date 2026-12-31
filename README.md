@@ -64,5 +64,5 @@ The release workflow reads them from the repository variables `OIDC_ISSUER`,
 
 The installer's code is under the Apache License 2.0 ([LICENSE](LICENSE)). The
 fonts are under the SIL Open Font License (`OFL.txt` beside each). The MyCrew
-name and logo are not covered. Microsoft Flight Simulator belongs to Microsoft;
+and DreamBuiltSim names and logos are not covered. Microsoft Flight Simulator belongs to Microsoft;
 this project is not affiliated with it.

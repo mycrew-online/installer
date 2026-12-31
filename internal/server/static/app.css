@@ -1,25 +1,74 @@
-@font-face { font-family: Outfit; src: url(fonts/outfit/Outfit-VF.ttf); font-weight: 100 900; }
-@font-face { font-family: "JetBrains Mono"; src: url(fonts/jetbrains-mono/JetBrainsMono-VF.ttf); font-weight: 100 800; }
-:root { color-scheme: dark; --ground: #1a2436; --raised: #222e43; --line: #46536a; --text: #eef1f6; --soft: #b3bccb; --gold: #d4af37; --warn: #ff8f85; }
+/* The DreamBuiltSim look: cream paper and ink, Oswald capitals, square
+   buttons, hexagons, and the navy and gold MyCrew band. Each colour is
+   light-dark(light, dark), following the system. */
+@font-face { font-family: Oswald; src: url(fonts/oswald/oswald-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: Oswald; src: url(fonts/oswald/oswald-latin-500-normal.woff2); font-weight: 500; }
+@font-face { font-family: Poppins; src: url(fonts/poppins/poppins-latin-400-normal.woff2); font-weight: 400; }
+@font-face { font-family: Poppins; src: url(fonts/poppins/poppins-latin-500-normal.woff2); font-weight: 500; }
+
+:root {
+  color-scheme: light dark;
+  --surface: light-dark(#f4f3ed, #15151a);
+  --card: light-dark(#faf9f5, #1d1d23);
+  --edge: light-dark(rgb(7 7 7 / .14), rgb(255 255 255 / .1));
+  --line: light-dark(rgb(7 7 7 / .5), rgb(255 255 255 / .4));
+  --fg: light-dark(#57544d, #9a9aa2);
+  --heading: light-dark(#070707, #f2f1ec);
+  --label: light-dark(#66635b, #8a8a93);
+  --btn: light-dark(#070707, #f2f1ec);
+  --btn-fg: light-dark(#fff, #15151a);
+  --err: light-dark(#b33a27, #e98573);
+  --gutter: clamp(16px, 4vw, 40px);
+}
+.mycrew {
+  --surface: light-dark(#1a2436, #121926);
+  --card: light-dark(#24324a, #1b2740);
+  --edge: rgb(212 175 55 / .35);
+  --line: rgb(255 255 255 / .4);
+  --fg: #b9bcc3;
+  --heading: #f8f9fa;
+  --label: #b9bcc3;
+  --btn: #d4af37;
+  --btn-fg: #1a2436;
+  --err: #f0968a;
+}
+
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--ground); color: var(--text); font: 16px/1.5 Outfit, system-ui, sans-serif; }
-header { display: flex; align-items: center; gap: 12px; padding: 16px 24px; border-bottom: 1px solid var(--line); }
-h1 { margin: 0; font-size: 20px; font-weight: 600; }
-h2 { margin: 0; font-size: 18px; font-weight: 600; }
-h3 { margin: 0; font-size: 16px; font-weight: 600; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font: 400 15px/1.6 Poppins, system-ui, sans-serif; }
+body, .mycrew { background: var(--surface); color: var(--fg); }
+main { flex: 1; display: flex; flex-direction: column; }
+
+header { display: flex; align-items: center; gap: 12px; padding: 14px var(--gutter); border-bottom: 1px solid var(--edge); }
 header button { margin-left: auto; }
-main { padding: 24px; display: grid; gap: 32px; }
-section > p { margin: 4px 0 12px; color: var(--soft); }
-ul { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
-li { background: var(--raised); border: 1px solid var(--line); border-radius: 6px; padding: 16px; }
-li p { margin: 4px 0; }
-.soft { color: var(--soft); font-size: 14px; }
-.num { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; font-size: 14px; color: var(--soft); overflow-wrap: anywhere; }
-.warn, #message { color: var(--warn); }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-button { font: inherit; color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 6px 14px; cursor: pointer; }
-button:hover { border-color: var(--text); }
-button:disabled { opacity: .5; cursor: default; }
-button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-a { color: var(--text); }
-progress { width: 100%; accent-color: var(--gold); }
+.mark { width: 35px; height: 40px; flex: none; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: var(--heading); display: grid; place-items: center; }
+.mark svg { width: 18px; stroke: var(--surface); stroke-width: 2.4; fill: none; }
+h1 { margin: 0; font: 500 20px/1 Oswald, sans-serif; text-transform: uppercase; color: var(--heading); }
+
+section { padding: clamp(28px, 4vw, 48px) var(--gutter); }
+.mycrew { flex: 1; }
+.label { margin: 0; font-weight: 500; font-size: 11px; line-height: 1.4; letter-spacing: .2em; text-transform: uppercase; color: var(--label); }
+h2 { margin: 10px 0 6px; font: 500 clamp(30px, 3.4vw, 44px)/1.08 Oswald, sans-serif; text-transform: uppercase; color: var(--heading); text-wrap: balance; }
+h3 { margin: 0 0 6px; font: 400 clamp(22px, 2vw, 26px)/1.25 Oswald, sans-serif; color: var(--heading); }
+p { margin: 0; }
+#message { padding: 14px var(--gutter); border-bottom: 1px solid var(--edge); }
+#account-button { margin-top: 16px; }
+
+ul { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; }
+li { display: flex; flex-direction: column; gap: 6px; padding: 24px; background: var(--card); border: 1px solid var(--edge); }
+.small { font-size: 13px; }
+.version { margin-top: 8px; color: var(--heading); font-weight: 500; font-variant-numeric: tabular-nums; }
+.path { font: 13px/1.5 ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+.err, #message { color: var(--err); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: auto; padding-top: 14px; }
+
+button { font: 500 12px/1 Poppins, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; padding: 15px 22px; border: 1px solid var(--line); border-radius: 0; background: transparent; color: var(--heading); cursor: pointer; }
+button:hover { border-color: var(--heading); }
+button.main { background: var(--btn); border-color: var(--btn); color: var(--btn-fg); }
+button.main:hover { opacity: .85; }
+button:disabled { opacity: .4; cursor: default; }
+a { color: var(--heading); text-underline-offset: 3px; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--heading); outline-offset: 3px; }
+progress { appearance: none; width: 100%; height: 6px; margin-top: 14px; border: 0; background: var(--edge); }
+progress::-webkit-progress-bar { background: var(--edge); }
+progress::-webkit-progress-value { background: var(--btn); }
+progress::-moz-progress-bar { background: var(--btn); }

@@ -38,7 +38,6 @@
     "source": "mycrew",
     "exe": "mycrew-agent.exe",
     "selfUpdates": true,
-    "docs": "https://mycrew.online",
     "requires": "Microsoft Flight Simulator 2024",
     "licence": "Commercial, covered by your MyCrew account"
   }
