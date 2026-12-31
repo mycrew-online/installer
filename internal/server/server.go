@@ -238,6 +238,10 @@ type itemState struct {
 	// Checking: the latest version is being looked up.
 	Checking bool `json:"checking,omitempty"`
 	Locked   bool `json:"locked"`
+	// Back: the latest on the chosen branch is older than the installed one.
+	Back bool `json:"back,omitempty"`
+	// Branched: its branch can be chosen.
+	Branched bool `json:"branched,omitempty"`
 	Job      *job `json:"job,omitempty"`
 }
 
@@ -246,6 +250,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	items := make([]itemState, len(s.cfg.Items))
 	for i, it := range s.cfg.Items {
 		st := &items[i]
+		st.Branched = branched(it)
 		st.Item, st.Locked = it, it.Access == catalog.Account && token == ""
 		if in := s.cfg.Store.Get(it); in != nil {
 			st.Installed, st.Path = in.Version, s.cfg.Store.Path(it)
@@ -266,6 +271,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 			st.Problem = explain(l.err)
 		default:
 			st.Latest, st.Size = l.rel.Version, l.rel.Size
+			st.Back = release.Newer(st.Installed, st.Latest)
 		}
 	}
 	update := s.selfUpdate()
@@ -317,20 +323,25 @@ func (s *Server) token() string {
 	return s.session.AccessToken
 }
 
+// latestKey is where it's latest build is kept: a build of a branch that is no
+// longer chosen is not offered. s.mu is held.
+func (s *Server) latestKey(it catalog.Item) string { return it.ID + "@" + s.settings.branch(it) }
+
 // look is what is known of it's latest build, without waiting: a missing or old
 // answer is looked up meanwhile, the old one staying until then.
 func (s *Server) look(it catalog.Item, token string) (latest, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	l, ok := s.latest[it.ID]
-	if (!ok || !l.current()) && !s.looking[it.ID] {
-		s.looking[it.ID] = true
+	key := s.latestKey(it)
+	l, ok := s.latest[key]
+	if (!ok || !l.current()) && !s.looking[key] {
+		s.looking[key] = true
 		go func() {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 			defer cancel()
 			s.find(ctx, it, token)
 			s.mu.Lock()
-			delete(s.looking, it.ID)
+			delete(s.looking, key)
 			s.mu.Unlock()
 		}()
 	}
@@ -359,7 +370,8 @@ const diskFull = syscall.Errno(112)
 
 func (s *Server) find(ctx context.Context, it catalog.Item, token string) (release.Release, error) {
 	s.mu.Lock()
-	l, ok := s.latest[it.ID]
+	branch, key := s.settings.branch(it), s.latestKey(it)
+	l, ok := s.latest[key]
 	s.mu.Unlock()
 	if ok && l.current() {
 		// The token kept with it may be an older one.
@@ -368,7 +380,7 @@ func (s *Server) find(ctx context.Context, it catalog.Item, token string) (relea
 		}
 		return l.rel, l.err
 	}
-	rel, err := s.cfg.Finder.Latest(ctx, it, token)
+	rel, err := s.cfg.Finder.Latest(ctx, it, branch, token)
 	if ctx.Err() != nil {
 		return rel, ctx.Err() // the page went away: not an answer to keep
 	}
@@ -376,7 +388,7 @@ func (s *Server) find(ctx context.Context, it catalog.Item, token string) (relea
 	defer s.mu.Unlock()
 	// Not for an account that has signed out or changed meanwhile.
 	if it.Access != catalog.Account || (s.session != nil && s.session.AccessToken == token) {
-		s.latest[it.ID] = latest{rel, err, time.Now()}
+		s.latest[key] = latest{rel, err, time.Now()}
 	}
 	return rel, err
 }
@@ -427,7 +439,7 @@ func (s *Server) forgetAccount() {
 	s.addons = nil
 	for _, it := range s.cfg.Items {
 		if it.Access == catalog.Account {
-			delete(s.latest, it.ID)
+			delete(s.latest, s.latestKey(it))
 		}
 	}
 }

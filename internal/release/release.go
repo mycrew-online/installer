@@ -51,31 +51,33 @@ func New(mycrew string) *Finder {
 	}
 }
 
-// Latest is the newest build of it; token is the player's, for the MyCrew API.
-func (f *Finder) Latest(ctx context.Context, it catalog.Item, token string) (Release, error) {
+// Latest is the newest build of it on branch; the MyCrew API has one only. token is the player's, for the MyCrew API.
+func (f *Finder) Latest(ctx context.Context, it catalog.Item, branch, token string) (Release, error) {
 	if it.Source == catalog.MyCrew {
 		return f.mycrew(ctx, token)
 	}
-	return f.github(ctx, it)
+	return f.github(ctx, it, branch)
 }
 
 var sum = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 type githubRelease struct {
-	Tag        string `json:"tag_name"`
-	Draft      bool   `json:"draft"`
-	Prerelease bool   `json:"prerelease"`
-	Assets     []struct {
-		Name   string `json:"name"`
-		URL    string `json:"browser_download_url"`
-		Digest string `json:"digest"`
-		Size   int64  `json:"size"`
-	} `json:"assets"`
+	Tag        string  `json:"tag_name"`
+	Draft      bool    `json:"draft"`
+	Prerelease bool    `json:"prerelease"`
+	Assets     []asset `json:"assets"`
 }
 
-func (f *Finder) github(ctx context.Context, it catalog.Item) (Release, error) {
+type asset struct {
+	Name   string `json:"name"`
+	URL    string `json:"browser_download_url"`
+	Digest string `json:"digest"`
+	Size   int64  `json:"size"`
+}
+
+func (f *Finder) github(ctx context.Context, it catalog.Item, branch string) (Release, error) {
 	var r githubRelease
-	if it.TagPrefix == "" {
+	if it.TagPrefix == "" && !Offers(branch, Experimental) {
 		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases/latest", "", &r); err != nil {
 			return Release{}, err
 		}
@@ -84,13 +86,24 @@ func (f *Finder) github(ctx context.Context, it catalog.Item) (Release, error) {
 		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases?per_page=50", "", &all); err != nil {
 			return Release{}, err
 		}
-		i := slices.IndexFunc(all, func(x githubRelease) bool {
-			return strings.HasPrefix(x.Tag, it.TagPrefix) && !x.Draft && !x.Prerelease
-		})
-		if i < 0 {
-			return Release{}, ErrNone
+		for _, x := range all {
+			version, ours := strings.CutPrefix(x.Tag, it.TagPrefix)
+			on := Stable
+			if x.Prerelease {
+				if on = BranchOf(version); on == Stable {
+					on = Experimental
+				}
+			}
+			if !ours || x.Draft || !Offers(branch, on) || !slices.ContainsFunc(x.Assets, func(a asset) bool {
+				ok, _ := path.Match(it.Asset, a.Name)
+				return ok
+			}) {
+				continue
+			}
+			if r.Tag == "" || Newer(version, strings.TrimPrefix(r.Tag, it.TagPrefix)) {
+				r = x
+			}
 		}
-		r = all[i]
 	}
 	for _, a := range r.Assets {
 		if ok, _ := path.Match(it.Asset, a.Name); !ok {

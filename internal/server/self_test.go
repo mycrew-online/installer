@@ -14,26 +14,6 @@ import (
 	"github.com/mycrew-online/installer/internal/release"
 )
 
-func TestNewer(t *testing.T) {
-	for _, c := range []struct {
-		a, b string
-		want bool
-	}{
-		{"v0.2.0", "v0.1.0", true},
-		{"v0.10.0", "v0.9.9", true},
-		{"v1.0.0", "v0.99.0", true},
-		{"v0.1.0", "v0.1.0", false},
-		{"v0.1.0", "v0.2.0", false},
-		{"v0.2.0-rc1", "v0.1.0", false},
-		{"v0.2.0", "dev", false},
-		{"", "v0.1.0", false},
-	} {
-		if got := newer(c.a, c.b); got != c.want {
-			t.Errorf("newer(%q, %q) = %v", c.a, c.b, got)
-		}
-	}
-}
-
 func TestSelfUpdateInState(t *testing.T) {
 	status := http.StatusOK
 	gh := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

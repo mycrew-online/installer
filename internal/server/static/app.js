@@ -131,7 +131,7 @@ function card(it) {
   if (it.blocked) return li;
   if (!it.locked && it.latest) {
     if (!it.installed) acts.append(button('Install', at + 'install', 'main'));
-    else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button('Update', at + 'install', 'main'));
+    else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button(it.back ? 'Go back to ' + plain(it.latest) : 'Update', at + 'install', 'main'));
   }
   if (it.installed) {
     if (it.mcp) acts.append(copySettings(it));
@@ -201,6 +201,36 @@ function drawAddons(a) {
   }));
 }
 
+const branchNames = { stable: 'Stable', experimental: 'Experimental', development: 'Development' };
+
+// drawBranches is a choice for everything, and one for each that may differ.
+function drawBranches(s) {
+  const all = s.settings.branch, own = s.settings.branches || {};
+  const row = (id, name, value, note, first) => kept('branch/' + id, [value, note, all], () => {
+    const li = el('li'), label = el('label', name), pick = el('select');
+    pick.id = 'branch-' + id;
+    label.htmlFor = pick.id;
+    if (note) label.append(el('small', note));
+    if (first) pick.append(new Option(first, ''));
+    for (const b in branchNames) pick.append(new Option(branchNames[b], b));
+    pick.value = value;
+    pick.onchange = async () => {
+      say('');
+      const v = pick.value;
+      try { await call('POST', '/api/settings', id === 'all' ? { branch: v } : { branches: { [id]: v } }); } catch (e) { say(e.message); }
+      last = '';
+      await refresh();
+      $('branch-' + id).focus({ preventScroll: true });
+    };
+    li.append(label, pick);
+    return li;
+  });
+  const same = 'Same as above (' + branchNames[all] + ')';
+  const latest = (i) => (i.checking ? 'Checking…' : i.latest ? 'Latest ' + plain(i.latest) : i.soon ? 'No version yet' : '');
+  put($('branches'), [row('all', 'Everything', all), row('installer', 'This installer', own.installer || '', s.update ? 'Latest ' + plain(s.update) : '', same),
+    ...s.items.filter((i) => i.branched).map((i) => row(i.id, i.name, own[i.id] || '', latest(i), same))]);
+}
+
 let toAccount = () => {};
 $('to-account').onclick = () => toAccount();
 
@@ -245,6 +275,7 @@ function draw(s) {
   for (const i of s.items) if (i.job && i.job.busy) progress(i.id, i.job.done, i.job.total);
   for (const p of sets.sets || []) for (const i of p.items) if (i.busy) progress(p.folder + '/' + i.id, i.done || 0, i.size);
   drawUpdates(s);
+  drawBranches(s);
   if (focus && document.activeElement === document.body) { const f = [...document.querySelectorAll('[data-key]')].find((e) => e.dataset.key === focus); if (f) f.focus({ preventScroll: true }); }
   $('update').hidden = !s.update;
   $('update-version').textContent = plain(s.update);

@@ -6,11 +6,10 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"strconv"
-	"strings"
 	"time"
 
 	"github.com/mycrew-online/installer/internal/catalog"
+	"github.com/mycrew-online/installer/internal/release"
 )
 
 // self is the installer's own release, looked up like any other application.
@@ -21,14 +20,21 @@ var self = catalog.Item{
 	Asset:  "mycrew-installer.exe",
 }
 
-// selfUpdate is the installer's newer version, "" when there is none or it
+// selfUpdate is the version the installer should change to, "" when there is none or it
 // could not be found out: the tools still work, so that is not worth a warning.
 func (s *Server) selfUpdate() string {
-	if _, ok := numbers(s.cfg.Version); !ok {
+	if !release.Known(s.cfg.Version) {
 		return "" // a development build
 	}
 	l, _ := s.look(self, "")
-	if l.err != nil || !newer(l.rel.Version, s.cfg.Version) {
+	if l.err != nil || l.rel.Version == s.cfg.Version {
+		return ""
+	}
+	s.mu.Lock()
+	left := !release.Offers(s.settings.branch(self), release.BranchOf(s.cfg.Version))
+	s.mu.Unlock()
+	// Back to an older one only when this one's branch is no longer chosen.
+	if !release.Newer(l.rel.Version, s.cfg.Version) && !left {
 		return ""
 	}
 	return l.rel.Version
@@ -120,34 +126,4 @@ func (s *Server) replaceSelf() error {
 		return nil // its window was closed meanwhile: do not open another
 	}
 	return s.cfg.Setup.Restart()
-}
-
-// newer reports whether version a is higher than b; false if either is not
-// a plain vX.Y.Z.
-func newer(a, b string) bool {
-	x, ok := numbers(a)
-	y, ok2 := numbers(b)
-	if !ok || !ok2 {
-		return false
-	}
-	for i := range x {
-		if x[i] != y[i] {
-			return x[i] > y[i]
-		}
-	}
-	return false
-}
-
-func numbers(v string) (n [3]uint64, ok bool) {
-	parts := strings.Split(strings.TrimPrefix(v, "v"), ".")
-	if len(parts) != len(n) {
-		return n, false
-	}
-	for i, p := range parts {
-		var err error
-		if n[i], err = strconv.ParseUint(p, 10, 32); err != nil {
-			return n, false
-		}
-	}
-	return n, true
 }

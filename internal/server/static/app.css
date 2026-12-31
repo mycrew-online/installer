@@ -147,6 +147,12 @@ section { padding: clamp(28px, 4vw, 48px) var(--gutter); }
 #tour-end { margin-left: auto; }
 #tour-frame { position: fixed; top: 0; left: 0; z-index: 2; pointer-events: none; border: 2px solid #d4af37; box-shadow: 0 0 0 200vmax rgb(0 0 0 / .45); }
 .lead-in { margin-top: 12px; }
+#branches { list-style: none; margin: 12px 0 0; padding: 0; }
+#branches li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; padding: 10px 0; border-bottom: 1px solid var(--edge); }
+#branches label { flex: 1 1 180px; color: var(--heading); }
+#branches small { display: block; color: var(--fg); }
+select { min-width: 220px; padding: 11px 12px; font: 400 15px/1.2 Poppins, system-ui, sans-serif; border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--heading); }
+select:focus-visible { outline: 2px solid var(--heading); outline-offset: 3px; }
 @media (max-width: 760px) {
   #tour:not([hidden]) { right: 12px; bottom: 12px; gap: 12px; padding: 14px; }
   #tour img { width: 72px; height: 72px; }

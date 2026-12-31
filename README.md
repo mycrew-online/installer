@@ -77,6 +77,24 @@ Once installed, it updates itself when you open it. **Settings** turns that off,
 turns on the same for tools and liveries. An update is checked against its published
 SHA-256 before it replaces anything.
 
+### Branches
+
+**Settings** also has the branch versions come from: one for everything, and another
+for the installer or a single tool if you want.
+
+| Branch | What you get | Tags |
+|---|---|---|
+| Stable | Tested releases | `v0.7.0` |
+| Experimental | New things to try early | `v0.7.0-experimental.1` |
+| Development | The newest work, which can break | `v0.7.0-development.1` |
+
+A branch also gets what the steadier ones have when that is newer. Choosing a steadier
+branch again offers the way back to its version. Livery packs and MyCrew have one
+branch only.
+
+In this repository the git branches `development`, `experimental` and `stable` hold the
+same: work goes from the first to the last. `main` is kept equal to `stable`.
+
 Settings also shows the simulators it found: Microsoft Flight Simulator 2024 and 2020,
 Prepar3D v4 to v6 and Flight Simulator X. Everything here is made for the Microsoft
 Flight Simulators of 2020 and 2024.

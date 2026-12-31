@@ -1,10 +1,12 @@
 # Tests every push and pull request. A v* tag also makes a draft release with
-# the signed program, its checksum and a build provenance attestation.
+# the signed program, its checksum and a build provenance attestation; a tag such
+# as v0.7.0-experimental.1 or v0.7.0-development.1 makes a pre-release, for those
+# who chose that branch in the installer.
 name: build
 
 on:
   push:
-    branches: [main]
+    branches: [main, stable, experimental, development]
     tags: ['v*']
   pull_request:
   schedule:
@@ -54,7 +56,8 @@ jobs:
           SCOPES: ${{ vars.OIDC_SCOPES }}
           API: ${{ vars.MYCREW_API }}
         run: |
-          v="${GITHUB_REF_NAME#v}.0"
+          v="${GITHUB_REF_NAME#v}"
+          case "$v" in *-*) v="${v%%-*}.${v##*.}" ;; *) v="$v.0" ;; esac # Windows wants four numbers
           go run github.com/tc-hib/go-winres@v0.3.3 make --in winres/winres.json --arch amd64 --product-version "$v" --file-version "$v"
           mkdir dist
           go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$GITHUB_REF_NAME -X main.issuer=$ISSUER -X main.clientID=$CLIENT_ID -X 'main.scopes=$SCOPES' -X main.apiBase=$API" -o dist/mycrew-installer.exe .
@@ -81,4 +84,6 @@ jobs:
       - name: Draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "MyCrew installer $GITHUB_REF_NAME" --generate-notes
+        run: |
+          pre=; case "$GITHUB_REF_NAME" in *-*) pre=--prerelease ;; esac
+          gh release create "$GITHUB_REF_NAME" dist/* $pre --draft --verify-tag --title "MyCrew installer $GITHUB_REF_NAME" --generate-notes

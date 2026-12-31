@@ -3,12 +3,15 @@ package server
 import (
 	"encoding/json"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
+	"slices"
 	"time"
 
 	"github.com/mycrew-online/installer/internal/catalog"
+	"github.com/mycrew-online/installer/internal/release"
 	"github.com/mycrew-online/installer/internal/setup"
 )
 
@@ -20,6 +23,37 @@ type settings struct {
 	UpdateTools bool `json:"updateTools"`
 	// Toured: the tour was taken or declined, so it no longer starts by itself.
 	Toured bool `json:"toured"`
+	// Branch is where versions come from, and Branches where they do for single
+	// applications, by id; "installer" is the installer itself.
+	Branch   string            `json:"branch"`
+	Branches map[string]string `json:"branches,omitempty"`
+}
+
+// branched reports whether it's branch can be chosen: the MyCrew API has one,
+// and the livery packs are released on one.
+func branched(it catalog.Item) bool { return it.Source == catalog.GitHub && it.Community == "" }
+
+// branch is the one chosen for it.
+func (v settings) branch(it catalog.Item) string {
+	if !branched(it) {
+		return release.Stable
+	}
+	id := it.ID
+	if id == self.ID {
+		id = "installer"
+	}
+	if b := v.Branches[id]; b != "" {
+		return b
+	}
+	return v.Branch
+}
+
+// tidy drops branches there are not.
+func (v *settings) tidy() {
+	if !slices.Contains(release.Branches, v.Branch) {
+		v.Branch = release.Stable
+	}
+	maps.DeleteFunc(v.Branches, func(id, b string) bool { return !slices.Contains(release.Branches, b) })
 }
 
 func (s *Server) settingsFile() string { return filepath.Join(s.cfg.Store.Dir, "settings.json") }
@@ -29,6 +63,7 @@ func (s *Server) loadSettings() settings {
 	if b, err := os.ReadFile(s.settingsFile()); err == nil {
 		json.Unmarshal(b, &v) // a damaged file leaves the defaults
 	}
+	v.tidy()
 	return v
 }
 
@@ -36,10 +71,12 @@ func (s *Server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	v := s.settings
+	v.Branches = maps.Clone(v.Branches) // Decode adds to it
 	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&v); err != nil {
 		http.Error(w, "The settings could not be read.", http.StatusBadRequest)
 		return
 	}
+	v.tidy()
 	b, _ := json.MarshalIndent(v, "", "  ")
 	err := os.MkdirAll(s.cfg.Store.Dir, 0o755)
 	if err == nil {
@@ -48,6 +85,9 @@ func (s *Server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	if err != nil {
 		http.Error(w, "The settings could not be saved: "+explain(err), http.StatusConflict)
 		return
+	}
+	if v.Branch != s.settings.Branch || !maps.Equal(v.Branches, s.settings.Branches) {
+		clear(s.tried)
 	}
 	s.settings = v
 	w.WriteHeader(http.StatusNoContent)
@@ -79,7 +119,7 @@ func (s *Server) check(w http.ResponseWriter, r *http.Request) {
 func (s *Server) auto(items []itemState, update string) {
 	s.mu.Lock()
 	on := s.settings
-	_, selfKnown := s.latest[self.ID]
+	_, selfKnown := s.latest[s.latestKey(self)]
 	s.mu.Unlock()
 	first := func(key string) bool {
 		s.mu.Lock()
@@ -91,7 +131,7 @@ func (s *Server) auto(items []itemState, update string) {
 		return true
 	}
 	if on.UpdateSelf && s.cfg.Setup != nil && s.cfg.Setup.State() == setup.Here {
-		if _, release := numbers(s.cfg.Version); release && !selfKnown {
+		if release.Known(s.cfg.Version) && !selfKnown {
 			return // not known yet
 		}
 		if update != "" && !s.busy() && first(self.ID+update) {
