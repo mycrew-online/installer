@@ -51,8 +51,9 @@ author. Each application keeps its own licence, linked in the installer.
 - The sign-in happens in your own browser (authorization code with PKCE). The
   token is kept in memory and is gone when the installer closes.
 
-The checksum shows that a download is what its source published. It does not
-prove who built it: releases are not code signed yet.
+The checksum shows that a download is what its source published. From v0.5.1 the
+installer itself is signed by WANTED.solutions s.r.o., for now with our own test
+certificate: Windows does not know it, so it still warns on the first start.
 
 ## Build
 

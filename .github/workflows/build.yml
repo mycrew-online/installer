@@ -1,5 +1,5 @@
 # Tests every push and pull request. A v* tag also makes a draft release with
-# the program, its checksum and a build provenance attestation.
+# the signed program, its checksum and a build provenance attestation.
 name: build
 
 on:
@@ -34,6 +34,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: test
     runs-on: windows-latest
+    environment: signing # holds the certificate; open to v* tags only
     permissions:
       contents: write
       id-token: write
@@ -57,7 +58,23 @@ jobs:
           go run github.com/tc-hib/go-winres@v0.3.3 make --in winres/winres.json --arch amd64 --product-version "$v" --file-version "$v"
           mkdir dist
           go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$GITHUB_REF_NAME -X main.issuer=$ISSUER -X main.clientID=$CLIENT_ID -X 'main.scopes=$SCOPES' -X main.apiBase=$API" -o dist/mycrew-installer.exe .
-          cd dist && sha256sum mycrew-installer.exe > checksums.txt
+      - name: Sign
+        env:
+          SIGN_PFX_B64: ${{ secrets.SIGN_PFX_B64 }}
+          SIGN_PFX_PASSWORD: ${{ secrets.SIGN_PFX_PASSWORD }}
+        run: |
+          kit=$(ls -d "/c/Program Files (x86)/Windows Kits/10/bin/10."*/x64 | sort -V | tail -1)
+          pfx="$RUNNER_TEMP/sign.pfx"
+          trap 'rm -f "$pfx"' EXIT
+          echo "$SIGN_PFX_B64" | base64 -d > "$pfx"
+          # MSYS_NO_PATHCONV: Git Bash would turn the tool's /flags into paths.
+          for try in 1 2 3; do # the timestamp service is not always there
+            MSYS_NO_PATHCONV=1 "$kit/signtool.exe" sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /f "$(cygpath -w "$pfx")" /p "$SIGN_PFX_PASSWORD" 'dist\mycrew-installer.exe' && signed=1 && break
+            sleep 10
+          done
+          [ -n "${signed:-}" ]
+      - name: Checksum
+        run: cd dist && sha256sum mycrew-installer.exe > checksums.txt
       - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: dist/mycrew-installer.exe
