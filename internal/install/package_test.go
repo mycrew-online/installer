@@ -10,7 +10,7 @@ import (
 	"github.com/mycrew-online/installer/internal/catalog"
 )
 
-var livery = catalog.Item{ID: "livery", Community: "my-livery"}
+var pack = catalog.Item{ID: "livery", Community: "my-pack"}
 
 func TestSimulatorPackage(t *testing.T) {
 	packages := t.TempDir()
@@ -24,7 +24,7 @@ func TestSimulatorPackage(t *testing.T) {
 	ctx := context.Background()
 	// With the backslashes some Windows tools write, folders included.
 	files := func(v string) map[string]string {
-		return map[string]string{`my-livery\manifest.json`: v, `my-livery\layout.json`: "{}", `my-livery\SimObjects\`: "", `my-livery\SimObjects\a.cfg`: "x", `other\evil.txt`: "x"}
+		return map[string]string{`my-pack\manifest.json`: v, `my-pack\layout.json`: "{}", `my-pack\SimObjects\`: "", `my-pack\SimObjects\a.cfg`: "x", `other\evil.txt`: "x"}
 	}
 	clean := func() {
 		t.Helper()
@@ -37,60 +37,60 @@ func TestSimulatorPackage(t *testing.T) {
 	}
 
 	running = true
-	if err := s.Install(ctx, livery, serve(t, "1", zipped(t, files("one"))), nil); err == nil {
+	if err := s.Install(ctx, pack, serve(t, "1", zipped(t, files("one"))), nil); err == nil {
 		t.Fatal("installed with the simulator running")
 	}
 	running = false
-	if err := s.Install(ctx, livery, serve(t, "1", zipped(t, files("one"))), nil); err != nil {
+	if err := s.Install(ctx, pack, serve(t, "1", zipped(t, files("one"))), nil); err != nil {
 		t.Fatal(err)
 	}
 	clean()
 	if es, _ := os.ReadDir(community); len(es) != 2 {
 		t.Fatalf("Community has %v", es)
 	}
-	if _, err := os.Stat(filepath.Join(community, "my-livery", "SimObjects", "a.cfg")); err != nil {
+	if _, err := os.Stat(filepath.Join(community, "my-pack", "SimObjects", "a.cfg")); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.Install(ctx, livery, serve(t, "2", zipped(t, files("two"))), nil); err != nil {
+	if err := s.Install(ctx, pack, serve(t, "2", zipped(t, files("two"))), nil); err != nil {
 		t.Fatal(err)
 	}
-	if in := s.Get(livery); in == nil || in.Version != "2" {
+	if in := s.Get(pack); in == nil || in.Version != "2" {
 		t.Fatalf("%+v", in)
 	}
-	if err := s.Install(ctx, livery, serve(t, "3", zipped(t, map[string]string{"my-livery/manifest.json": "x"})), nil); err == nil || s.Get(livery).Version != "2" {
+	if err := s.Install(ctx, pack, serve(t, "3", zipped(t, map[string]string{"my-pack/manifest.json": "x"})), nil); err == nil || s.Get(pack).Version != "2" {
 		t.Fatal("a package without a layout replaced the installed one")
 	}
 	running = true
-	if err := s.Remove(livery); err == nil || s.Get(livery) == nil {
+	if err := s.Remove(pack); err == nil || s.Get(pack) == nil {
 		t.Fatal("removed with the simulator running")
 	}
 	running = false
-	if err := s.Remove(livery); err != nil {
+	if err := s.Remove(pack); err != nil {
 		t.Fatal(err)
 	}
 	clean()
-	if _, err := os.Stat(filepath.Join(community, "my-livery")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(community, "my-pack")); !os.IsNotExist(err) {
 		t.Fatal("not removed")
 	}
 }
 
 func TestPackageAddedByHandIsLeftAlone(t *testing.T) {
 	community := filepath.Join(t.TempDir(), "Community")
-	mine := filepath.Join(community, "my-livery", "manifest.json")
+	mine := filepath.Join(community, "my-pack", "manifest.json")
 	os.MkdirAll(filepath.Dir(mine), 0o755)
 	os.WriteFile(mine, []byte("by hand"), 0o644)
 	s := New(t.TempDir())
 	s.Community = func() (string, error) { return community, nil }
 	s.SimRunning = func() bool { return false }
-	r := serve(t, "1", zipped(t, map[string]string{"my-livery/manifest.json": "x", "my-livery/layout.json": "x"}))
-	if s.Install(context.Background(), livery, r, nil) == nil || s.Remove(livery) == nil {
+	r := serve(t, "1", zipped(t, map[string]string{"my-pack/manifest.json": "x", "my-pack/layout.json": "x"}))
+	if s.Install(context.Background(), pack, r, nil) == nil || s.Remove(pack) == nil {
 		t.Fatal("a package added by hand was changed")
 	}
 	if b, _ := os.ReadFile(mine); string(b) != "by hand" {
 		t.Fatalf("now %q", b)
 	}
 	s.Community = func() (string, error) { return "", errors.New("no simulator") }
-	if s.Install(context.Background(), livery, r, nil) == nil || s.Get(livery) != nil {
+	if s.Install(context.Background(), pack, r, nil) == nil || s.Get(pack) != nil {
 		t.Fatal("installed without a simulator")
 	}
 }

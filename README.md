@@ -29,6 +29,9 @@ built into the program.
 - **MyCrew and KNKTR liveries** for the Cessna 172 in MSFS 2024, from
   [mycrew-online/liveries](https://github.com/mycrew-online/liveries); the artwork
   and logos belong to their owners, all rights reserved
+- **MyCrew and WANTED liveries** for the Fenix A319/A320/A321, the FlyByWire A32NX
+  and FSLTL traffic, picked one by one, from the same place. They are a test
+  release. The MyCrew app and this installer see each other's.
 - **MyCrew**, with an account
 
 The two SDK tools are source-available under the Business Source License 1.1:

@@ -16,6 +16,7 @@ import (
 	"net"
 	"net/http"
 	"sync"
+	"syscall"
 	"time"
 
 	"github.com/mycrew-online/installer/internal/auth"
@@ -45,6 +46,7 @@ type Config struct {
 	Items   []catalog.Item
 	Store   *install.Store
 	Finder  *release.Finder
+	Sets    *install.Sets // nil: none
 	Auth    auth.Config
 	// OpenURL shows a page in the browser; Launch starts an installed program.
 	OpenURL func(string) error
@@ -92,6 +94,9 @@ type Server struct {
 
 // New is a Server with a fresh key.
 func New(cfg Config) *Server {
+	if cfg.Sets != nil {
+		cfg.Sets.Explain = explain
+	}
 	return &Server{cfg: cfg, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, looking: map[string]bool{}, seen: time.Now()}
 }
 
@@ -118,6 +123,9 @@ func (s *Server) Closed() bool {
 
 // busy reports whether anything is being installed or removed.
 func (s *Server) busy() bool {
+	if s.cfg.Sets != nil && s.cfg.Sets.Busy() {
+		return true
+	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	for _, j := range s.jobs {
@@ -156,6 +164,7 @@ func (s *Server) Handler() http.Handler {
 		w.WriteHeader(http.StatusNoContent)
 		go s.cfg.Quit()
 	}))
+	mux.HandleFunc("POST /api/sets/{folder}/{id}/{do}", s.guard(s.livery))
 	mux.HandleFunc("POST /api/items/{id}/{do}", s.guard(s.item))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -226,6 +235,10 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	update := s.selfUpdate()
+	var sets install.SetsView
+	if s.cfg.Sets != nil {
+		sets = s.cfg.Sets.View()
+	}
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -237,6 +250,7 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	}
 	reply(w, map[string]any{
 		"items":  items,
+		"sets":   sets,
 		"update": update,
 		"account": map[string]any{
 			"available": s.cfg.Auth.Ready(),
@@ -283,8 +297,14 @@ func explain(err error) string {
 	if errors.As(err, &n) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) || errors.Is(err, io.ErrUnexpectedEOF) {
 		return "No connection to the download service. Check your internet connection."
 	}
+	if errors.Is(err, diskFull) {
+		return "There is not enough free disk space."
+	}
 	return err.Error()
 }
+
+// diskFull is Windows' ERROR_DISK_FULL.
+const diskFull = syscall.Errno(112)
 
 func (s *Server) find(ctx context.Context, it catalog.Item, token string) (release.Release, error) {
 	s.mu.Lock()
@@ -398,6 +418,20 @@ func (s *Server) item(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err != nil {
+		http.Error(w, err.Error(), http.StatusConflict)
+		return
+	}
+	w.WriteHeader(http.StatusAccepted)
+}
+
+// livery installs or removes one livery of a set.
+func (s *Server) livery(w http.ResponseWriter, r *http.Request) {
+	do := r.PathValue("do")
+	if s.cfg.Sets == nil || (do != "install" && do != "remove") {
+		http.NotFound(w, r)
+		return
+	}
+	if err := s.cfg.Sets.Do(r.PathValue("folder"), r.PathValue("id"), do == "remove"); err != nil {
 		http.Error(w, err.Error(), http.StatusConflict)
 		return
 	}

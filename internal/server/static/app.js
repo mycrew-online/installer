@@ -23,6 +23,7 @@ function el(tag, text, cls) {
 
 function button(label, path, cls, ask) {
   const b = el('button', label, cls);
+  b.dataset.key = path.replace(/\/[a-z]+$/, '');
   b.onclick = async () => {
     if (ask && !confirm(ask)) return;
     b.disabled = true;
@@ -102,12 +103,56 @@ function card(it) {
   return li;
 }
 
+// opened are the sets whose list is open: drawing again must not close it.
+const opened = new Set();
+
+function setCard(p, blocked) {
+  const li = el('li');
+  const have = p.items.filter((i) => i.installed).length;
+  li.append(el('p', 'Pick your liveries', 'label'), el('h3', p.title));
+  li.append(el('p', p.items.length + (p.items.length === 1 ? ' package' : ' liveries') + (have ? ', ' + have + ' installed' : ''), 'version'));
+  if (p.missing) li.append(el('p', 'Needs ' + p.missing.join(' and ') + ', which was not found in your simulator.', 'note'));
+  if (p.blocked) { li.append(el('p', p.blocked, 'note')); return li; }
+  if (p.missing && !have) return li; // nothing to choose
+  const d = el('details', '', 'pick'), sum = el('summary', 'Choose'), ul = el('ul');
+  sum.dataset.key = 'open/' + p.folder;
+  d.open = opened.has(p.folder);
+  d.ontoggle = () => { d.open ? opened.add(p.folder) : opened.delete(p.folder); };
+  for (const i of p.items) {
+    const row = el('li'), name = el('span', i.title), at = '/api/sets/' + p.folder + '/' + i.id + '/';
+    name.append(el('small', [i.type, mb(i.size), i.busy ? (i.done ? mb(i.done) + ' done' : 'Working…') : i.waiting ? 'Waiting' : i.outdated ? 'Update available' : i.installed ? 'Installed' : ''].filter(Boolean).join(' · ')));
+    row.append(name);
+    if (!blocked && !i.busy && !i.waiting) {
+      const say = (b, what) => { b.setAttribute('aria-label', what + ' ' + i.title); return b; };
+      if ((!i.installed || i.outdated) && !p.missing) row.append(say(button(i.outdated ? 'Update' : 'Install', at + 'install', 'main'), i.outdated ? 'Update' : 'Install'));
+      if (i.installed) row.append(say(button('Remove', at + 'remove', '', 'Remove ' + i.title + ' from the simulator?'), 'Remove'));
+    }
+    if (i.busy) {
+      const bar = el('progress');
+      bar.setAttribute('aria-label', 'Working on ' + i.title);
+      if (i.done && i.done < i.size) { bar.max = i.size; bar.value = i.done; }
+      row.append(bar);
+    }
+    if (i.error) row.append(el('p', i.error, 'err'));
+    ul.append(row);
+  }
+  d.append(sum, ul);
+  li.append(d);
+  return li;
+}
+
 function draw(s) {
+  const focus = document.activeElement && document.activeElement.dataset.key;
   const show = (want) => s.items.filter(want).map(card);
   $('tools').replaceChildren(...show((i) => i.access === 'guest' && !i.community));
   $('liveries').replaceChildren(...show((i) => i.access === 'guest' && i.community));
   // Nothing to install there until sign-in exists.
   $('account').replaceChildren(...(s.account.available ? show((i) => i.access === 'account') : []));
+  const sets = s.sets, note = sets.problem || sets.blocked || (sets.checking ? 'Looking for liveries…' : '');
+  $('sets-note').textContent = note;
+  $('sets-note').hidden = !note;
+  $('sets').replaceChildren(...(sets.sets || []).map((p) => setCard(p, sets.blocked)));
+  if (focus) { const f = [...document.querySelectorAll('[data-key]')].find((e) => e.dataset.key === focus); if (f) f.focus({ preventScroll: true }); }
   $('update').hidden = !s.update;
   $('update-version').textContent = plain(s.update);
   const a = s.account, b = $('account-button');
@@ -131,7 +176,7 @@ async function refresh() {
     const now = JSON.stringify(s);
     // Drawn only on a change, so the keyboard focus stays where it is.
     if (now !== last) { last = now; draw(s); }
-    if (s.account.waiting || s.items.some((i) => i.checking || (i.job && i.job.busy))) wait = 500;
+    if (s.account.waiting || s.sets.checking || (s.sets.sets || []).some((p) => p.items.some((i) => i.busy)) || s.items.some((i) => i.checking || (i.job && i.job.busy))) wait = 500;
   } catch (e) {
     say(e instanceof TypeError ? 'The installer is not running. Start it again.' : e.message);
   }

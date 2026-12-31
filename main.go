@@ -77,6 +77,7 @@ func run(addr, dir string, quiet bool) error {
 		Items:   items,
 		Store:   store,
 		Finder:  release.New(apiBase),
+		Sets:    &install.Sets{Store: store, URL: install.SetsURL},
 		Auth:    acc,
 		OpenURL: openURL, // the sign-in belongs in the player's own browser
 		Launch:  launch,
