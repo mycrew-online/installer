@@ -104,7 +104,9 @@ type Server struct {
 	jobs      map[string]*job
 	looking   map[string]bool // lookups under way
 	settings  settings
-	tried     map[string]bool // automatic updates begun, by item and version
+	tried     map[string]bool   // automatic updates begun, by item and version
+	elses     map[string]string // copies the player has elsewhere, by item
+	elseAt    map[string]time.Time
 	addons    *addonList
 	found     []sim.Found
 	detected  time.Time
@@ -117,7 +119,7 @@ func New(cfg Config) *Server {
 	if cfg.Sets != nil {
 		cfg.Sets.Explain = explain
 	}
-	s := &Server{cfg: cfg, tried: map[string]bool{}, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, looking: map[string]bool{}, seen: time.Now()}
+	s := &Server{cfg: cfg, tried: map[string]bool{}, elses: map[string]string{}, elseAt: map[string]time.Time{}, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, looking: map[string]bool{}, seen: time.Now()}
 	s.settings = s.loadSettings()
 	return s
 }
@@ -198,6 +200,17 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/check", s.guard(s.check))
 	mux.HandleFunc("POST /api/self/{do}", s.guard(s.self))
 	mux.HandleFunc("POST /api/sets/{folder}/{id}/{do}", s.guard(s.livery))
+	mux.HandleFunc("POST /api/sets/{folder}/adopt", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		if s.cfg.Sets == nil {
+			http.NotFound(w, r)
+			return
+		}
+		if err := s.cfg.Sets.Adopt(r.PathValue("folder")); err != nil {
+			http.Error(w, explain(err), http.StatusConflict)
+			return
+		}
+		w.WriteHeader(http.StatusAccepted)
+	}))
 	mux.HandleFunc("POST /api/items/{id}/{do}", s.guard(s.item))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -236,6 +249,10 @@ type itemState struct {
 	Soon bool `json:"soon,omitempty"`
 	// Blocked is why it cannot be installed or removed now.
 	Blocked string `json:"blocked,omitempty"`
+	// ByHand: the player put it there; it can be taken over.
+	ByHand bool `json:"byHand,omitempty"`
+	// Elsewhere is where the player has another copy.
+	Elsewhere string `json:"elsewhere,omitempty"`
 	// Checking: the latest version is being looked up.
 	Checking bool `json:"checking,omitempty"`
 	Locked   bool `json:"locked"`
@@ -256,11 +273,14 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		if in := s.cfg.Store.Get(it); in != nil {
 			st.Installed, st.Path = in.Version, s.cfg.Store.Path(it)
 		}
+		if st.Installed == "" {
+			st.Elsewhere = s.elsewhere(it)
+		}
 		if st.Locked {
 			continue
 		}
 		if err := s.cfg.Store.Blocked(it); err != nil {
-			st.Blocked = err.Error()
+			st.Blocked, st.ByHand = err.Error(), errors.Is(err, install.ErrByHand)
 		}
 		l, known := s.look(it, token)
 		switch {
@@ -313,6 +333,16 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 			"error":     s.signErr,
 		},
 	})
+}
+
+// elsewhere is Store.Elsewhere, looked up twice a minute.
+func (s *Server) elsewhere(it catalog.Item) string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if time.Since(s.elseAt[it.ID]) > 30*time.Second {
+		s.elses[it.ID], s.elseAt[it.ID] = s.cfg.Store.Elsewhere(it), time.Now()
+	}
+	return s.elses[it.ID]
 }
 
 // token is the player's, "" for a guest.
@@ -471,6 +501,8 @@ func (s *Server) item(w http.ResponseWriter, r *http.Request) {
 			delete(s.jobs, it.ID)
 			s.mu.Unlock()
 		}
+	case "adopt":
+		err = s.cfg.Store.Adopt(it)
 	case "cancel":
 		s.mu.Lock()
 		if j := s.jobs[it.ID]; j != nil && j.cancel != nil {

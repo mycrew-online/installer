@@ -100,17 +100,21 @@ func (s *Store) Blocked(it catalog.Item) error {
 	if err != nil {
 		return err
 	}
-	if _, err := os.Lstat(filepath.Join(c, it.Community)); err == nil && s.Get(it) == nil {
-		return errors.New("Already in your Community folder, but not put there by this installer, so it is left alone. " + takeOver)
+	if dir := filepath.Join(c, it.Community); s.Get(it) == nil {
+		if _, err := os.Lstat(dir); err == nil {
+			if !plain(dir) {
+				return errLink
+			}
+			return ErrByHand
+		}
 	}
 	if s.SimRunning() {
-		return errors.New("Close Microsoft Flight Simulator to install or remove this.")
+		return errSim
 	}
 	return nil
 }
 
-// takeOver is how something put there by hand can be managed here.
-const takeOver = "To manage it here, close the simulator, move its folder out of Community, then install it here."
+var errSim = errors.New("Close Microsoft Flight Simulator to install or remove this.")
 
 // packageWork starts the names of working folders for simulator packages.
 const packageWork = ".mycrew-installer-"

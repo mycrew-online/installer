@@ -11,27 +11,25 @@
 <script src="/static/tour.js" defer></script>
 </head>
 <body>
-<div class="top">
-<header>
-  <span class="mark hex" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M9 1v12M4 8l5 5 5-5M2 18h14"/></svg></span>
-  <h1>DreamBuiltSim.com <span>Installer</span></h1>
-  <span class="small">{{.Version}}</span>
-  <button id="to-account" class="main" hidden>Sign in</button>
-  <button id="to-settings" aria-expanded="false" aria-controls="settings">Settings</button>
-  <button id="quit">Quit</button>
-</header>
-<nav aria-label="Pages">
-  <button data-view="tools">Tools <b id="n-tools" hidden></b></button>
-  <button data-view="liveries">Liveries <b id="n-liveries" hidden></b></button>
-  <button data-view="games" hidden>Games</button>
-  <button data-view="mycrew">MyCrew</button>
-</nav>
-<p id="message" role="alert" hidden><span id="message-text"></span> <button id="message-close">Close</button></p>
-</div>
-<main>
-  <p id="update" role="status" hidden>Installer <span id="update-version"></span> is available. <span id="update-text"></span> <button id="update-button" class="main">Update now</button></p>
+<aside class="top">
+  <div class="brand"><span class="mark hex" aria-hidden="true"><svg viewBox="0 0 18 20"><path d="M9 1v12M4 8l5 5 5-5M2 18h14"/></svg></span><h1>DreamBuiltSim.com <span>Installer</span></h1></div>
+  <nav aria-label="Pages">
+    <button data-view="tools">Tools <b id="n-tools" hidden></b></button>
+    <button data-view="liveries">Liveries <b id="n-liveries" hidden></b></button>
+    <button data-view="games" hidden>Games</button>
+    <button data-view="mycrew">MyCrew</button>
+    <button data-view="settings" id="to-settings">Settings</button>
+  </nav>
+  <div class="foot">
+    <button id="to-account" class="main" hidden>Sign in</button>
+    <button id="quit">Quit</button>
+    <span class="version small">{{.Version}}</span>
+  </div>
+</aside>
+<main id="pane" tabindex="-1">
+  <p id="message" role="alert" hidden><span id="message-text"></span> <button id="message-close">Close</button></p>
+  <p id="update" role="status" hidden><span>Installer <span id="update-version"></span> is available. <span id="update-text"></span></span> <button id="update-button" class="main">Update now</button></p>
   <p id="self" hidden><span id="self-text"></span> <button id="self-button"></button></p>
-  <p id="updates" role="status" hidden><span id="updates-text"></span> <button id="updates-button" class="main">Update all</button></p>
   <section id="settings" hidden>
     <h2 id="settings-title" tabindex="-1">Settings</h2>
     <div class="row"><h3>Updates</h3></div>
@@ -56,19 +54,10 @@
     </dl>
   </section>
   <section id="view-tools">
-    <div class="intro">
-      <div>
-        <p class="label">Guest</p>
-        <h2 id="tools-title">Free for your simulator</h2>
-        <p id="tools-lead" class="lead">Tools here, liveries on the next page, for non-commercial use. No account needed.</p>
-        <p id="sims" class="small"></p>
-      </div>
-      <div class="host" aria-hidden="true">
-        <svg viewBox="0 0 100 115.47"><path d="M50 .6l49.4 28.5v57.2L50 114.9.6 86.3V29.1z"/></svg>
-        <img class="hex" src="/static/crew/vogel.webp" alt="">
-      </div>
+    <div class="head">
+      <img class="hex" src="/static/crew/vogel.webp" alt="">
+      <div><h2>Tools</h2><p id="tools-lead">Built on our SimConnect SDK. Free for non-commercial use, no account needed.</p></div>
     </div>
-    <div class="row"><p class="label">Tools</p><h3>Built on our SimConnect SDK</h3></div>
     <ul id="tools" class="cards"><li>Loading…</li></ul>
   </section>
   <section id="view-games" hidden>
@@ -77,10 +66,10 @@
   </section>
   <section id="view-liveries" hidden>
     <h2 tabindex="-1">Liveries</h2>
-    <p class="lead">For the simulator’s own Cessna, add-on Airbuses and AI traffic. No account needed.</p>
-    <div class="row"><h3>Cessna 172 in MSFS 2024</h3></div>
+    <p>For MSFS 2024. Free for non-commercial use, no account needed.</p>
+    <div class="row"><h3>Cessna 172</h3></div>
     <ul id="liveries" class="cards"><li>Loading…</li></ul>
-    <div class="row"><h3>Add-on Airbuses and AI traffic in MSFS 2024</h3></div>
+    <div class="row"><h3>Add-on Airbuses and AI traffic</h3></div>
     <p id="sets-text" class="small">Test release: pick single liveries. Not every one has been seen in the simulator yet.</p>
     <p id="sets-note" class="note" hidden></p>
     <ul id="sets" class="cards"></ul>
@@ -99,22 +88,26 @@
         <p id="addons-text"></p>
         <ul id="addons-list"></ul>
       </div>
+      <h3 class="more-title">More from DreamBuiltSim</h3>
+  <ul class="more">
+    <li><a href="https://dreambuiltsim.com/#simulator" target="_blank" rel="noreferrer"><span>Fly our simulator in Prague</span> <b>See it</b></a></li>
+    <li><a href="https://dreambuiltsim.com/#games" target="_blank" rel="noreferrer"><span>ATC games and apps, coming in 2027</span> <b>Get notified</b></a></li>
+    <li><a href="https://simconnect.mrlm.net/docs/games" target="_blank" rel="noreferrer"><span>Build your own sim game with our SDK</span> <b>Read the guide</b></a></li>
+    <li><a href="https://dreambuiltsim.com/journal/" target="_blank" rel="noreferrer"><span>Hangar Journal</span> <b>Read</b></a></li>
+  </ul>
     </div>
     <div class="crew" aria-hidden="true">
       <img src="/static/crew/hale.webp" alt="">
       <img src="/static/crew/berg.webp" alt="">
     </div>
   </section>
-  <section id="more" class="ink">
-    <p class="label">More from DreamBuiltSim</p>
-    <ul class="more">
-      <li><a href="https://dreambuiltsim.com/#simulator" target="_blank" rel="noreferrer"><span>Fly our simulator in Prague</span> <b>See it</b></a></li>
-      <li><a href="https://dreambuiltsim.com/#games" target="_blank" rel="noreferrer"><span>ATC games and apps, coming in 2027</span> <b>Get notified</b></a></li>
-      <li><a href="https://simconnect.mrlm.net/docs/games" target="_blank" rel="noreferrer"><span>Build your own sim game with our SDK</span> <b>Read the guide</b></a></li>
-      <li><a href="https://dreambuiltsim.com/journal/" target="_blank" rel="noreferrer"><span>Hangar Journal</span> <b>Read</b></a></li>
-    </ul>
-  </section>
 </main>
+<footer>
+  <span id="sims"></span>
+  <progress id="work" aria-label="Download" hidden></progress>
+  <span id="updates-text" role="status"></span>
+  <button id="updates-button" class="main" hidden>Update all</button>
+</footer>
 <div id="tour-frame" aria-hidden="true" hidden></div>
 <div id="tour" class="mycrew" role="dialog" aria-labelledby="tour-name" aria-describedby="tour-text" tabindex="-1" hidden>
   <img id="tour-face" alt="">

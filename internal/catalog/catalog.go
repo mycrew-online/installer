@@ -60,6 +60,8 @@ type Item struct {
 	Licence     string `json:"licence"`
 	// Game puts it on the page of games.
 	Game bool `json:"game,omitempty"`
+	// AppX is its name as a packaged Windows app, to find one installed so.
+	AppX string `json:"appx,omitempty"`
 	// On is what differs on another system than Windows, by GOOS, with {arch} for
 	// the processor in Asset; without an entry for it, it is not offered there.
 	On         map[string]json.RawMessage `json:"on,omitempty"`

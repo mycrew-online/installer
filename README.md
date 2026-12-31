@@ -68,6 +68,13 @@ Officer Berg offer a short tour; it is in Settings afterwards. Downloads can be
 cancelled, and **Update all** takes every update at once. Starting the installer while
 it is open shows the open window. Closing the window lets a running download finish.
 
+## What you added yourself
+
+Liveries of ours that you put into Community by hand are found and left alone.
+**Manage it here** takes them over: only a small record is written, and they change when
+you update or remove them. Another copy of a tool, or of MyCrew, on this computer is
+shown before you install a second one.
+
 ## Keeping and updating it
 
 The file runs as it is. **Install the installer** adds it to the Start menu, for your

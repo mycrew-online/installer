@@ -75,7 +75,7 @@ function button(label, path, cls, ask) {
 function copySettings(it) {
   const b = el('button', 'Copy settings', 'main');
   b.onclick = async () => {
-    const entry = { command: it.path + '\\' + it.exe, env: it.mcp.env };
+    const entry = { command: it.path + (mac ? '/' : '\\') + it.exe, env: it.mcp.env };
     try {
       await navigator.clipboard.writeText(JSON.stringify({ mcpServers: { [it.mcp.name]: entry } }, null, 2));
       b.textContent = 'Copied';
@@ -96,54 +96,62 @@ function link(label, url) {
 const mb = (n) => (n / 1e6).toFixed(1) + ' MB';
 const plain = (v) => v.replace(/^v/, '');
 
-function card(it) {
-  const li = el('li');
-  li.append(el('p', it.kind, 'label'), el('h3', it.name), el('p', it.summary));
-  if (it.requires) li.append(el('p', 'Needs ' + it.requires + '.', 'small'));
-  li.append(el('p', 'Licence: ' + it.licence + '.', 'small'));
-  const links = el('div', '', 'links');
-  if (it.docs) links.append(link('Documentation', it.docs));
-  if (it.licenceUrl) links.append(link('Licence', it.licenceUrl));
-  if (links.children.length) li.append(links);
-
-  const v = [];
-  if (it.installed) v.push('Installed ' + plain(it.installed));
-  if (it.latest && !(it.installed && it.selfUpdates)) v.push('Latest ' + plain(it.latest) + (it.size ? ' (' + mb(it.size) + ')' : ''));
-  if (v.length) li.append(el('p', v.join(' · '), 'version'));
-  if (it.startedByOthers && it.path) li.append(el('p', it.path + '\\' + it.exe, 'path'));
-  if (it.checking) li.append(el('p', 'Looking for the latest version…', 'small'));
-  if (it.soon) li.append(el('p', 'Coming soon: no version is published yet.', 'note'));
-  if (it.problem) li.append(el('p', it.problem, 'err'));
-  if (it.blocked) li.append(el('p', it.blocked, 'note'));
-  if (it.job && it.job.error) li.append(el('p', it.job.error, 'err'));
-
-  if (it.job && it.job.busy) {
-    li.append(bar(it.id, 'Installing ' + it.name), el('p', 'Working…', 'small'));
-    if (it.job.cancel) {
-      const row = el('div', '', 'actions');
-      row.append(button('Cancel', '/api/items/' + it.id + '/cancel'));
-      li.append(row);
-    }
-    return li;
-  }
-  const acts = el('div', '', 'actions');
-  const at = '/api/items/' + it.id + '/';
-  if (it.blocked) return li;
-  if (!it.locked && it.latest) {
-    if (!it.installed) acts.append(button('Install', at + 'install', 'main'));
-    else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button(it.back ? 'Go back to ' + plain(it.latest) : 'Update', at + 'install', 'main'));
-  }
-  if (it.installed) {
-    if (it.mcp) acts.append(copySettings(it));
-    if (it.exe && !it.startedByOthers) acts.append(button('Open', at + 'open'));
-    acts.append(button('Remove', at + 'remove', '', 'Remove ' + it.name + ' from this computer?'));
-  }
-  if (acts.children.length) li.append(acts);
-  return li;
+// opened are the lists and details that are open: drawing again must not
+// close them.
+const opened = new Set();
+function folds(id, label, cls) {
+  const d = el('details', '', cls), sum = el('summary', label);
+  sum.dataset.key = 'open/' + id;
+  d.open = opened.has(id);
+  d.ontoggle = () => { d.open ? opened.add(id) : opened.delete(id); };
+  d.append(sum);
+  return d;
 }
 
-// opened are the sets whose list is open: drawing again must not close it.
-const opened = new Set();
+// card is one application's row: what it is, how it stands, what can be done.
+function card(it) {
+  const li = el('li'), what = el('div', '', 'what'), acts = el('div', '', 'actions');
+  what.append(el('h3', it.name), el('p', it.summary));
+  const v = [];
+  if (it.installed) v.push(it.installed === 'added by hand' ? 'Added by you' : 'Installed ' + plain(it.installed));
+  if (it.latest && !(it.installed && it.selfUpdates)) v.push(it.installed === it.latest ? 'up to date' : 'Latest ' + plain(it.latest) + (it.size ? ' (' + mb(it.size) + ')' : ''));
+  if (it.soon) v.push('Coming soon');
+  if (it.checking) v.push('Looking for the latest version…');
+  if (v.length) what.append(el('p', v.join(' · '), 'version'));
+  if (it.elsewhere) what.append(el('p', 'You already have this ' + it.elsewhere + '. Installing it here adds a second copy.', 'note'));
+  if (it.problem) what.append(el('p', it.problem, 'err'));
+  if (it.blocked) what.append(el('p', it.blocked, 'note'));
+  if (it.job && it.job.error) what.append(el('p', it.job.error, 'err'));
+  const more = folds('item/' + it.id, 'Details', 'more-info');
+  if (it.requires) more.append(el('p', 'Needs ' + it.requires + '.'));
+  more.append(el('p', 'Licence: ' + it.licence + '.'));
+  if (it.path) more.append(el('p', it.path + (it.exe ? (mac ? '/' : '\\') + it.exe : ''), 'path'));
+  const links = el('p', '', 'links');
+  if (it.docs) links.append(link('Documentation', it.docs));
+  if (it.licenceUrl) links.append(link('Licence', it.licenceUrl));
+  if (links.children.length) more.append(links);
+
+  const at = '/api/items/' + it.id + '/';
+  if (it.job && it.job.busy) {
+    what.append(bar(it.id, 'Installing ' + it.name), el('p', 'Working…', 'small'));
+    if (it.job.cancel) acts.append(button('Cancel', at + 'cancel'));
+  } else if (it.byHand) {
+    acts.append(button('Manage it here', at + 'adopt', '', 'Let the installer manage ' + it.name + '? Its files stay as they are. From then on you can update and remove it here.'));
+  } else if (!it.blocked) {
+    if (!it.locked && it.latest) {
+      if (!it.installed) acts.append(button('Install', at + 'install', 'main'));
+      else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button(it.back ? 'Go back to ' + plain(it.latest) : 'Update', at + 'install', 'main', it.installed === 'added by hand' ? 'Replace the ' + it.name + ' you added with version ' + plain(it.latest) + '? Changes you made in its folder are lost.' : ''));
+    }
+    if (it.installed) {
+      if (it.mcp) acts.append(copySettings(it));
+      if (it.exe && !it.startedByOthers) acts.append(button('Open', at + 'open', it.latest && it.installed !== it.latest && !it.selfUpdates ? '' : 'main'));
+      acts.append(button('Remove', at + 'remove', '', 'Remove ' + it.name + ' from this computer?'));
+    }
+  }
+  what.append(more);
+  li.append(what, acts);
+  return li;
+}
 
 function setCard(p, blocked) {
   const li = el('li');
@@ -151,15 +159,20 @@ function setCard(p, blocked) {
   li.append(el('h3', p.title));
   li.append(el('p', p.items.length + (p.items.length === 1 ? ' package' : ' liveries') + (have ? ', ' + have + ' installed' : ''), 'version'));
   if (p.missing) li.append(el('p', 'Needs ' + p.missing.join(' and ') + ', which was not found in your simulator.', 'note'));
-  if (p.blocked) { li.append(el('p', p.blocked, 'note')); return li; }
+  if (p.blocked) {
+    li.append(el('p', p.blocked, 'note'));
+    if (p.byHand && !blocked) {
+      const acts = el('div', '', 'actions');
+      acts.append(button('Manage it here', '/api/sets/' + p.folder + '/adopt', '', 'Let the installer manage ' + p.title + '? The files stay as they are. From then on you can install, update and remove its liveries here.'));
+      li.append(acts);
+    }
+    return li;
+  }
   if (p.missing && !have) return li; // nothing to choose
-  const d = el('details', '', 'pick'), sum = el('summary', 'Choose'), ul = el('ul');
-  sum.dataset.key = 'open/' + p.folder;
-  d.open = opened.has(p.folder);
-  d.ontoggle = () => { d.open ? opened.add(p.folder) : opened.delete(p.folder); };
+  const d = folds(p.folder, 'Choose liveries', 'pick'), ul = el('ul');
   for (const i of p.items) {
     const row = el('li'), name = el('span', i.title), at = '/api/sets/' + p.folder + '/' + i.id + '/';
-    name.append(el('small', [i.type, i.size ? mb(i.size) : 'No longer listed', i.busy ? '' : i.waiting ? 'Waiting' : i.outdated ? 'Update available' : i.installed ? 'Installed' : ''].filter(Boolean).join(' · ')));
+    name.append(el('small', [i.type, i.size ? mb(i.size) : i.id === 'added-by-hand' ? '' : 'No longer listed', i.busy ? '' : i.waiting ? 'Waiting' : i.outdated ? 'Update available' : i.installed ? 'Installed' : ''].filter(Boolean).join(' · ')));
     row.append(name);
     const say = (b, what) => { b.setAttribute('aria-label', what + ' ' + i.title); return b; };
     if (i.cancel) row.append(say(button('Cancel', at + 'cancel'), 'Cancel'));
@@ -173,7 +186,7 @@ function setCard(p, blocked) {
     if (i.error) row.append(el('p', i.error, 'err'));
     ul.append(row);
   }
-  d.append(sum, ul);
+  d.append(ul);
   li.append(d);
   return li;
 }
@@ -184,14 +197,12 @@ function onMac() {
   mac = true;
   document.querySelector('[data-view=liveries]').hidden = true;
   for (const id of ['sims', 'sims-row', 'sims-list', 'sims-note', 'community-label', 'community-dir']) $(id).hidden = true;
-  $('tools-title').textContent = 'Free for your Mac';
-  $('tools-lead').textContent = 'Tools for non-commercial use. No account needed.';
   $('updateTools-note').textContent = 'When you open the installer.';
 }
 
 function drawSims(sims) {
   const name = (f) => f.name + (f.running ? ' (running)' : '');
-  $('sims').textContent = sims.length ? 'Found on this PC: ' + sims.map(name).join(', ') : 'No simulator was found on this PC.';
+  $('sims').textContent = sims.length ? sims.map(name).join(', ') : 'No simulator found';
   $('sims-list').replaceChildren(...(sims.length ? sims.flatMap((f) => [el('dt', name(f)), el('dd', [f.store, f.community || f.dir].filter(Boolean).join(' · '), 'path')]) : [el('dt', 'None found')]));
 }
 
@@ -259,9 +270,15 @@ function drawUpdates(s) {
   }
   for (const k in todo) { $('n-' + k).textContent = todo[k].length; $('n-' + k).hidden = !todo[k].length; $('n-' + k).title = 'Updates'; }
   const all = [...todo.tools, ...todo.liveries], n = (x) => x + (x === 1 ? ' update' : ' updates');
-  $('updates').hidden = !all.length && !waits;
-  $('updates-button').hidden = !all.length;
-  $('updates-text').textContent = [all.length ? n(all.length) + ': ' + all.slice(0, 3).map((x) => x[0]).join(', ') + (all.length > 3 ? ' and ' + (all.length - 3) + ' more' : '') + '.' : '', waits ? n(waits) + ' for liveries, once the simulator is closed.' : ''].filter(Boolean).join(' ');
+  // What is being downloaded comes before what could be.
+  let done = 0, total = 0, busy = '';
+  for (const i of s.items) if (i.job && i.job.busy) { busy = i.name; done += i.job.done; total += i.job.total; }
+  for (const p of s.sets.sets || []) for (const i of p.items) if (i.busy) { busy = i.title; done += i.done || 0; total += i.size; }
+  $('work').hidden = !busy;
+  if (total && done < total) { $('work').max = total; $('work').value = done; } else $('work').removeAttribute('value');
+  $('updates-button').hidden = !all.length || !!busy;
+  const looking = s.items.some((i) => i.checking) || s.sets.checking;
+  $('updates-text').textContent = busy ? busy : [all.length ? n(all.length) + ': ' + all.slice(0, 3).map((x) => x[0]).join(', ') + (all.length > 3 ? ' and ' + (all.length - 3) + ' more' : '') + '' : looking ? 'Checking for updates…' : waits ? '' : s.items.some((i) => i.problem) ? 'Not every version could be checked' : 'Everything is up to date', waits ? n(waits) + ' for liveries, once the simulator is closed' : ''].filter(Boolean).join(' · ');
   $('updates-button').onclick = async () => {
     say('');
     const bad = [];
@@ -273,13 +290,13 @@ function drawUpdates(s) {
 }
 
 function draw(s) {
+  if (s.platform === 'darwin' && !mac) onMac();
   const focus = document.activeElement && document.activeElement.dataset.key;
   const show = (want) => s.items.filter(want).map((i) => kept(i.id, i, () => card(i)));
   put($('tools'), show((i) => i.access === 'guest' && !i.community && !i.game));
   const games = show((i) => i.game);
   put($('games'), games);
   document.querySelector('[data-view=games]').hidden = !games.length;
-  if (s.platform === 'darwin' && !mac) onMac();
   put($('liveries'), show((i) => i.access === 'guest' && i.community));
   // Nothing to install there until sign-in exists.
   put($('account'), s.account.available ? show((i) => i.access === 'account' && !i.game) : []);
@@ -308,7 +325,7 @@ function draw(s) {
   // An outdated copy is updated, not installed.
   const offer = !s.update && (me.state === 'none' || me.state === 'other');
   $('self').hidden = !offer;
-  $('self-text').textContent = me.state === 'other' ? 'Another version of this installer is installed on this PC.' : mac ? 'Keep this installer: put it into your Applications folder.' : 'Keep this installer: add it to the Start menu. You can remove it in Windows Settings, under Apps.';
+  $('self-text').textContent = me.state === 'other' ? 'Another version of this installer is installed on this PC.' : mac ? 'Keep this installer: put it into your Applications folder.' : 'Keep this installer: add it to the Start menu.';
   $('self-button').textContent = me.state === 'other' ? 'Replace it with this one' : 'Install the installer';
   const a = s.account, b = $('account-button');
   if (!s.sets.checking && s.items.every((i) => !i.checking)) offerTour(s.settings.toured);
@@ -333,10 +350,8 @@ function end(text) {
   const s = el('section');
   s.append(el('p', text));
   document.querySelector('main').replaceChildren(s);
-  $('quit').remove();
-  document.querySelector('nav').remove();
-  $('to-settings').remove();
-  $('to-account').remove();
+  document.querySelector('aside').remove();
+  document.querySelector('footer').remove();
   step = -1;
   $('tour').remove();
   $('tour-frame').remove();
@@ -373,25 +388,23 @@ $('quit').onclick = async () => {
 $('message-close').onclick = () => say('');
 
 // turnTo changes the page, each keeping its place.
-const views = ['tools', 'liveries', 'games', 'mycrew', 'settings'], places = {};
-let view = 'tools', before = 'tools';
+const views = ['tools', 'liveries', 'games', 'mycrew', 'settings'], places = {}, pane = $('pane');
+let view = 'tools';
 function turnTo(next) {
   if (next === view) return;
-  places[view] = scrollY;
-  if (view !== 'settings') before = view;
+  places[view] = pane.scrollTop;
   view = next;
   for (const v of views) $(v === 'settings' ? v : 'view-' + v).hidden = v !== view;
-  $('more').hidden = view === 'settings';
-  for (const b of document.querySelectorAll('nav button')) b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current');
-  const set = view === 'settings';
-  $('to-settings').textContent = set ? 'Back' : 'Settings';
-  $('to-settings').setAttribute('aria-expanded', set);
-  if (set) $('settings-title').focus({ preventScroll: true });
-  scrollTo(0, set ? 0 : places[view] || 0);
+  mark();
+  pane.scrollTop = places[view] || 0;
 }
+const mark = () => { for (const b of document.querySelectorAll('nav button')) b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); };
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => turnTo(b.dataset.view);
-document.querySelector('nav button').setAttribute('aria-current', 'page');
-$('to-settings').onclick = () => turnTo(view === 'settings' ? before : 'settings');
+mark();
+
+// A window of an app: no page menu, except where text can be copied.
+addEventListener('contextmenu', (e) => { if (!e.target.closest('.path, .err, #message')) e.preventDefault(); });
+addEventListener('dragstart', (e) => e.preventDefault());
 
 for (const k of ['updateSelf', 'updateTools']) {
   $(k).onchange = async () => {

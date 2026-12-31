@@ -109,6 +109,7 @@ type SetView struct {
 	Folder  string       `json:"folder"`
 	Title   string       `json:"title"`
 	Blocked string       `json:"blocked,omitempty"`
+	ByHand  bool         `json:"byHand,omitempty"` // it can be taken over
 	Missing []string     `json:"missing,omitempty"`
 	Items   []LiveryView `json:"items"`
 }
@@ -156,8 +157,6 @@ func (s *Sets) blocked() error {
 	return nil
 }
 
-var errByHand = errors.New("Already in your Community folder, but not put there by this installer or the MyCrew app, so it is left alone. " + takeOver)
-
 // View never waits for the network: the catalogue is fetched meanwhile.
 func (s *Sets) View() SetsView {
 	s.mu.Lock()
@@ -199,7 +198,7 @@ func (s *Sets) View() SetsView {
 		if community != "" {
 			var err error
 			if rec, err = readSet(filepath.Join(community, p.Folder)); err != nil {
-				pv.Blocked = err.Error()
+				pv.Blocked, pv.ByHand = err.Error(), errors.Is(err, ErrByHand)
 			}
 		}
 		for _, it := range p.Items {
@@ -237,7 +236,11 @@ func (s *Sets) withInstalled(community string) []set {
 		p.Items = slices.Clone(p.Items)
 		for _, id := range slices.Sorted(maps.Keys(rec.Items)) {
 			if !slices.ContainsFunc(p.Items, func(it livery) bool { return it.ID == id }) {
-				p.Items = append(p.Items, livery{ID: id, Title: id})
+				title := id
+				if id == handItem {
+					title = "Everything you added yourself"
+				}
+				p.Items = append(p.Items, livery{ID: id, Title: title})
 			}
 		}
 		if len(p.Items) == 0 {
@@ -532,10 +535,10 @@ func liveryPath(p string) bool {
 }
 
 // readSet reads a set's record: an empty one when the folder does not exist,
-// errByHand when it is not ours to change.
+// ErrByHand when it is not ours to change.
 func readSet(dir string) (setRecord, error) {
 	rec := setRecord{Items: map[string]setItem{}}
-	fi, err := os.Lstat(dir)
+	_, err := os.Lstat(dir)
 	if errors.Is(err, fs.ErrNotExist) {
 		return rec, nil
 	}
@@ -543,12 +546,12 @@ func readSet(dir string) (setRecord, error) {
 		return rec, err
 	}
 	// A link leads to files that are kept elsewhere.
-	if !fi.IsDir() || fi.Mode()&(os.ModeSymlink|os.ModeIrregular) != 0 {
-		return rec, errByHand
+	if !plain(dir) {
+		return rec, errLink
 	}
 	b, err := os.ReadFile(filepath.Join(dir, setState))
 	if err != nil || json.Unmarshal(b, &rec) != nil {
-		return setRecord{}, errByHand
+		return setRecord{}, ErrByHand
 	}
 	if rec.Items == nil {
 		rec.Items = map[string]setItem{}
@@ -556,7 +559,7 @@ func readSet(dir string) (setRecord, error) {
 	for _, it := range rec.Items {
 		for _, f := range it.Files {
 			if !liveryPath(f) {
-				return setRecord{}, errByHand
+				return setRecord{}, ErrByHand
 			}
 		}
 	}
@@ -571,7 +574,10 @@ func changeSet(dir string, p set, it livery, next string, files []string, old st
 	if err != nil {
 		return err
 	}
-	had := rec.Items[it.ID].Files
+	had := slices.Clone(rec.Items[it.ID].Files)
+	if it.ID != handItem {
+		had = append(had, fromHand(rec, files)...)
+	}
 	mine := map[string]bool{}
 	for _, f := range had {
 		mine[strings.ToLower(f)] = true

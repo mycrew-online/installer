@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"io/fs"
 	"net/http"
+	"runtime"
 	"strings"
 	"syscall"
 	"testing"
@@ -14,7 +15,11 @@ import (
 )
 
 func TestDiskErrorsAreNotTheConnection(t *testing.T) {
-	for errno, want := range map[syscall.Errno]string{112: "disk space", 5: "did not allow", 32: "did not allow"} {
+	cases := map[syscall.Errno]string{syscall.ENOSPC: "disk space", syscall.EACCES: "did not allow"}
+	if runtime.GOOS == "windows" { // its own numbers
+		cases = map[syscall.Errno]string{112: "disk space", 5: "did not allow", 32: "did not allow"}
+	}
+	for errno, want := range cases {
 		if got := explain(fmt.Errorf("x: %w", &fs.PathError{Op: "write", Path: "a", Err: errno})); !strings.Contains(got, want) {
 			t.Errorf("%d: %s", errno, got)
 		}
