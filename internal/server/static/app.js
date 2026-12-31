@@ -89,7 +89,7 @@ function draw(s) {
   }
   const a = s.account, b = $('account-button');
   $('account-text').textContent =
-    !a.available ? 'Sign-in is not available in this build yet.' :
+    !a.available ? 'Sign-in comes in a later version. The free tools above need no account.' :
     a.signedIn ? 'You are signed in.' :
     a.waiting ? 'Finish signing in on the page that opened in your browser.' :
     a.error ? 'Sign-in failed: ' + a.error :

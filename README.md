@@ -8,8 +8,11 @@ applications, for the current user and without administrator rights.
 | Guest | anyone, no account | SimConnect SDK tools, free for non-commercial use |
 | MyCrew account | signed in (OpenID Connect) | MyCrew itself |
 
-Status: early. There is no release yet, and builds from this repository are
-guest only until sign-in is configured (see below).
+Status: early, with no release yet.
+
+- **Phase one:** guest mode.
+- **Phase two:** sign-in with a MyCrew account (Microsoft Entra). The code is here,
+  switched off until it is configured (see [Build](#build)).
 
 ## What it offers
 
