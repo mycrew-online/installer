@@ -3,6 +3,8 @@
 One Windows program that installs and updates our Microsoft Flight Simulator
 applications, for the current user and without administrator rights.
 
+![The installer: free simulator tools, MyCrew, and more from DreamBuiltSim](docs/installer.png)
+
 | Mode | Who | What |
 |---|---|---|
 | Guest | anyone, no account | SimConnect SDK tools, free for non-commercial use |
