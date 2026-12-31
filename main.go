@@ -1,0 +1,116 @@
+// Command mycrew-installer installs the SimConnect SDK's tools for anyone, and
+// MyCrew for those signed in with a MyCrew account.
+package main
+
+import (
+	"context"
+	"flag"
+	"fmt"
+	"log"
+	"net"
+	"net/http"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+
+	"github.com/mycrew-online/installer/internal/auth"
+	"github.com/mycrew-online/installer/internal/catalog"
+	"github.com/mycrew-online/installer/internal/install"
+	"github.com/mycrew-online/installer/internal/release"
+	"github.com/mycrew-online/installer/internal/server"
+)
+
+// Set by the release build (-ldflags -X). Without an issuer and a client id
+// the installer is guest only.
+var (
+	version  = "dev"
+	issuer   = ""
+	clientID = ""
+	scopes   = ""
+	apiBase  = ""
+)
+
+func main() {
+	addr := flag.String("addr", "127.0.0.1:0", "loopback address to serve the window at")
+	dir := flag.String("dir", "", "folder to install into (default: MyCrew\\installer\\apps in the user's local application data)")
+	quiet := flag.Bool("no-browser", false, "do not open the browser; print the address")
+	flag.Parse()
+	if err := run(*addr, *dir, *quiet); err != nil {
+		fail(err)
+	}
+}
+
+func run(addr, dir string, quiet bool) error {
+	if dir == "" {
+		base, err := os.UserCacheDir() // %LOCALAPPDATA%
+		if err != nil {
+			return err
+		}
+		dir = filepath.Join(base, "MyCrew", "installer", "apps")
+	}
+	items, err := catalog.Load()
+	if err != nil {
+		return err
+	}
+	ln, err := net.Listen("tcp", addr)
+	if err != nil {
+		return err
+	}
+	if !ln.Addr().(*net.TCPAddr).IP.IsLoopback() {
+		return fmt.Errorf("%s is not a loopback address", addr)
+	}
+
+	ctx, quit := context.WithCancel(context.Background())
+	defer quit()
+	acc := auth.Config{Issuer: issuer, ClientID: clientID, Scopes: strings.Fields(scopes)}
+	if apiBase == "" {
+		acc = auth.Config{} // nothing to ask with the sign-in
+	}
+	store := install.New(dir)
+	store.Clean()
+	s := server.New(server.Config{
+		Version: version,
+		Host:    ln.Addr().String(),
+		Items:   items,
+		Store:   store,
+		Finder:  release.New(apiBase),
+		Auth:    acc,
+		OpenURL: openURL,
+		Launch:  launch,
+		Quit:    quit,
+	})
+	srv := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second}
+	go func() {
+		// A closed tab says nothing: with no page asking, the installer ends.
+		for ctx.Err() == nil {
+			if s.Idle() > 10*time.Minute {
+				quit()
+			}
+			time.Sleep(5 * time.Second)
+		}
+	}()
+	go func() {
+		<-ctx.Done()
+		c, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+		defer cancel()
+		srv.Shutdown(c)
+	}()
+
+	u := "http://" + ln.Addr().String() + "/"
+	if quiet {
+		fmt.Println(u)
+	} else if err := openURL(u); err != nil {
+		return fmt.Errorf("could not open the browser: %w", err)
+	}
+	if err := srv.Serve(ln); err != http.ErrServerClosed {
+		return err
+	}
+	return nil
+}
+
+func fail(err error) {
+	log.Print(err)
+	showError(err.Error())
+	os.Exit(1)
+}

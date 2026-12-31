@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="installer-key" content="{{.Key}}">
+<title>MyCrew installer</title>
+<link rel="icon" href="/static/icon.svg">
+<link rel="stylesheet" href="/static/app.css">
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<header>
+  <h1>MyCrew installer</h1>
+  <span class="num">{{.Version}}</span>
+  <button id="quit">Quit</button>
+</header>
+<main>
+  <p id="message" role="alert" hidden></p>
+  <section>
+    <h2>Free for everyone</h2>
+    <p>SimConnect SDK tools for non-commercial use. No account needed.</p>
+    <ul id="guest"></ul>
+  </section>
+  <section>
+    <h2>With a MyCrew account</h2>
+    <p id="account-text"></p>
+    <button id="account-button" hidden></button>
+    <ul id="account"></ul>
+  </section>
+</main>
+</body>
+</html>

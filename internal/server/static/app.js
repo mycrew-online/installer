@@ -1,0 +1,126 @@
+'use strict';
+const key = document.querySelector('meta[name=installer-key]').content;
+const $ = (id) => document.getElementById(id);
+let timer, last = '', stopped = false;
+
+async function call(method, path) {
+  const res = await fetch(path, { method, headers: { 'X-Installer-Key': key } });
+  if (!res.ok) throw new Error((await res.text()).trim());
+  return res;
+}
+
+function say(text) {
+  $('message').textContent = text;
+  $('message').hidden = !text;
+}
+
+function el(tag, text, cls) {
+  const e = document.createElement(tag);
+  if (text) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+}
+
+function button(label, path, ask) {
+  const b = el('button', label);
+  b.onclick = async () => {
+    if (ask && !confirm(ask)) return;
+    b.disabled = true;
+    say('');
+    try { await call('POST', path); } catch (e) { say(e.message); }
+    last = '';
+    refresh();
+  };
+  return b;
+}
+
+function link(label, url) {
+  const a = el('a', label);
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noreferrer';
+  return a;
+}
+
+const mb = (n) => (n / 1e6).toFixed(1) + ' MB';
+const plain = (v) => v.replace(/^v/, '');
+
+function card(it) {
+  const li = el('li');
+  li.append(el('h3', it.name), el('p', it.summary));
+  if (it.requires) li.append(el('p', 'Needs ' + it.requires + '.', 'soft'));
+  const lic = el('p', '', 'soft');
+  lic.append('Licence: ', it.licenceUrl ? link(it.licence, it.licenceUrl) : it.licence);
+  if (it.docs) lic.append(' · ', link('Documentation', it.docs));
+  li.append(lic);
+
+  const v = [];
+  if (it.installed) v.push('Installed ' + plain(it.installed));
+  if (it.latest && !(it.installed && it.selfUpdates)) v.push('Latest ' + plain(it.latest) + (it.size ? ' (' + mb(it.size) + ')' : ''));
+  if (v.length) li.append(el('p', v.join(' · '), 'num'));
+  if (it.startedByOthers && it.path) li.append(el('p', it.path + '\\' + it.exe, 'num'));
+  if (it.problem) li.append(el('p', 'Could not find the latest version: ' + it.problem, 'warn'));
+  if (it.job && it.job.error) li.append(el('p', it.job.error, 'warn'));
+
+  if (it.job && it.job.busy) {
+    const p = el('progress');
+    p.setAttribute('aria-label', 'Installing ' + it.name);
+    if (it.job.total) { p.max = it.job.total; p.value = it.job.done; }
+    li.append(p);
+    return li;
+  }
+  const acts = el('div', '', 'actions');
+  const at = '/api/items/' + it.id + '/';
+  if (!it.locked && it.latest) {
+    if (!it.installed) acts.append(button('Install', at + 'install'));
+    else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button('Update', at + 'install'));
+  }
+  if (it.installed) {
+    if (!it.startedByOthers) acts.append(button('Open', at + 'open'));
+    acts.append(button('Remove', at + 'remove', 'Remove ' + it.name + ' from this computer?'));
+  }
+  if (acts.children.length) li.append(acts);
+  return li;
+}
+
+function draw(s) {
+  for (const who of ['guest', 'account']) {
+    $(who).replaceChildren(...s.items.filter((i) => i.access === who).map(card));
+  }
+  const a = s.account, b = $('account-button');
+  $('account-text').textContent =
+    !a.available ? 'Sign-in is not available in this build yet.' :
+    a.signedIn ? 'You are signed in.' :
+    a.waiting ? 'Finish signing in on the page that opened in your browser.' :
+    a.error ? 'Sign-in failed: ' + a.error :
+    'Sign in to install MyCrew.';
+  b.hidden = !a.available;
+  b.textContent = a.signedIn ? 'Sign out' : a.waiting ? 'Start again' : 'Sign in';
+  b.onclick = () => call('POST', a.signedIn ? '/api/signout' : '/api/signin').catch((e) => say(e.message)).then(refresh);
+}
+
+async function refresh() {
+  clearTimeout(timer);
+  if (stopped) return;
+  let wait = 5000;
+  try {
+    const s = await (await call('GET', '/api/state')).json();
+    const now = JSON.stringify(s);
+    // Drawn only on a change, so the keyboard focus stays where it is.
+    if (now !== last) { last = now; draw(s); }
+    if (s.account.waiting || s.items.some((i) => i.job && i.job.busy)) wait = 500;
+  } catch (e) {
+    say(e instanceof TypeError ? 'The installer is not running. Start it again.' : e.message);
+  }
+  clearTimeout(timer);
+  timer = setTimeout(refresh, wait);
+}
+
+$('quit').onclick = async () => {
+  try { await call('POST', '/api/quit'); } catch (e) { say(e.message); return; }
+  stopped = true;
+  clearTimeout(timer);
+  document.querySelector('main').replaceChildren(el('p', 'The installer has closed. You can close this tab.'));
+  $('quit').remove();
+};
+refresh();

@@ -1,0 +1,68 @@
+# MyCrew installer
+
+One Windows program that installs and updates our Microsoft Flight Simulator
+applications, for the current user and without administrator rights.
+
+| Mode | Who | What |
+|---|---|---|
+| Guest | anyone, no account | SimConnect SDK tools, free for non-commercial use |
+| MyCrew account | signed in (OpenID Connect) | MyCrew itself |
+
+Status: early. There is no release yet, and builds from this repository are
+guest only until sign-in is configured (see below).
+
+## What it offers
+
+The list is [`internal/catalog/catalog.json`](internal/catalog/catalog.json),
+built into the program.
+
+- **SimVar CLI**, from [mrlm-net/simconnect](https://github.com/mrlm-net/simconnect)
+- **SimConnect MCP**, from [mrlm-net/simconnect-mcp](https://github.com/mrlm-net/simconnect-mcp)
+- **MyCrew**, with an account
+
+The two SDK tools are source-available under the Business Source License 1.1:
+free for non-commercial use, and commercial use needs a licence from their
+author. Each application keeps its own licence, linked in the installer.
+
+## How it works
+
+- The window is a page in your browser, served on a loopback address. Its calls
+  need a key made for each run.
+- Applications go to `%LOCALAPPDATA%\MyCrew\installer\apps\<id>`.
+- Every download is checked against the SHA-256 its source publishes. A mismatch,
+  or a build without a checksum, is not installed.
+- An update replaces the installed copy only once the new one is unpacked and
+  checked. Close the application first.
+- The sign-in happens in your own browser (authorization code with PKCE). The
+  token is kept in memory and is gone when the installer closes.
+
+The checksum shows that a download is what its source published. It does not
+prove who built it: releases are not code signed yet.
+
+## Build
+
+Go 1.27 or newer, on Windows. No other dependencies.
+
+```bash
+go test ./...
+go build -o bin/mycrew-installer.exe .
+bin/mycrew-installer.exe
+```
+
+| Flag | Meaning |
+|---|---|
+| `-dir` | install into another folder |
+| `-addr` | loopback address of the window (default: a free port) |
+| `-no-browser` | print the address instead of opening it |
+
+Account mode is set at build time with `-ldflags "-X main.issuer=… -X
+main.clientID=… -X main.scopes=… -X main.apiBase=…"`. None of these is a secret.
+The release workflow reads them from the repository variables `OIDC_ISSUER`,
+`OIDC_CLIENT_ID`, `OIDC_SCOPES` and `MYCREW_API`.
+
+## Licence
+
+The installer's code is under the Apache License 2.0 ([LICENSE](LICENSE)). The
+fonts are under the SIL Open Font License (`OFL.txt` beside each). The MyCrew
+name and logo are not covered. Microsoft Flight Simulator belongs to Microsoft;
+this project is not affiliated with it.

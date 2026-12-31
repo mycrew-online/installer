@@ -1,0 +1,45 @@
+[
+  {
+    "id": "simvar-cli",
+    "name": "SimVar CLI",
+    "summary": "Read, write and watch simulator variables and send events from a terminal, or work in its interactive prompt.",
+    "access": "guest",
+    "source": "github",
+    "repo": "mrlm-net/simconnect",
+    "asset": "simvar-cli-*-windows-amd64.zip",
+    "exe": "simvar-cli.exe",
+    "console": true,
+    "args": ["-auto-detect"],
+    "docs": "https://simconnect.mrlm.net/docs/simvar-cli",
+    "requires": "Microsoft Flight Simulator 2020 or 2024 and the SimConnect SDK",
+    "licence": "BSL 1.1, free for non-commercial use",
+    "licenceUrl": "https://github.com/mrlm-net/simconnect/blob/main/LICENSE"
+  },
+  {
+    "id": "simconnect-mcp",
+    "name": "SimConnect MCP",
+    "summary": "Lets an AI assistant read the SimConnect documentation, control the simulator and run AI traffic. Your assistant starts it: point its MCP settings at the installed file.",
+    "access": "guest",
+    "source": "github",
+    "repo": "mrlm-net/simconnect-mcp",
+    "asset": "simconnect-mcp_*_windows_amd64.zip",
+    "exe": "simconnect-mcp.exe",
+    "startedByOthers": true,
+    "docs": "https://simconnect-mcp.mrlm.net",
+    "requires": "Microsoft Flight Simulator 2020 or 2024 and the SimConnect SDK for live data",
+    "licence": "BSL 1.1, free for non-commercial use",
+    "licenceUrl": "https://github.com/mrlm-net/simconnect-mcp/blob/main/LICENSE"
+  },
+  {
+    "id": "mycrew",
+    "name": "MyCrew",
+    "summary": "The MyCrew desktop app. It updates itself once installed.",
+    "access": "account",
+    "source": "mycrew",
+    "exe": "mycrew-agent.exe",
+    "selfUpdates": true,
+    "docs": "https://mycrew.online",
+    "requires": "Microsoft Flight Simulator 2024",
+    "licence": "Commercial, covered by your MyCrew account"
+  }
+]

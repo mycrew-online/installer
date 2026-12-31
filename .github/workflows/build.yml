@@ -1,0 +1,61 @@
+# Tests every push and pull request. A v* tag also makes a draft release with
+# the program, its checksum and a build provenance attestation.
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go vet ./...
+      - run: go test ./...
+      - run: go build -trimpath -o bin/mycrew-installer.exe .
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        env:
+          ISSUER: ${{ vars.OIDC_ISSUER }}
+          CLIENT_ID: ${{ vars.OIDC_CLIENT_ID }}
+          SCOPES: ${{ vars.OIDC_SCOPES }}
+          API: ${{ vars.MYCREW_API }}
+        run: |
+          mkdir dist
+          go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$GITHUB_REF_NAME -X main.issuer=$ISSUER -X main.clientID=$CLIENT_ID -X 'main.scopes=$SCOPES' -X main.apiBase=$API" -o dist/mycrew-installer.exe .
+          cd dist && sha256sum mycrew-installer.exe > checksums.txt
+      - uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/mycrew-installer.exe
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --draft --verify-tag --title "MyCrew installer $GITHUB_REF_NAME" --generate-notes
