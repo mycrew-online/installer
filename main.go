@@ -76,7 +76,7 @@ func run(addr, dir string, quiet bool) error {
 		Store:   store,
 		Finder:  release.New(apiBase),
 		Auth:    acc,
-		OpenURL: openURL,
+		OpenURL: openURL, // the sign-in belongs in the player's own browser
 		Launch:  launch,
 		Quit:    quit,
 	})
@@ -100,7 +100,7 @@ func run(addr, dir string, quiet bool) error {
 	u := "http://" + ln.Addr().String() + "/"
 	if quiet {
 		fmt.Println(u)
-	} else if err := openURL(u); err != nil {
+	} else if err := openWindow(u); err != nil {
 		return fmt.Errorf("could not open the browser: %w", err)
 	}
 	if err := srv.Serve(ln); err != http.ErrServerClosed {

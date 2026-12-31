@@ -39,12 +39,20 @@ type Item struct {
 	Args []string `json:"args,omitempty"`
 	// StartedByOthers: another program starts it, so no Open button.
 	StartedByOthers bool `json:"startedByOthers,omitempty"`
+	// MCP is how an AI assistant starts it, for the settings to copy.
+	MCP *MCP `json:"mcp,omitempty"`
 	// SelfUpdates: once installed it updates itself, so no Update button.
 	SelfUpdates bool   `json:"selfUpdates,omitempty"`
 	Docs        string `json:"docs,omitempty"`
 	Requires    string `json:"requires,omitempty"`
 	Licence     string `json:"licence"`
 	LicenceURL  string `json:"licenceUrl,omitempty"`
+}
+
+// MCP is an MCP server's entry in an assistant's settings.
+type MCP struct {
+	Name string            `json:"name"`
+	Env  map[string]string `json:"env,omitempty"`
 }
 
 //go:embed catalog.json

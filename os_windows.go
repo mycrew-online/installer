@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"os/exec"
 	"path/filepath"
 	"syscall"
@@ -12,6 +13,21 @@ import (
 func openURL(u string) error {
 	// Not "cmd /c start", which reads the & in a URL as its own.
 	return exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start()
+}
+
+// openWindow shows the installer in a window of its own (Microsoft Edge without
+// tabs or address bar), or in the browser when there is no Edge.
+func openWindow(u string) error {
+	for _, root := range []string{"ProgramFiles(x86)", "ProgramFiles"} {
+		edge := filepath.Join(os.Getenv(root), "Microsoft", "Edge", "Application", "msedge.exe")
+		if !filepath.IsAbs(edge) {
+			continue // the variable is not set
+		}
+		if exec.Command(edge, "--app="+u, "--window-size=1100,900").Start() == nil {
+			return nil
+		}
+	}
+	return openURL(u)
 }
 
 const createNewConsole = 0x10

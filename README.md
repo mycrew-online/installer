@@ -30,7 +30,8 @@ author. Each application keeps its own licence, linked in the installer.
 
 ## How it works
 
-- The window is a page in your browser, served on a loopback address. Its calls
+- The window is a page served on a loopback address, shown by Microsoft Edge
+  without tabs, or by your browser when there is no Edge. Its calls
   need a key made for each run.
 - Applications go to `%LOCALAPPDATA%\MyCrew\installer\apps\<id>`.
 - Every download is checked against the SHA-256 its source publishes. A mismatch,
@@ -59,7 +60,7 @@ bin/mycrew-installer.exe
 |---|---|
 | `-dir` | install into another folder |
 | `-addr` | loopback address of the window (default: a free port) |
-| `-no-browser` | print the address instead of opening it |
+| `-no-browser` | print the address instead of opening the window |
 
 Account mode is set at build time with `-ldflags "-X main.issuer=… -X
 main.clientID=… -X main.scopes=… -X main.apiBase=…"`. None of these is a secret.

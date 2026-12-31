@@ -34,6 +34,20 @@ function button(label, path, cls, ask) {
   return b;
 }
 
+// copySettings puts the MCP server's entry on the clipboard.
+function copySettings(it) {
+  const b = el('button', 'Copy settings', 'main');
+  b.onclick = async () => {
+    const entry = { command: it.path + '\\' + it.exe, env: it.mcp.env };
+    try {
+      await navigator.clipboard.writeText(JSON.stringify({ mcpServers: { [it.mcp.name]: entry } }, null, 2));
+      b.textContent = 'Copied';
+      setTimeout(() => { b.textContent = 'Copy settings'; }, 2000);
+    } catch (e) { say('Could not copy the settings: ' + e.message); }
+  };
+  return b;
+}
+
 function link(label, url) {
   const a = el('a', label);
   a.href = url;
@@ -76,6 +90,7 @@ function card(it) {
     else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button('Update', at + 'install', 'main'));
   }
   if (it.installed) {
+    if (it.mcp) acts.append(copySettings(it));
     if (!it.startedByOthers) acts.append(button('Open', at + 'open'));
     acts.append(button('Remove', at + 'remove', '', 'Remove ' + it.name + ' from this computer?'));
   }
@@ -123,8 +138,9 @@ $('quit').onclick = async () => {
   stopped = true;
   clearTimeout(timer);
   const end = el('section');
-  end.append(el('p', 'The installer has closed. You can close this tab.'));
+  end.append(el('p', 'The installer has closed. You can close this window.'));
   document.querySelector('main').replaceChildren(end);
   $('quit').remove();
+  window.close(); // works in the installer's own window; a browser tab may stay
 };
 refresh();
