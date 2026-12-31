@@ -14,7 +14,7 @@ key() { local page; page="$(curl -s "$1")"; echo "$page" | sed -n 's/.*installer
 api() { curl -s -H "X-Installer-Key: $K" -X "$1" "$U$2"; }
 await() { for _ in $(seq 60); do if eval "$2"; then echo "ok: $1"; return; fi; sleep 0.5; done; fail "$1"; }
 mkdir -p dist/try && ditto -x -k dist/mycrew-installer-macos.zip dist/try
-open "dist/try/$name.app"
+open --env INSTALLER_GITHUB_TOKEN="${INSTALLER_GITHUB_TOKEN:-}" "dist/try/$name.app"
 await "opens as an app" '[ -n "$(url)" ] && curl -sf "$(url)" >/dev/null'
 U="$(url)"; K="$(key "$U")"
 await "finds the Mac build" 'has "\"latest\":\"v"'

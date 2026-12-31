@@ -40,6 +40,8 @@ type Finder struct {
 	HTTP *http.Client
 	// GitHub and MyCrew are the APIs' roots.
 	GitHub, MyCrew string
+	// GitHubToken, if any, raises the number of requests GitHub answers.
+	GitHubToken string
 }
 
 // New is a Finder on the public GitHub API and the MyCrew API at mycrew.
@@ -78,12 +80,12 @@ type asset struct {
 func (f *Finder) github(ctx context.Context, it catalog.Item, branch string) (Release, error) {
 	var r githubRelease
 	if it.TagPrefix == "" && !Offers(branch, Experimental) {
-		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases/latest", "", &r); err != nil {
+		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases/latest", f.GitHubToken, &r); err != nil {
 			return Release{}, err
 		}
 	} else {
 		var all []githubRelease // newest first
-		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases?per_page=50", "", &all); err != nil {
+		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases?per_page=50", f.GitHubToken, &all); err != nil {
 			return Release{}, err
 		}
 		for _, x := range all {

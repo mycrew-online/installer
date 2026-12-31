@@ -189,6 +189,12 @@ func (s *Store) Install(ctx context.Context, it catalog.Item, r release.Release,
 		return err
 	}
 	needs := []string{it.Exe}
+	if len(it.Files) > 0 {
+		needs = nil
+		for _, f := range it.Files {
+			needs = append(needs, f.Name)
+		}
+	}
 	if it.Community != "" {
 		next = filepath.Join(next, it.Community)
 		needs = []string{"manifest.json", "layout.json"}

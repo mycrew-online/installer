@@ -16,7 +16,9 @@ import (
 	"net"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"runtime"
+	"strconv"
 	"sync"
 	"syscall"
 	"time"
@@ -511,6 +513,14 @@ func (s *Server) item(w http.ResponseWriter, r *http.Request) {
 		s.mu.Unlock()
 	case "open":
 		switch {
+		case len(it.Files) > 0 && s.cfg.Store.Get(it) != nil:
+			i, bad := strconv.Atoi(r.FormValue("file"))
+			if bad != nil || i < 0 || i >= len(it.Files) {
+				err = errors.New("That file is not in the list.")
+				break
+			}
+			// The files are the catalogue's; what opens them asks the player.
+			err = s.cfg.OpenURL(filepath.Join(s.cfg.Store.Path(it), it.Files[i].Name))
 		case it.Exe == "":
 			err = errors.New(it.Name + " is not a program")
 		case it.StartedByOthers:

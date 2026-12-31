@@ -99,6 +99,8 @@ section > .actions { justify-content: flex-start; margin-top: 14px; }
 summary { cursor: pointer; width: fit-content; }
 .more-info { margin-top: 6px; font-size: 13px; }
 .more-info p { margin-top: 4px; }
+.files { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.files span { min-width: 90px; }
 .links { display: flex; gap: 16px; }
 
 #sets-text, #sets-note { margin: 0 0 10px; }

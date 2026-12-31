@@ -43,6 +43,8 @@ jobs:
       - run: go test ./...
       - run: bash scripts/mac-app.sh v0.0.1
       - run: bash scripts/mac-test.sh
+        env:
+          INSTALLER_GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: mac-app

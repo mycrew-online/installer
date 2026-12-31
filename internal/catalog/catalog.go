@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -44,6 +45,10 @@ type Item struct {
 	// Exe is the program in the zip; Console: it needs a terminal window.
 	Exe     string `json:"exe,omitempty"`
 	Console bool   `json:"console,omitempty"`
+	// Files, instead of a program, are handed to the application they belong to,
+	// OpensWith, which asks the player what to do with them.
+	Files     []File `json:"files,omitempty"`
+	OpensWith string `json:"opensWith,omitempty"`
 	// Args go to Exe when the installer opens it.
 	Args []string `json:"args,omitempty"`
 	// Page is where the program shows itself: opened in the browser once the
@@ -66,6 +71,13 @@ type Item struct {
 	// the processor in Asset; without an entry for it, it is not offered there.
 	On         map[string]json.RawMessage `json:"on,omitempty"`
 	LicenceURL string                     `json:"licenceUrl,omitempty"`
+}
+
+// File is one of an entry's files: Label is its button, under the heading Group.
+type File struct {
+	Label string `json:"label"`
+	Name  string `json:"name"`
+	Group string `json:"group,omitempty"`
 }
 
 // MCP is an MCP server's entry in an assistant's settings.
@@ -124,7 +136,9 @@ func check(items []Item) error {
 			return fmt.Errorf("catalog: %s: page must be on this computer", it.ID)
 		case it.Community != "" && (it.Exe != "" || !idPattern.MatchString(it.Community)):
 			return fmt.Errorf("catalog: %s: community must be a plain folder name, without an exe", it.ID)
-		case it.Community == "" && (it.Exe == "" || filepath.Base(it.Exe) != it.Exe):
+		case len(it.Files) > 0 && (it.Exe != "" || it.Community != "" || it.OpensWith == "" || slices.ContainsFunc(it.Files, func(f File) bool { return f.Label == "" || f.Name == "" || filepath.Base(f.Name) != f.Name })):
+			return fmt.Errorf("catalog: %s: files must be plain names with a label and what opens them, without an exe", it.ID)
+		case it.Community == "" && len(it.Files) == 0 && (it.Exe == "" || filepath.Base(it.Exe) != it.Exe):
 			return fmt.Errorf("catalog: %s: exe must be a plain file name", it.ID)
 		case it.Access != Guest && it.Access != Account:
 			return fmt.Errorf("catalog: %s: unknown access %q", it.ID, it.Access)

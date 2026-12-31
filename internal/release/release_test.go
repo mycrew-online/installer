@@ -68,3 +68,19 @@ func TestMyCrewTokenStaysHome(t *testing.T) {
 		t.Fatal("asked without a token")
 	}
 }
+
+func TestGitHubTokenStaysWithGitHub(t *testing.T) {
+	seen := map[string]string{}
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen[r.URL.Path] = r.Header.Get("Authorization")
+		http.NotFound(w, r)
+	}))
+	defer s.Close()
+	f := New(s.URL)
+	f.GitHub, f.GitHubToken = s.URL, "ghtok"
+	f.Latest(context.Background(), gh, Stable, "")
+	f.Latest(context.Background(), catalog.Item{Source: catalog.MyCrew}, Stable, "player")
+	if seen["/repos/a/b/releases/latest"] != "Bearer ghtok" || seen["/v1/app/latest"] != "Bearer player" {
+		t.Fatal(seen)
+	}
+}

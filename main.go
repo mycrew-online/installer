@@ -135,6 +135,8 @@ func run(addr, dir string, quiet bool) error {
 	if runtime.GOOS == "windows" { // the simulators are
 		sets = &install.Sets{Store: store, URL: install.SetsURL}
 	}
+	finder := release.New(apiBase)
+	finder.GitHubToken = os.Getenv("INSTALLER_GITHUB_TOKEN") // for tests on shared machines
 	s := server.New(server.Config{
 		Setup:   self,
 		Detect:  sim.Detect,
@@ -142,7 +144,7 @@ func run(addr, dir string, quiet bool) error {
 		Host:    ln.Addr().String(),
 		Items:   items,
 		Store:   store,
-		Finder:  release.New(apiBase),
+		Finder:  finder,
 		Sets:    sets,
 		Auth:    acc,
 		OpenURL: openURL, // the sign-in belongs in the player's own browser

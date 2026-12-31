@@ -143,7 +143,7 @@ func (s *Server) auto(items []itemState, update string) {
 		return
 	}
 	for _, st := range items {
-		if st.Installed != "" && st.Latest != "" && st.Installed != st.Latest && !st.SelfUpdates && st.Blocked == "" && !st.Locked && first(st.ID+st.Latest) {
+		if st.Installed != "" && st.Latest != "" && st.Installed != st.Latest && !st.SelfUpdates && len(st.Files) == 0 && st.Blocked == "" && !st.Locked && first(st.ID+st.Latest) {
 			s.install(st.Item)
 		}
 	}
