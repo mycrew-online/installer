@@ -7,7 +7,7 @@ applications, for the current user and without administrator rights.
 
 | Mode | Who | What |
 |---|---|---|
-| Guest | anyone, no account | SimConnect SDK tools, free for non-commercial use |
+| Guest | anyone, no account | SimConnect SDK tools and our Cessna 172 liveries, free for non-commercial use |
 | MyCrew account | signed in (OpenID Connect) | MyCrew itself |
 
 Status: early. Download it from the
@@ -24,6 +24,9 @@ built into the program.
 
 - **SimVar CLI**, from [mrlm-net/simconnect](https://github.com/mrlm-net/simconnect)
 - **SimConnect MCP**, from [mrlm-net/simconnect-mcp](https://github.com/mrlm-net/simconnect-mcp)
+- **MyCrew and KNKTR liveries** for the Cessna 172 in MSFS 2024, from
+  [mycrew-online/liveries](https://github.com/mycrew-online/liveries); the artwork
+  and logos belong to their owners, all rights reserved
 - **MyCrew**, with an account
 
 The two SDK tools are source-available under the Business Source License 1.1:
@@ -33,9 +36,12 @@ author. Each application keeps its own licence, linked in the installer.
 ## How it works
 
 - The window is a page served on a loopback address, shown by Microsoft Edge
-  without tabs, or by your browser when there is no Edge. Its calls
+  without tabs, or by your browser when there is no Edge. Closing it ends the
+  installer, after any installation under way. Its calls
   need a key made for each run.
 - Applications go to `%LOCALAPPDATA%\MyCrew\installer\apps\<id>`.
+- Liveries go into the simulator's Community folder, only while the simulator is
+  closed. A package you put there yourself is never changed or removed.
 - Every download is checked against the SHA-256 its source publishes. A mismatch,
   or a build without a checksum, is not installed.
 - An update replaces the installed copy only once the new one is unpacked and

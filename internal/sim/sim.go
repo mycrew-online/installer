@@ -1,0 +1,63 @@
+// Package sim finds Microsoft Flight Simulator 2024 on this computer: its
+// Community folder, and whether it is running.
+package sim
+
+import (
+	"bufio"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+// ErrNotFound: no installation was found.
+var ErrNotFound = errors.New("Microsoft Flight Simulator 2024 was not found on this computer")
+
+// Community is the 2024 simulator's Community folder. With both the Steam and
+// the Microsoft Store version, it is the one used last.
+func Community() (string, error) {
+	var found string
+	var used time.Time
+	for _, cfg := range []string{
+		filepath.Join(os.Getenv("APPDATA"), "Microsoft Flight Simulator 2024", "UserCfg.opt"),
+		filepath.Join(os.Getenv("LOCALAPPDATA"), "Packages", "Microsoft.Limitless_8wekyb3d8bbwe", "LocalCache", "UserCfg.opt"),
+	} {
+		fi, err := os.Stat(cfg)
+		if err != nil || !filepath.IsAbs(cfg) {
+			continue
+		}
+		packages := packagesPath(cfg)
+		if packages == "" {
+			continue
+		}
+		dir := filepath.Join(packages, "Community")
+		if d, err := os.Stat(dir); err != nil || !d.IsDir() {
+			continue
+		}
+		if found == "" || fi.ModTime().After(used) {
+			found, used = dir, fi.ModTime()
+		}
+	}
+	if found == "" {
+		return "", ErrNotFound
+	}
+	return found, nil
+}
+
+// packagesPath reads the line InstalledPackagesPath "C:\…\Packages".
+func packagesPath(cfg string) string {
+	f, err := os.Open(cfg)
+	if err != nil {
+		return ""
+	}
+	defer f.Close()
+	for sc := bufio.NewScanner(f); sc.Scan(); {
+		if rest, ok := strings.CutPrefix(strings.TrimSpace(sc.Text()), "InstalledPackagesPath"); ok {
+			if p := strings.Trim(strings.TrimSpace(rest), `"`); filepath.IsAbs(p) {
+				return p
+			}
+		}
+	}
+	return ""
+}

@@ -12,9 +12,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/mycrew-online/installer/internal/catalog"
@@ -26,6 +28,7 @@ const (
 	// Limits on what is taken from the network.
 	maxDownload = 2 << 30
 	maxUnpacked = 4 << 30
+	stallAfter  = time.Minute
 )
 
 // Installed is the record kept in an installed application's folder.
@@ -39,6 +42,10 @@ type Installed struct {
 type Store struct {
 	Dir  string
 	HTTP *http.Client
+	// Community finds the simulator's Community folder and SimRunning whether it
+	// runs; both are needed for simulator packages only.
+	Community  func() (string, error)
+	SimRunning func() bool
 }
 
 // New is a Store in dir.
@@ -47,8 +54,16 @@ func New(dir string) *Store { return &Store{Dir: dir, HTTP: &http.Client{}} }
 // Clean deletes the working folders an installer that was killed left behind.
 // Only old ones: another installer may be at work now.
 func (s *Store) Clean() {
-	for _, pattern := range []string{".new-*", ".old-*"} {
-		dirs, _ := filepath.Glob(filepath.Join(s.Dir, pattern))
+	where := []string{filepath.Join(s.Dir, ".new-*"), filepath.Join(s.Dir, ".old-*")}
+	if s.Community != nil {
+		if c, err := s.Community(); err == nil {
+			if root, err := beside(c); err == nil {
+				where = append(where, filepath.Join(root, packageWork+"*"))
+			}
+		}
+	}
+	for _, pattern := range where {
+		dirs, _ := filepath.Glob(pattern)
 		for _, d := range dirs {
 			if fi, err := os.Stat(d); err == nil && time.Since(fi.ModTime()) > 2*time.Hour {
 				os.RemoveAll(d)
@@ -57,12 +72,77 @@ func (s *Store) Clean() {
 	}
 }
 
-// Path is it's folder.
-func (s *Store) Path(it catalog.Item) string { return filepath.Join(s.Dir, it.ID) }
+// Path is it's folder, "" for a simulator package with no simulator.
+func (s *Store) Path(it catalog.Item) string {
+	if it.Community == "" {
+		return filepath.Join(s.Dir, it.ID)
+	}
+	if s.Community == nil {
+		return ""
+	}
+	c, err := s.Community()
+	if err != nil {
+		return ""
+	}
+	return filepath.Join(c, it.Community)
+}
+
+// Blocked is why it cannot be installed or removed now, nil when it can.
+func (s *Store) Blocked(it catalog.Item) error {
+	if it.Community == "" {
+		return nil
+	}
+	if s.Community == nil || s.SimRunning == nil {
+		return errors.New("Simulator packages cannot be installed here.")
+	}
+	c, err := s.Community()
+	if err != nil {
+		return err
+	}
+	if _, err := os.Lstat(filepath.Join(c, it.Community)); err == nil && s.Get(it) == nil {
+		return errors.New("Already in your Community folder, but not put there by this installer, so it is left alone.")
+	}
+	if s.SimRunning() {
+		return errors.New("Close Microsoft Flight Simulator to install or remove this.")
+	}
+	return nil
+}
+
+// packageWork starts the names of working folders for simulator packages.
+const packageWork = ".mycrew-installer-"
+
+// beside is the folder the Community folder c really is in: on the same drive,
+// so a package moves in at once, and not read by the simulator.
+func beside(c string) (string, error) {
+	real, err := filepath.EvalSymlinks(c)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Dir(real), nil
+}
+
+// work makes an empty working folder on the drive it goes to.
+func (s *Store) work(it catalog.Item, kind string) (string, error) {
+	if it.Community == "" {
+		if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+			return "", err
+		}
+		return os.MkdirTemp(s.Dir, kind)
+	}
+	root, err := beside(filepath.Dir(s.Path(it)))
+	if err != nil {
+		return "", err
+	}
+	return os.MkdirTemp(root, packageWork)
+}
 
 // Get is it's record, nil when it is not installed.
 func (s *Store) Get(it catalog.Item) *Installed {
-	b, err := os.ReadFile(filepath.Join(s.Path(it), record))
+	dir := s.Path(it)
+	if dir == "" {
+		return nil
+	}
+	b, err := os.ReadFile(filepath.Join(dir, record))
 	if err != nil {
 		return nil
 	}
@@ -76,10 +156,10 @@ func (s *Store) Get(it catalog.Item) *Installed {
 // Install downloads r and installs it, replacing an older copy. progress is
 // told the bytes downloaded so far.
 func (s *Store) Install(ctx context.Context, it catalog.Item, r release.Release, progress func(int64)) error {
-	if err := os.MkdirAll(s.Dir, 0o755); err != nil {
+	if err := s.Blocked(it); err != nil {
 		return err
 	}
-	work, err := os.MkdirTemp(s.Dir, ".new-")
+	work, err := s.work(it, ".new-")
 	if err != nil {
 		return err
 	}
@@ -93,8 +173,15 @@ func (s *Store) Install(ctx context.Context, it catalog.Item, r release.Release,
 	if err := unpack(file, next); err != nil {
 		return err
 	}
-	if fi, err := os.Stat(filepath.Join(next, it.Exe)); err != nil || !fi.Mode().IsRegular() {
-		return fmt.Errorf("the download has no %s", it.Exe)
+	needs := []string{it.Exe}
+	if it.Community != "" {
+		next = filepath.Join(next, it.Community)
+		needs = []string{"manifest.json", "layout.json"}
+	}
+	for _, f := range needs {
+		if fi, err := os.Stat(filepath.Join(next, f)); err != nil || !fi.Mode().IsRegular() {
+			return fmt.Errorf("The download has no %s, so it was not installed.", f)
+		}
 	}
 	b, err := json.MarshalIndent(Installed{Version: r.Version, SHA256: r.SHA256, At: time.Now().UTC()}, "", "  ")
 	if err != nil {
@@ -103,20 +190,24 @@ func (s *Store) Install(ctx context.Context, it catalog.Item, r release.Release,
 	if err := os.WriteFile(filepath.Join(next, record), b, 0o644); err != nil {
 		return err
 	}
+	// Again: the simulator may have been started during the download.
+	if err := s.Blocked(it); err != nil {
+		return err
+	}
 	return swap(next, s.Path(it), filepath.Join(work, "old"))
 }
 
 // swap puts next in place of dir, the old dir going to old.
 func swap(next, dir, old string) error {
 	had := true
-	if err := os.Rename(dir, old); errors.Is(err, os.ErrNotExist) {
+	if err := rename(dir, old); errors.Is(err, os.ErrNotExist) {
 		had = false
 	} else if err != nil {
-		return inUse(err)
+		return errInUse
 	}
-	if err := os.Rename(next, dir); err != nil {
+	if err := rename(next, dir); err != nil {
 		if had {
-			if back := os.Rename(old, dir); back != nil {
+			if back := rename(old, dir); back != nil {
 				return errors.Join(err, back)
 			}
 		}
@@ -128,22 +219,37 @@ func swap(next, dir, old string) error {
 // Remove deletes it's folder. The folder is moved away first: a program still
 // running stops that, and then nothing is deleted.
 func (s *Store) Remove(it catalog.Item) error {
-	work, err := os.MkdirTemp(s.Dir, ".old-")
+	if err := s.Blocked(it); err != nil {
+		return err
+	}
+	work, err := s.work(it, ".old-")
 	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(work)
-	if err := os.Rename(s.Path(it), filepath.Join(work, "app")); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return inUse(err)
+	if err := rename(s.Path(it), filepath.Join(work, "app")); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return errInUse
 	}
 	return nil
 }
 
-func inUse(err error) error {
-	return fmt.Errorf("could not replace the installed files; close the application and try again: %w", err)
+var errInUse = errors.New("The installed files are in use. Close the application, and any AI assistant that uses it, then try again.")
+
+// rename waits out a file held for a moment, as by a virus scan of new files.
+func rename(from, to string) error {
+	for end := time.Now().Add(3 * time.Second); ; time.Sleep(100 * time.Millisecond) {
+		err := os.Rename(from, to)
+		if err == nil || !errors.Is(err, fs.ErrPermission) || time.Now().After(end) {
+			return err
+		}
+	}
 }
 
 func (s *Store) download(ctx context.Context, r release.Release, to string, progress func(int64)) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	stall := time.AfterFunc(stallAfter, cancel) // a download that stops is given up
+	defer stall.Stop()
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, r.URL, nil)
 	if err != nil {
 		return err
@@ -178,7 +284,12 @@ func (s *Store) download(ctx context.Context, r release.Release, to string, prog
 	}
 	defer f.Close()
 	h := sha256.New()
-	n, err := io.Copy(io.MultiWriter(f, h, &counter{tell: progress}), io.LimitReader(res.Body, maxDownload+1))
+	n, err := io.Copy(io.MultiWriter(f, h, &counter{tell: func(n int64) {
+		stall.Reset(stallAfter)
+		if progress != nil {
+			progress(n)
+		}
+	}}), io.LimitReader(res.Body, maxDownload+1))
 	if err != nil {
 		return err
 	}
@@ -186,7 +297,7 @@ func (s *Store) download(ctx context.Context, r release.Release, to string, prog
 		return errors.New("the download is too large")
 	}
 	if got := hex.EncodeToString(h.Sum(nil)); got != r.SHA256 {
-		return fmt.Errorf("the download does not match its checksum (got %s, want %s); nothing was installed", got, r.SHA256)
+		return errors.New("The download was damaged or is not the published file, so nothing was installed. Try again.")
 	}
 	return f.Close()
 }
@@ -198,9 +309,7 @@ type counter struct {
 
 func (c *counter) Write(p []byte) (int, error) {
 	c.n += int64(len(p))
-	if c.tell != nil {
-		c.tell(c.n)
-	}
+	c.tell(c.n)
 	return len(p), nil
 }
 
@@ -212,13 +321,15 @@ func unpack(file, dir string) error {
 	defer z.Close()
 	left := int64(maxUnpacked)
 	for _, e := range z.File {
-		name := filepath.FromSlash(e.Name)
+		// Some Windows tools write \ in a zip, where the format wants /.
+		slashed := strings.ReplaceAll(e.Name, `\`, "/")
+		name := filepath.FromSlash(slashed)
 		if !filepath.IsLocal(name) {
 			return fmt.Errorf("the zip has an unsafe path %q", e.Name)
 		}
 		to := filepath.Join(dir, name)
 		switch {
-		case e.FileInfo().IsDir():
+		case strings.HasSuffix(slashed, "/"):
 			if err := os.MkdirAll(to, 0o755); err != nil {
 				return err
 			}

@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"syscall"
 	"unsafe"
 
@@ -37,7 +38,14 @@ func launch(dir string, it catalog.Item) error {
 	// Not in its own folder: that would keep the folder from being replaced.
 	c.Dir = filepath.Dir(dir)
 	if it.Console {
-		c.SysProcAttr = &syscall.SysProcAttr{CreationFlags: createNewConsole}
+		// Through cmd, which keeps the window open when the tool fails: its
+		// message would be gone with it. Args are the catalogue's, never input.
+		c = exec.Command(filepath.Join(os.Getenv("SystemRoot"), "System32", "cmd.exe"))
+		c.Dir = filepath.Dir(dir)
+		c.SysProcAttr = &syscall.SysProcAttr{
+			CreationFlags: createNewConsole,
+			CmdLine:       `cmd.exe /d /s /c ""` + filepath.Join(dir, it.Exe) + `" ` + strings.Join(it.Args, " ") + ` || pause"`,
+		}
 	}
 	if err := c.Start(); err != nil {
 		return err

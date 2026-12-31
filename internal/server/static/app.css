@@ -74,6 +74,11 @@ section { padding: clamp(28px, 4vw, 48px) var(--gutter); }
 .crew img { height: 760px; }
 .crew img + img { margin-left: -28px; margin-top: 26px; }
 
+.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 32px; padding-bottom: 10px; border-bottom: 1px solid var(--edge); }
+.row h3 { margin: 0; }
+.row + .cards { margin-top: 18px; }
+.note { color: var(--heading); }
+
 .more { list-style: none; margin: 14px 0 0; padding: 0; }
 .more li { border-bottom: 1px solid var(--edge); }
 .more a { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 13px 0; font: 400 20px/1.25 Oswald, sans-serif; text-decoration: none; }

@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"path"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -28,7 +29,10 @@ type Release struct {
 }
 
 // ErrNone: nothing is published for this entry.
-var ErrNone = errors.New("no build is published yet")
+var ErrNone = errors.New("No version is published yet.")
+
+// ErrRefused: the service limits requests from this network for now.
+var ErrRefused = errors.New("The download service is limiting requests from this network. Try again in a few minutes.")
 
 // Finder asks GitHub and the MyCrew API.
 type Finder struct {
@@ -56,18 +60,36 @@ func (f *Finder) Latest(ctx context.Context, it catalog.Item, token string) (Rel
 
 var sum = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
+type githubRelease struct {
+	Tag        string `json:"tag_name"`
+	Draft      bool   `json:"draft"`
+	Prerelease bool   `json:"prerelease"`
+	Assets     []struct {
+		Name   string `json:"name"`
+		URL    string `json:"browser_download_url"`
+		Digest string `json:"digest"`
+		Size   int64  `json:"size"`
+	} `json:"assets"`
+}
+
 func (f *Finder) github(ctx context.Context, it catalog.Item) (Release, error) {
-	var r struct {
-		Tag    string `json:"tag_name"`
-		Assets []struct {
-			Name   string `json:"name"`
-			URL    string `json:"browser_download_url"`
-			Digest string `json:"digest"`
-			Size   int64  `json:"size"`
-		} `json:"assets"`
-	}
-	if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases/latest", "", &r); err != nil {
-		return Release{}, err
+	var r githubRelease
+	if it.TagPrefix == "" {
+		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases/latest", "", &r); err != nil {
+			return Release{}, err
+		}
+	} else {
+		var all []githubRelease // newest first
+		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases?per_page=50", "", &all); err != nil {
+			return Release{}, err
+		}
+		i := slices.IndexFunc(all, func(x githubRelease) bool {
+			return strings.HasPrefix(x.Tag, it.TagPrefix) && !x.Draft && !x.Prerelease
+		})
+		if i < 0 {
+			return Release{}, ErrNone
+		}
+		r = all[i]
 	}
 	for _, a := range r.Assets {
 		if ok, _ := path.Match(it.Asset, a.Name); !ok {
@@ -77,7 +99,7 @@ func (f *Finder) github(ctx context.Context, it catalog.Item) (Release, error) {
 		if !sum.MatchString(s) {
 			return Release{}, fmt.Errorf("%s has no SHA-256 checksum", a.Name)
 		}
-		return Release{Version: r.Tag, URL: a.URL, SHA256: s, Size: a.Size}, nil
+		return Release{Version: strings.TrimPrefix(r.Tag, it.TagPrefix), URL: a.URL, SHA256: s, Size: a.Size}, nil
 	}
 	return Release{}, ErrNone
 }
@@ -142,7 +164,7 @@ func (f *Finder) get(ctx context.Context, u, token string, into any) error {
 	case http.StatusNotFound:
 		return ErrNone
 	case http.StatusForbidden, http.StatusTooManyRequests:
-		return fmt.Errorf("%s refused the request (%d); try again later", req.URL.Host, res.StatusCode)
+		return ErrRefused
 	}
 	return fmt.Errorf("%s answered %d", req.URL.Host, res.StatusCode)
 }

@@ -10,7 +10,9 @@
     "asset": "simvar-cli-*-windows-amd64.zip",
     "exe": "simvar-cli.exe",
     "console": true,
-    "args": ["-auto-detect"],
+    "args": [
+      "-auto-detect"
+    ],
     "docs": "https://simconnect.mrlm.net/docs/simvar-cli",
     "requires": "Microsoft Flight Simulator 2020 or 2024 and the SimConnect SDK",
     "licence": "BSL 1.1, free for non-commercial use",
@@ -27,11 +29,48 @@
     "asset": "simconnect-mcp_*_windows_amd64.zip",
     "exe": "simconnect-mcp.exe",
     "startedByOthers": true,
-    "mcp": { "name": "simconnect", "env": { "MCP_MODE": "both" } },
+    "mcp": {
+      "name": "simconnect",
+      "env": {
+        "MCP_MODE": "both"
+      }
+    },
     "docs": "https://simconnect-mcp.mrlm.net",
     "requires": "Microsoft Flight Simulator 2020 or 2024 and the SimConnect SDK for live data",
     "licence": "BSL 1.1, free for non-commercial use",
     "licenceUrl": "https://github.com/mrlm-net/simconnect-mcp/blob/main/LICENSE"
+  },
+  {
+    "id": "mycrew-livery-c172",
+    "name": "MyCrew Cessna 172",
+    "kind": "MSFS 2024 livery pack",
+    "summary": "Three liveries: Cheatline, Navy Tail and Hex Trail.",
+    "access": "guest",
+    "source": "github",
+    "repo": "mycrew-online/liveries",
+    "tagPrefix": "c172-",
+    "asset": "mycrew-livery-c172.zip",
+    "community": "mycrew-livery-c172",
+    "docs": "https://github.com/mycrew-online/liveries",
+    "requires": "the simulator's own Cessna 172 (G1000 or Classic)",
+    "licence": "Artwork and logos, all rights reserved",
+    "licenceUrl": "https://github.com/mycrew-online/liveries#licence"
+  },
+  {
+    "id": "knktr-livery-c172",
+    "name": "KNKTR Cessna 172",
+    "kind": "MSFS 2024 livery pack",
+    "summary": "Three liveries: Pure, Christmas and MyCrew x KNKTR.",
+    "access": "guest",
+    "source": "github",
+    "repo": "mycrew-online/liveries",
+    "tagPrefix": "c172-",
+    "asset": "knktr-livery-c172.zip",
+    "community": "knktr-livery-c172",
+    "docs": "https://github.com/mycrew-online/liveries",
+    "requires": "the simulator's own Cessna 172 (G1000 or Classic)",
+    "licence": "Artwork and logos, all rights reserved",
+    "licenceUrl": "https://github.com/mycrew-online/liveries#licence"
   },
   {
     "id": "mycrew",

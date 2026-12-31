@@ -19,6 +19,7 @@ import (
 	"github.com/mycrew-online/installer/internal/install"
 	"github.com/mycrew-online/installer/internal/release"
 	"github.com/mycrew-online/installer/internal/server"
+	"github.com/mycrew-online/installer/internal/sim"
 )
 
 // Set by the release build (-ldflags -X). Without an issuer and a client id
@@ -68,6 +69,7 @@ func run(addr, dir string, quiet bool) error {
 		acc = auth.Config{} // nothing to ask with the sign-in
 	}
 	store := install.New(dir)
+	store.Community, store.SimRunning = sim.Community, sim.Running
 	store.Clean()
 	s := server.New(server.Config{
 		Version: version,
@@ -82,12 +84,13 @@ func run(addr, dir string, quiet bool) error {
 	})
 	srv := &http.Server{Handler: s.Handler(), ReadHeaderTimeout: 5 * time.Second}
 	go func() {
-		// A closed tab says nothing: with no page asking, the installer ends.
+		// The page says when it is closed. If it could not, the installer ends
+		// once nothing has asked for a while.
 		for ctx.Err() == nil {
-			if s.Idle() > 10*time.Minute {
+			if s.Closed() || s.Idle() > 10*time.Minute {
 				quit()
 			}
-			time.Sleep(5 * time.Second)
+			time.Sleep(time.Second)
 		}
 	}()
 	go func() {

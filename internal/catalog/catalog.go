@@ -34,8 +34,14 @@ type Item struct {
 	// Repo and Asset (a pattern, as path.Match) find the zip of a GitHub entry.
 	Repo  string `json:"repo,omitempty"`
 	Asset string `json:"asset,omitempty"`
+	// TagPrefix picks the newest release whose tag starts so, for a repository
+	// that releases several things; "" is its latest release.
+	TagPrefix string `json:"tagPrefix,omitempty"`
+	// Community, when set, is the simulator package in the zip: that folder goes
+	// into the simulator's Community folder, and there is no program to open.
+	Community string `json:"community,omitempty"`
 	// Exe is the program in the zip; Console: it needs a terminal window.
-	Exe     string `json:"exe"`
+	Exe     string `json:"exe,omitempty"`
 	Console bool   `json:"console,omitempty"`
 	// Args go to Exe when the installer opens it.
 	Args []string `json:"args,omitempty"`
@@ -77,7 +83,9 @@ func parse(b []byte) ([]Item, error) {
 			return nil, fmt.Errorf("catalog: bad or repeated id %q", it.ID)
 		case it.Name == "" || it.Licence == "":
 			return nil, fmt.Errorf("catalog: %s needs a name and a licence", it.ID)
-		case it.Exe == "" || filepath.Base(it.Exe) != it.Exe:
+		case it.Community != "" && (it.Exe != "" || !idPattern.MatchString(it.Community)):
+			return nil, fmt.Errorf("catalog: %s: community must be a plain folder name, without an exe", it.ID)
+		case it.Community == "" && (it.Exe == "" || filepath.Base(it.Exe) != it.Exe):
 			return nil, fmt.Errorf("catalog: %s: exe must be a plain file name", it.ID)
 		case it.Access != Guest && it.Access != Account:
 			return nil, fmt.Errorf("catalog: %s: unknown access %q", it.ID, it.Access)

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"net/http"
@@ -44,6 +45,7 @@ func TestSelfUpdateInState(t *testing.T) {
 		f := release.New("")
 		f.GitHub = gh.URL
 		s := New(Config{Version: version, Host: "127.0.0.1:1", Store: install.New(t.TempDir()), Finder: f})
+		s.find(context.Background(), self, "")
 		return ask(s, "GET", "127.0.0.1:1", "/api/state", s.key).Body.String()
 	}
 	const offered = `"update":"v0.2.0"`

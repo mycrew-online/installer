@@ -11,7 +11,9 @@ import (
 	"encoding/json"
 	"errors"
 	"html/template"
+	"io"
 	"io/fs"
+	"net"
 	"net/http"
 	"sync"
 	"time"
@@ -58,7 +60,7 @@ type latest struct {
 
 // current reports whether l can still be used.
 func (l latest) current() bool {
-	if l.err != nil {
+	if l.err != nil && !errors.Is(l.err, release.ErrRefused) {
 		return time.Since(l.at) < retry
 	}
 	return time.Since(l.at) < fresh
@@ -83,12 +85,14 @@ type Server struct {
 	signErr   string
 	latest    map[string]latest
 	jobs      map[string]*job
+	looking   map[string]bool // lookups under way
 	seen      time.Time
+	closed    time.Time // the page said it was closing then
 }
 
 // New is a Server with a fresh key.
 func New(cfg Config) *Server {
-	return &Server{cfg: cfg, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, seen: time.Now()}
+	return &Server{cfg: cfg, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, looking: map[string]bool{}, seen: time.Now()}
 }
 
 // Idle is how long the page has not asked anything; 0 while something installs.
@@ -99,6 +103,17 @@ func (s *Server) Idle() time.Duration {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return time.Since(s.seen)
+}
+
+// Closed reports whether the page was closed and did not come back (a reload
+// closes it too). What is being installed is finished first.
+func (s *Server) Closed() bool {
+	if s.busy() {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return !s.closed.IsZero() && !s.seen.After(s.closed) && time.Since(s.closed) > 8*time.Second
 }
 
 // busy reports whether anything is being installed or removed.
@@ -127,9 +142,15 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /api/state", s.guard(s.state))
 	mux.HandleFunc("POST /api/signin", s.guard(s.signIn))
 	mux.HandleFunc("POST /api/signout", s.guard(s.signOut))
+	mux.HandleFunc("POST /api/closing", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		s.mu.Lock()
+		s.closed = s.seen
+		s.mu.Unlock()
+		w.WriteHeader(http.StatusNoContent)
+	}))
 	mux.HandleFunc("POST /api/quit", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		if s.busy() {
-			http.Error(w, "something is still being installed; quit when it is done", http.StatusConflict)
+			http.Error(w, "Something is still being installed. Quit when it is done.", http.StatusConflict)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)
@@ -154,7 +175,7 @@ func (s *Server) Handler() http.Handler {
 func (s *Server) guard(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if subtle.ConstantTimeCompare([]byte(r.Header.Get(KeyHeader)), []byte(s.key)) != 1 {
-			http.Error(w, "this page is from an earlier run; close it", http.StatusForbidden)
+			http.Error(w, "This window is from an earlier run. Close it and start the installer again.", http.StatusForbidden)
 			return
 		}
 		s.mu.Lock()
@@ -171,14 +192,17 @@ type itemState struct {
 	Latest    string `json:"latest,omitempty"`
 	Size      int64  `json:"size,omitempty"`
 	Problem   string `json:"problem,omitempty"`
-	Locked    bool   `json:"locked"`
-	Job       *job   `json:"job,omitempty"`
+	// Blocked is why it cannot be installed or removed now.
+	Blocked string `json:"blocked,omitempty"`
+	// Checking: the latest version is being looked up.
+	Checking bool `json:"checking,omitempty"`
+	Locked   bool `json:"locked"`
+	Job      *job `json:"job,omitempty"`
 }
 
 func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	token := s.token()
 	items := make([]itemState, len(s.cfg.Items))
-	var wg sync.WaitGroup
 	for i, it := range s.cfg.Items {
 		st := &items[i]
 		st.Item, st.Locked = it, it.Access == catalog.Account && token == ""
@@ -188,18 +212,20 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		if st.Locked {
 			continue
 		}
-		wg.Go(func() {
-			rel, err := s.find(r.Context(), it, token)
-			if err != nil {
-				st.Problem = err.Error()
-				return
-			}
-			st.Latest, st.Size = rel.Version, rel.Size
-		})
+		if err := s.cfg.Store.Blocked(it); err != nil {
+			st.Blocked = err.Error()
+		}
+		l, known := s.look(it, token)
+		switch {
+		case !known:
+			st.Checking = true
+		case l.err != nil:
+			st.Problem = explain(l.err)
+		default:
+			st.Latest, st.Size = l.rel.Version, l.rel.Size
+		}
 	}
-	var update string
-	wg.Go(func() { update = s.selfUpdate(r.Context()) })
-	wg.Wait()
+	update := s.selfUpdate()
 
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -231,6 +257,35 @@ func (s *Server) token() string {
 	return s.session.AccessToken
 }
 
+// look is what is known of it's latest build, without waiting: a missing or old
+// answer is looked up meanwhile, the old one staying until then.
+func (s *Server) look(it catalog.Item, token string) (latest, bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	l, ok := s.latest[it.ID]
+	if (!ok || !l.current()) && !s.looking[it.ID] {
+		s.looking[it.ID] = true
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
+			defer cancel()
+			s.find(ctx, it, token)
+			s.mu.Lock()
+			delete(s.looking, it.ID)
+			s.mu.Unlock()
+		}()
+	}
+	return l, ok
+}
+
+// explain is err for the person at the screen, without the system's own words.
+func explain(err error) string {
+	var n net.Error // a *url.Error is one too
+	if errors.As(err, &n) || errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return "No connection to the download service. Check your internet connection."
+	}
+	return err.Error()
+}
+
 func (s *Server) find(ctx context.Context, it catalog.Item, token string) (release.Release, error) {
 	s.mu.Lock()
 	l, ok := s.latest[it.ID]
@@ -247,8 +302,11 @@ func (s *Server) find(ctx context.Context, it catalog.Item, token string) (relea
 		return rel, ctx.Err() // the page went away: not an answer to keep
 	}
 	s.mu.Lock()
-	s.latest[it.ID] = latest{rel, err, time.Now()}
-	s.mu.Unlock()
+	defer s.mu.Unlock()
+	// Not for an account that has signed out or changed meanwhile.
+	if it.Access != catalog.Account || (s.session != nil && s.session.AccessToken == token) {
+		s.latest[it.ID] = latest{rel, err, time.Now()}
+	}
 	return rel, err
 }
 
@@ -326,6 +384,8 @@ func (s *Server) item(w http.ResponseWriter, r *http.Request) {
 		}
 	case "open":
 		switch {
+		case it.Exe == "":
+			err = errors.New(it.Name + " is not a program")
 		case it.StartedByOthers:
 			err = errors.New(it.Name + " is started by another program")
 		case s.cfg.Store.Get(it) == nil:
@@ -358,7 +418,7 @@ func (s *Server) begin(it catalog.Item) error {
 func (s *Server) install(it catalog.Item) error {
 	token := s.token()
 	if it.Access == catalog.Account && token == "" {
-		return errors.New("sign in with your MyCrew account first")
+		return errors.New("Sign in with your MyCrew account first.")
 	}
 	if err := s.begin(it); err != nil {
 		return err
@@ -380,7 +440,7 @@ func (s *Server) install(it catalog.Item) error {
 		s.mu.Lock()
 		defer s.mu.Unlock()
 		if err != nil {
-			s.jobs[it.ID] = &job{Error: err.Error()}
+			s.jobs[it.ID] = &job{Error: explain(err)}
 			return
 		}
 		delete(s.jobs, it.ID)

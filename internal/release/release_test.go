@@ -33,6 +33,19 @@ func TestGitHub(t *testing.T) {
 	}
 }
 
+func TestTagPrefix(t *testing.T) {
+	asset := `"assets":[{"name":"x-1-windows.zip","digest":"sha256:` + digest + `"}]`
+	it := gh
+	it.TagPrefix = "c172-"
+	f := finder(t, `[{"tag_name":"v2",`+asset+`},{"tag_name":"c172-3","draft":true,`+asset+`},{"tag_name":"c172-2",`+asset+`},{"tag_name":"c172-1",`+asset+`}]`)
+	if r, err := f.Latest(context.Background(), it, ""); err != nil || r.Version != "2" {
+		t.Fatalf("%+v %v", r, err)
+	}
+	if _, err := finder(t, `[]`).Latest(context.Background(), it, ""); !errors.Is(err, ErrNone) {
+		t.Fatal(err)
+	}
+}
+
 func TestGitHubRefusals(t *testing.T) {
 	if _, err := finder(t, `{"tag_name":"v1","assets":[]}`).Latest(context.Background(), gh, ""); !errors.Is(err, ErrNone) {
 		t.Fatal(err)

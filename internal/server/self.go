@@ -1,7 +1,6 @@
 package server
 
 import (
-	"context"
 	"strconv"
 	"strings"
 
@@ -18,15 +17,15 @@ var self = catalog.Item{
 
 // selfUpdate is the installer's newer version, "" when there is none or it
 // could not be found out: the tools still work, so that is not worth a warning.
-func (s *Server) selfUpdate(ctx context.Context) string {
+func (s *Server) selfUpdate() string {
 	if _, ok := numbers(s.cfg.Version); !ok {
 		return "" // a development build
 	}
-	rel, err := s.find(ctx, self, "")
-	if err != nil || !newer(rel.Version, s.cfg.Version) {
+	l, _ := s.look(self, "")
+	if l.err != nil || !newer(l.rel.Version, s.cfg.Version) {
 		return ""
 	}
-	return rel.Version
+	return l.rel.Version
 }
 
 // newer reports whether version a is higher than b; false if either is not

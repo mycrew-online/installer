@@ -74,25 +74,28 @@ function card(it) {
   if (it.latest && !(it.installed && it.selfUpdates)) v.push('Latest ' + plain(it.latest) + (it.size ? ' (' + mb(it.size) + ')' : ''));
   if (v.length) li.append(el('p', v.join(' · '), 'version'));
   if (it.startedByOthers && it.path) li.append(el('p', it.path + '\\' + it.exe, 'path'));
-  if (it.problem) li.append(el('p', 'Could not find the latest version: ' + it.problem, 'err'));
+  if (it.checking) li.append(el('p', 'Looking for the latest version…', 'small'));
+  if (it.problem) li.append(el('p', it.problem, 'err'));
+  if (it.blocked) li.append(el('p', it.blocked, 'note'));
   if (it.job && it.job.error) li.append(el('p', it.job.error, 'err'));
 
   if (it.job && it.job.busy) {
     const p = el('progress');
     p.setAttribute('aria-label', 'Installing ' + it.name);
     if (it.job.total) { p.max = it.job.total; p.value = it.job.done; }
-    li.append(p);
+    li.append(p, el('p', it.job.total ? mb(it.job.done) + ' of ' + mb(it.job.total) : 'Working…', 'small'));
     return li;
   }
   const acts = el('div', '', 'actions');
   const at = '/api/items/' + it.id + '/';
+  if (it.blocked) return li;
   if (!it.locked && it.latest) {
     if (!it.installed) acts.append(button('Install', at + 'install', 'main'));
     else if (!it.selfUpdates && it.installed !== it.latest) acts.append(button('Update', at + 'install', 'main'));
   }
   if (it.installed) {
     if (it.mcp) acts.append(copySettings(it));
-    if (!it.startedByOthers) acts.append(button('Open', at + 'open'));
+    if (it.exe && !it.startedByOthers) acts.append(button('Open', at + 'open'));
     acts.append(button('Remove', at + 'remove', '', 'Remove ' + it.name + ' from this computer?'));
   }
   if (acts.children.length) li.append(acts);
@@ -100,15 +103,16 @@ function card(it) {
 }
 
 function draw(s) {
-  const show = (who) => s.items.filter((i) => i.access === who).map(card);
-  $('guest').replaceChildren(...show('guest'));
+  const show = (want) => s.items.filter(want).map(card);
+  $('tools').replaceChildren(...show((i) => i.access === 'guest' && !i.community));
+  $('liveries').replaceChildren(...show((i) => i.access === 'guest' && i.community));
   // Nothing to install there until sign-in exists.
-  $('account').replaceChildren(...(s.account.available ? show('account') : []));
+  $('account').replaceChildren(...(s.account.available ? show((i) => i.access === 'account') : []));
   $('update').hidden = !s.update;
   $('update-version').textContent = plain(s.update);
   const a = s.account, b = $('account-button');
   $('account-text').textContent =
-    !a.available ? 'Sign-in for MyCrew comes in a later version. The free tools above need no account.' :
+    !a.available ? 'Sign-in for MyCrew comes in a later version. Everything above needs no account.' :
     a.signedIn ? 'You are signed in.' :
     a.waiting ? 'Finish signing in on the page that opened in your browser.' :
     a.error ? 'Sign-in failed: ' + a.error :
@@ -127,7 +131,7 @@ async function refresh() {
     const now = JSON.stringify(s);
     // Drawn only on a change, so the keyboard focus stays where it is.
     if (now !== last) { last = now; draw(s); }
-    if (s.account.waiting || s.items.some((i) => i.job && i.job.busy)) wait = 500;
+    if (s.account.waiting || s.items.some((i) => i.checking || (i.job && i.job.busy))) wait = 500;
   } catch (e) {
     say(e instanceof TypeError ? 'The installer is not running. Start it again.' : e.message);
   }
@@ -145,4 +149,9 @@ $('quit').onclick = async () => {
   $('quit').remove();
   window.close(); // works in the installer's own window; a browser tab may stay
 };
+
+// Closing the window ends the installer; a reload comes back in time.
+addEventListener('pagehide', () => {
+  if (!stopped) fetch('/api/closing', { method: 'POST', headers: { 'X-Installer-Key': key }, keepalive: true });
+});
 refresh();
