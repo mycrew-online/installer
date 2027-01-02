@@ -1,6 +1,7 @@
 package install
 
 import (
+	"context"
 	"errors"
 	"os"
 	"path/filepath"
@@ -80,5 +81,22 @@ func TestAdoptedSetIsReplacedOneByOne(t *testing.T) {
 	}
 	if e := w.do(t, handItem, true); e != "" || read("SimObjects/A/a.cfg") != "new" || read("SimObjects/B/b.cfg") != "" {
 		t.Fatal(e, "the wrong files went")
+	}
+}
+
+// A download that is the file itself, for another application to open.
+func TestSingleFile(t *testing.T) {
+	s := New(t.TempDir())
+	it := catalog.Item{ID: "plugin", Name: "Plugin", Asset: "plugin-*.deck", OpensWith: "Deck", Files: []catalog.File{{Label: "Open in Deck", Name: "plugin.deck"}}}
+	// It can be a zip inside; it is kept as it is.
+	b := zipped(t, map[string]string{"a": "b"})
+	if err := s.Install(context.Background(), it, serve(t, "v1", b), nil); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := os.ReadFile(filepath.Join(s.Path(it), "plugin.deck")); string(got) != string(b) {
+		t.Fatal("not the file that was downloaded")
+	}
+	if err := s.Remove(it); err != nil || s.Get(it) != nil {
+		t.Fatal(err)
 	}
 }

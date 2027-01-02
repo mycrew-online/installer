@@ -76,6 +76,12 @@ type Item struct {
 	LicenceURL string                     `json:"licenceUrl,omitempty"`
 }
 
+// Single reports whether the download is the entry's one file itself, and not
+// an archive.
+func (it Item) Single() bool {
+	return len(it.Files) == 1 && !strings.HasSuffix(it.Asset, ".zip") && !strings.HasSuffix(it.Asset, ".tar.gz")
+}
+
 // Need is something else an entry works with. Kind is one of package found;
 // For is what it is needed for, when the entry is of use without it.
 type Need struct {

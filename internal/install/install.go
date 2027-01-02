@@ -179,8 +179,16 @@ func (s *Store) Install(ctx context.Context, it catalog.Item, r release.Release,
 	}
 	next := filepath.Join(work, "app")
 	open := unpack
-	if strings.HasSuffix(it.Asset, ".tar.gz") {
+	switch {
+	case strings.HasSuffix(it.Asset, ".tar.gz"):
 		open = untar
+	case it.Single():
+		open = func(file, dir string) error {
+			if err := os.Mkdir(dir, 0o755); err != nil {
+				return err
+			}
+			return rename(file, filepath.Join(dir, it.Files[0].Name))
+		}
 	}
 	if err := open(file, next); err != nil {
 		return err

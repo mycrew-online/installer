@@ -186,7 +186,7 @@ function card(it) {
   if (it.blocked) what.append(el('p', it.blocked, 'note'));
   if (it.job && it.job.error) what.append(el('p', it.job.error, 'err'));
   if (it.files && it.installed && !(it.job && it.job.busy)) {
-    what.append(el('p', 'Open the one for you. ' + it.opensWith + ' then asks you to confirm.', 'note'));
+    what.append(el('p', (it.files.length > 1 ? 'Open the one for you. ' : '') + it.opensWith + (it.files.length > 1 ? ' then asks' : ' asks') + ' you to confirm.', 'note'));
     const groups = new Map();
     it.files.forEach((f, n) => { if (!groups.has(f.group)) groups.set(f.group, []); groups.get(f.group).push(button(f.label, '/api/items/' + it.id + '/open?file=' + n)); });
     for (const [name, all] of groups) { const row = el('p', '', 'files'); if (name) row.append(el('span', name)); row.append(...all); what.append(row); }
