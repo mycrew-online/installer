@@ -113,7 +113,7 @@ const listed = (l) => new Intl.ListFormat('en').format(l);
 // needs says why an entry is suggested, or what else has to be there for it.
 function needs(it) {
   const out = [], lacks = it.lacks || [];
-  if (!it.installed && !it.elsewhere && !it.blocked && !it.soon && it.has && !lacks.some((n) => !n.for)) out.push(el('p', 'Suggested for you: you have ' + listed(it.has) + '.', 'suggested'));
+  if (!it.community && !it.installed && !it.elsewhere && !it.blocked && !it.soon && it.has && !lacks.some((n) => !n.for)) out.push(el('p', 'Suggested for you: you have ' + listed(it.has) + '.', 'suggested'));
   for (const n of lacks) {
     const p = el('p', 'You also need ' + n.name + (n.for ? ' for ' + n.for : '') + '. It was not found on this ' + (mac ? 'Mac' : 'PC') + '. ', 'note');
     if (n.url) p.append(link('How to get it', n.url));
@@ -226,20 +226,12 @@ function card(it) {
 
 const homes = { fenix: 'https://fenixsim.com/', fbw: 'https://flybywiresim.com/', fsltl: 'https://www.fslivetrafficliveries.com/' };
 
+// setCard is one airline's liveries for an aircraft, as a gallery.
 function setCard(p, blocked) {
-  const li = el('li');
+  const li = el('li'), head = el('div', '', 'set-head');
   const have = p.items.filter((i) => i.installed).length;
-  li.append(el('h3', p.title));
-  li.append(el('p', p.items.length + (p.items.length === 1 ? ' package' : ' liveries') + (have ? ', ' + have + ' installed' : ''), 'version'));
-  // Every picture of the set, and where each livery's first one is in it.
-  const all = [], first = {};
-  for (const i of p.items) { const s = shots(i.id, i.title); if (s.length) first[i.id] = all.length; all.push(...s); }
-  if (p.missing) {
-    const n = el('p', 'You also need ' + listed(p.missing) + '. It was not found in your simulator. ', 'note'), home = Object.entries(homes).find(([k]) => p.folder.includes(k));
-    if (home) n.append(link('How to get it', home[1]));
-    li.append(n);
-  } else if (p.needs && !have && !p.blocked && !blocked) li.append(el('p', 'Suggested for you: you have ' + listed(p.needs) + '.', 'suggested'));
-  if (all.length) li.append(strip(all, p.items.length > 1 ? Object.values(first).slice(0, 4) : all.slice(0, 4).map((_, n) => n), p.folder));
+  head.append(el('h3', p.title), el('p', p.items.length + (p.items.length === 1 ? ' package' : ' liveries') + (have ? ', ' + have + ' installed' : ''), 'version'));
+  li.append(head);
   if (p.blocked) {
     li.append(el('p', p.blocked, 'note'));
     if (p.byHand && !blocked) {
@@ -247,30 +239,140 @@ function setCard(p, blocked) {
       acts.append(button('Manage it here', '/api/sets/' + p.folder + '/adopt', '', 'Let the installer manage ' + p.title + '? The files stay as they are. From then on you can install, update and remove its liveries here.'));
       li.append(acts);
     }
-    return li;
   }
-  if (p.missing && !have) return li; // nothing to choose
-  const d = folds(p.folder, 'Choose liveries', 'pick'), ul = el('ul');
+  // Every picture of the set, and where each livery's first one is in it.
+  const all = [], first = {};
+  for (const i of p.items) { const s = shots(i.id, i.title); if (s.length) first[i.id] = all.length; all.push(...s); }
+  if (p.items.length === 1 && all.length > 1) li.append(strip(all, all.slice(0, 8).map((_, n) => n), p.folder));
+  const ul = el('ul', '', p.items.length === 1 ? 'gallery single' : 'gallery');
   for (const i of p.items) {
-    const row = el('li'), name = el('span', i.title), at = '/api/sets/' + p.folder + '/' + i.id + '/';
+    const row = el('li'), name = el('div', i.title, 'name'), acts = el('div', '', 'actions'), at = '/api/sets/' + p.folder + '/' + i.id + '/';
+    row.dataset.type = i.type || '';
+    if (i.installed) row.className = 'have';
     name.append(el('small', [i.type, i.size ? mb(i.size) : i.id === 'added-by-hand' ? '' : 'No longer listed', i.busy ? '' : i.waiting ? 'Waiting' : i.outdated ? 'Update available' : i.installed ? 'Installed' : ''].filter(Boolean).join(' · ')));
-    if (i.id in first) row.append(picture(all, first[i.id], p.folder + '/' + i.id));
+    if (i.id in first && p.items.length > 1) row.append(picture(all, first[i.id], p.folder + '/' + i.id));
     row.append(name);
     const say = (b, what) => { b.setAttribute('aria-label', what + ' ' + i.title); return b; };
-    if (i.cancel) row.append(say(button('Cancel', at + 'cancel'), 'Cancel'));
-    if (!blocked && !i.busy && !i.waiting) {
-      if ((!i.installed || i.outdated) && !p.missing) row.append(say(button(i.outdated ? 'Update' : 'Install', at + 'install', 'main'), i.outdated ? 'Update' : 'Install'));
-      if (i.installed) row.append(say(button('Remove', at + 'remove', '', 'Remove ' + i.title + ' from the simulator?'), 'Remove'));
+    if (i.cancel) acts.append(say(button('Cancel', at + 'cancel'), 'Cancel'));
+    if (!blocked && !p.blocked && !i.busy && !i.waiting) {
+      if ((!i.installed || i.outdated) && !p.missing) acts.append(say(button(i.outdated ? 'Update' : 'Install', at + 'install', 'main'), i.outdated ? 'Update' : 'Install'));
+      if (i.installed) acts.append(say(button('Remove', at + 'remove', '', 'Remove ' + i.title + ' from the simulator?'), 'Remove'));
     }
-    if (i.busy) {
-      row.append(bar(p.folder + '/' + i.id, 'Working on ' + i.title), el('small', 'Working…'));
-    }
+    if (i.busy) row.append(bar(p.folder + '/' + i.id, 'Working on ' + i.title), el('small', 'Working…'));
     if (i.error) row.append(el('p', i.error, 'err'));
+    if (acts.children.length) row.append(acts);
     ul.append(row);
   }
-  d.append(ul);
-  li.append(d);
+  li.append(ul);
   return li;
+}
+
+// The aircraft there are liveries for. Each has a picture for its tile and one
+// for its banner: an entry of the picture list and which of its pictures.
+const planes = [
+  { id: 'c172', name: 'Cessna 172', note: 'The one that comes with Microsoft Flight Simulator 2024, with the G1000 or classic gauges.', tile: ['mycrew-livery-c172', 1], big: ['mycrew-livery-c172', 1] },
+  { id: 'fenix', name: 'Fenix A319, A320, A321', short: 'Fenix', note: 'For the Fenix add-on in Microsoft Flight Simulator 2024. Choose them one at a time.', tile: ['wanted-a320-ok-wse', 0], big: ['wanted-a320-ok-wse', 1] },
+  { id: 'fbw', name: 'FlyByWire A32NX', short: 'A32NX', note: 'For the free FlyByWire add-on in Microsoft Flight Simulator 2024. Choose them one at a time.', tile: ['wtd_a32nx_ok-wna', 0], big: ['wtd_a32nx_ok-wna', 0] },
+  { id: 'fsltl', name: 'AI traffic', note: 'Our airlines among the other traffic at your airport, for the FSLTL traffic models.', tile: ['wanted-fsltl-traffic', 2], big: ['wanted-a320-ok-wsg', 1] },
+];
+let plane = '', type = '';
+const setsOf = (p, s) => (s.sets.sets || []).filter((x) => x.folder.includes(p.id));
+const packsOf = (p, s) => (p.id === 'c172' ? s.items.filter((i) => i.community && i.access === 'guest') : []);
+
+// about counts an aircraft's liveries. The packs for the Cessna have one picture for each.
+function about(p, s) {
+  const sets = setsOf(p, s), packs = packsOf(p, s), all = sets.flatMap((x) => x.items);
+  const count = (i) => (pics[i.id] || [1]).length;
+  return {
+    total: packs.reduce((n, i) => n + count(i), 0) + all.length,
+    have: packs.filter((i) => i.installed).reduce((n, i) => n + count(i), 0) + all.filter((i) => i.installed).length,
+    missing: [...new Set(sets.flatMap((x) => x.missing || []))],
+    there: p.id === 'c172' ? packs.some((i) => i.has) : sets.length > 0 && !sets.some((x) => x.missing),
+  };
+}
+
+function setImg(id, [entry, n]) {
+  const s = shots(entry, '')[n];
+  $(id).hidden = !s;
+  if (s && $(id).getAttribute('src') !== s.src) $(id).src = s.src;
+}
+
+function planeTile(p, a, where, go) {
+  const what = a.missing.length ? 'Add-on not found' : a.total ? a.total + (p.id === 'fsltl' ? ' packages' : ' liveries') + (a.have ? ', ' + a.have + ' installed' : '') : '';
+  const on = where === 'pick' && plane === p.id;
+  return kept('plane/' + where + p.id, [what, on, a.there], () => {
+    const b = el('button', '', 'plane'), s = shots(p.tile[0], '')[p.tile[1]], i = el('img');
+    b.dataset.key = 'plane/' + where + p.id;
+    if (s) { i.src = s.src; i.alt = ''; b.append(i); }
+    const t = el('span', p.name);
+    t.append(el('small', what));
+    b.append(t);
+    if (where === 'pick') b.setAttribute('aria-pressed', on);
+    b.onclick = go;
+    return b;
+  });
+}
+
+function pick(id) { plane = id; type = ''; last = ''; refresh(); }
+
+function drawLiveries(s) {
+  const info = new Map(planes.map((p) => [p.id, about(p, s)]));
+  // First the aircraft the player has; the Cessna comes with the simulator.
+  const best = planes.find((p) => p.id !== 'c172' && p.id !== 'fsltl' && info.get(p.id).there) || planes[0];
+  if (!plane && !s.sets.checking) plane = best.id;
+  const now = planes.find((p) => p.id === (plane || best.id)), a = info.get(now.id);
+  put($('planes'), planes.map((p) => planeTile(p, info.get(p.id), 'pick', () => pick(p.id))));
+  put($('home-planes'), planes.map((p) => planeTile(p, info.get(p.id), 'home', () => { pick(p.id); turnTo('liveries'); })));
+  $('plane-title').textContent = now.name;
+  $('plane-text').textContent = now.note;
+  setImg('plane-img', now.big);
+  const need = $('plane-need'), words = a.missing.length ? 'You also need ' + listed(a.missing) + '. It was not found in your simulator. ' : '';
+  if (need.dataset.words !== words) { need.dataset.words = words; need.replaceChildren(words); if (words && homes[now.id]) need.append(link('How to get it', homes[now.id])); }
+  need.hidden = !words;
+  put($('liveries'), packsOf(now, s).map((i) => kept(i.id, i, () => card(i))));
+  const sets = setsOf(now, s), blocked = s.sets.blocked;
+  put($('sets'), sets.map((p) => kept('set/' + p.folder, [p, blocked], () => setCard(p, blocked))));
+  // Single types of an aircraft family.
+  const types = [...new Set(sets.flatMap((p) => p.items.map((i) => i.type)).filter(Boolean))];
+  $('types').hidden = types.length < 2;
+  if (!types.includes(type)) type = '';
+  put($('types'), types.length < 2 ? [] : ['', ...types].map((t) => kept('type/' + t, t === type, () => { const b = el('button', t || 'All'); b.dataset.key = 'type/' + t; if (t === type) b.setAttribute('aria-current', 'true'); b.onclick = () => { type = t; last = ''; refresh(); }; return b; })));
+  for (const t of document.querySelectorAll('.gallery > li')) t.hidden = !!type && t.dataset.type !== type;
+
+  // The front page greets the player with what they have.
+  const sim = (s.sims || []).find((f) => f.community), b = info.get(best.id), fits = planes.filter((p) => p.short && info.get(p.id).there).map((p) => (p.id === 'fenix' ? 'the Fenix A320 family' : 'the FlyByWire A32NX'));
+  if (mac) {
+    $('hero-title').textContent = 'Tools for your Mac';
+    $('hero-text').textContent = 'The liveries and the simulator need Windows.';
+  } else if (!s.sets.checking) {
+    $('hero-title').textContent = !sim ? 'Liveries and tools for your simulator' : (b.total - b.have ? b.total - b.have + ' liveries for your ' + (best.short || 'Cessna') : 'All painted: your ' + (best.short || 'Cessna') + ' has every livery');
+    $('hero-text').textContent = !sim ? 'Microsoft Flight Simulator was not found on this PC, so liveries cannot be installed yet.' : 'You have ' + sim.name + (fits.length ? ' with ' + listed(fits) : '') + '. Everything here is free for non-commercial use.';
+  }
+  setImg('hero-img', best.big);
+  $('hero-button').onclick = () => { if (mac) { turnTo('tools'); return; } pick(best.id); turnTo('liveries'); };
+  $('hero-button').textContent = mac ? 'See the tools' : 'Browse liveries';
+}
+
+// toolTile is a tool on the front page; its page has the rest.
+function toolTile(i) {
+  const b = el('button', '', 'plane'), t = el('span', i.name);
+  b.dataset.key = 'home/' + i.id;
+  t.append(el('small', i.summary.split(/[.:](?: |$)/)[0] + '.'), el('small', i.installed ? 'Installed' : i.soon ? 'Coming soon' : 'Free', 'state'));
+  b.append(t);
+  b.onclick = () => turnTo('tools');
+  return b;
+}
+
+// drawDone says where to find what was just installed.
+let working = new Map();
+function drawDone(s) {
+  const now = new Map();
+  for (const i of s.items) if (i.job && i.job.busy) now.set(i.id, !i.installed); else if (working.get(i.id) && i.installed) say(i.name + ' is installed. ' + (i.community ? 'You find it in the simulator, among the liveries of the aircraft.' : i.startedByOthers ? 'Copy its settings into your assistant.' : 'Open it from here whenever you like.'), true);
+  for (const p of s.sets.sets || []) for (const i of p.items) {
+    const id = p.folder + '/' + i.id;
+    if (i.busy || i.waiting) now.set(id, !i.installed); else if (working.get(id) && i.installed) say(i.title + ' is installed. ' + (p.folder.includes('fsltl') ? 'You see it among the AI traffic.' : 'You find it in the simulator, among the liveries of the aircraft.'), true);
+  }
+  working = now;
 }
 
 // onMac takes out what is about Windows: the simulators and their liveries.
@@ -278,7 +380,7 @@ let mac = false;
 function onMac() {
   mac = true;
   document.querySelector('[data-view=liveries]').hidden = true;
-  for (const id of ['sims', 'sims-row', 'sims-list', 'sims-note', 'found', 'community-label', 'community-dir']) $(id).hidden = true;
+  for (const id of ['home-liveries', 'tab-simulator', 'sims', 'sims-row', 'sims-list', 'sims-note', 'found', 'community-label', 'community-dir']) $(id).hidden = true;
   $('updateTools-note').textContent = 'When you open the installer.';
 }
 
@@ -401,13 +503,14 @@ function draw(s) {
   const games = show((i) => i.game);
   put($('games'), games);
   document.querySelector('[data-view=games]').hidden = !games.length;
-  put($('liveries'), show((i) => i.access === 'guest' && i.community));
+  put($('home-tools'), s.items.filter((i) => i.access === 'guest' && !i.community && !i.game).map((i) => kept('home/' + i.id, [i.installed, i.soon], () => toolTile(i))));
   // Nothing to install there until sign-in exists.
   put($('account'), s.account.available ? show((i) => i.access === 'account' && !i.game) : []);
   const sets = s.sets, note = sets.problem || sets.blocked || (sets.checking ? 'Looking for liveries…' : '');
   $('sets-note').textContent = note;
   $('sets-note').hidden = !note;
-  put($('sets'), (sets.sets || []).map((p) => kept('set/' + p.folder, [p, sets.blocked], () => setCard(p, sets.blocked))));
+  drawLiveries(s);
+  drawDone(s);
   for (const i of s.items) if (i.job && i.job.busy) progress(i.id, i.job.done, i.job.total);
   for (const p of sets.sets || []) for (const i of p.items) if (i.busy) progress(p.folder + '/' + i.id, i.done || 0, i.size);
   drawUpdates(s);
@@ -492,12 +595,13 @@ $('quit').onclick = async () => {
 $('message-close').onclick = () => say('');
 
 // turnTo changes the page, each keeping its place.
-const views = ['tools', 'liveries', 'games', 'mycrew', 'settings', 'help'], places = {}, pane = $('pane');
-let view = 'tools';
+const views = ['home', 'liveries', 'tools', 'games', 'mycrew', 'settings', 'help'], places = {}, pane = $('pane');
+let view = 'home';
 function turnTo(next) {
   if (next === view) return;
   places[view] = pane.scrollTop;
   view = next;
+  pane.dataset.view = view;
   for (const v of views) $(v === 'settings' ? v : 'view-' + v).hidden = v !== view;
   mark();
   pane.scrollTop = places[view] || 0;
@@ -505,6 +609,14 @@ function turnTo(next) {
 const mark = () => { for (const b of document.querySelectorAll('nav button')) b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); };
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => turnTo(b.dataset.view);
 mark();
+
+// The parts of the settings.
+for (const b of $('settings-tabs').children) b.onclick = () => part(b.dataset.tab);
+function part(name) {
+  for (const b of $('settings-tabs').children) b.dataset.tab === name ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current');
+  for (const p of document.querySelectorAll('[data-panel]')) p.hidden = p.dataset.panel !== name;
+}
+part('updates');
 
 // A window of an app: no page menu, except where text can be copied.
 addEventListener('contextmenu', (e) => { if (!e.target.closest('.path, .err, #message')) e.preventDefault(); });

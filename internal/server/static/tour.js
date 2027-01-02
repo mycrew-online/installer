@@ -3,18 +3,17 @@
 // page. Where they ask for a click, the tour goes on when it is made.
 const steps = [
   { who: 'hale', face: 'smile', text: 'Welcome aboard. I’m Captain Hale, and this is my first officer, Berg. Shall we show you around? It takes a minute.', next: 'Show me around', end: 'Not now' },
-  { who: 'berg', view: 'tools', at: '#tools > li', text: 'These are free tools. Install puts one on this computer. After that, you open and remove it right here.' },
-  { who: 'hale', at: '[data-view=liveries]', skip: () => mac, ask: true, text: 'Liveries have a page of their own. Go ahead, open it.', done: () => view === 'liveries' },
-  { who: 'berg', view: 'liveries', at: '#sets .pick', skip: () => mac || !document.querySelector('#sets .pick'), ask: true, text: 'You pick liveries one at a time. Open Choose liveries and have a look at the list.', done: () => !!document.querySelector('#sets .pick[open]') },
-  { who: 'berg', view: 'liveries', at: '#liveries', skip: () => mac || document.querySelector('#sets .pick'), text: 'Your liveries go straight into the simulator’s Community folder.' },
+  { who: 'berg', at: '[data-view=liveries]', skip: () => mac, ask: true, text: 'Let’s start with new paint for your aircraft. Go ahead, open Liveries.', done: () => view === 'liveries' },
+  { who: 'berg', view: 'liveries', at: '#planes', skip: () => mac, text: 'Pick your aircraft up here. Its liveries are below: click a picture to see it large, and install the ones you like.' },
   { who: 'hale', view: 'liveries', skip: () => mac, text: 'One rule from me: close the simulator first. It holds its liveries open while it runs, so nothing can be changed until then.' },
+  { who: 'berg', view: 'tools', at: '#tools > li', text: 'These are free tools. Install puts one on this computer. After that, you open and remove it right here.' },
   { who: 'berg', at: '[data-view=mycrew]', ask: true, text: 'And this page is where the two of us come in. Open MyCrew.', done: () => view === 'mycrew' },
   { who: 'hale', view: 'mycrew', at: '#account-button', skip: () => $('account-button').hidden, face: 'smile', text: 'With a MyCrew account you sign in here, and we join you in the cockpit. The tools and liveries never need one.' },
   { who: 'hale', view: 'mycrew', skip: () => !$('account-button').hidden, face: 'smile', text: 'Soon you’ll sign in here with a MyCrew account, and we’ll join you in the cockpit. The tools and liveries never need one.' },
   { who: 'berg', at: '#to-settings', ask: true, text: 'Last stop: updates. Open Settings.', done: () => view === 'settings' },
   { who: 'berg', view: 'settings', at: '#updateTools', box: '.set', text: 'Once it’s installed, the installer keeps itself up to date. Tick the second box, and your tools and liveries follow.' },
-  { who: 'hale', at: '#self', skip: () => $('self').hidden, text: 'If you want to keep the installer, this button does it.' },
-  { who: 'hale', face: 'smile', text: 'That’s all of it. If you want to go round again, the tour is in Settings. Have a good flight!', next: 'Finish' },
+  { who: 'hale', view: 'home', at: '#self', skip: () => $('self').hidden, text: 'If you want to keep the installer, this button does it.' },
+  { who: 'hale', face: 'smile', text: 'That’s all of it. If you want to go round again, the tour is in Settings, under This installer. Have a good flight!', next: 'Finish' },
 ];
 const names = { hale: 'Captain Hale', berg: 'First Officer Berg' };
 let step = -1, met = false, from = null;
@@ -37,6 +36,7 @@ function stepTo(n, way) {
   step = n;
   const s = steps[n];
   if (s.view) turnTo(s.view);
+  if (s.view === 'settings') part('updates');
   met = !!(s.done && s.done()); // done before it was asked for
   $('tour-face').src = '/static/crew/' + s.who + '-' + (s.face || 'neutral') + '.webp';
   $('tour-name').textContent = names[s.who];
@@ -70,7 +70,7 @@ function follow() {
 function endTour() {
   step = -1;
   $('tour').hidden = $('tour-frame').hidden = true;
-  turnTo('tools');
+  turnTo('home');
   call('POST', '/api/settings', { toured: true }).catch(() => {}); // it is then offered again
   if (from && from !== document.body && from.offsetParent) from.focus({ preventScroll: true });
 }
