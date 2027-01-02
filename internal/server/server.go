@@ -25,6 +25,7 @@ import (
 
 	"github.com/mycrew-online/installer/internal/auth"
 	"github.com/mycrew-online/installer/internal/catalog"
+	"github.com/mycrew-online/installer/internal/found"
 	"github.com/mycrew-online/installer/internal/install"
 	"github.com/mycrew-online/installer/internal/release"
 	"github.com/mycrew-online/installer/internal/sim"
@@ -58,7 +59,8 @@ type Config struct {
 	Launch  func(dir string, it catalog.Item) error
 	Quit    func()
 	Detect  func() []sim.Found // nil: none are looked for
-	Setup   Setup              // nil: the installer cannot install itself
+	Addons  func(packages string) []sim.Addon
+	Setup   Setup // nil: the installer cannot install itself
 }
 
 // Setup installs the installer itself; see package setup for the states.
@@ -109,6 +111,8 @@ type Server struct {
 	tried     map[string]bool   // automatic updates begun, by item and version
 	elses     map[string]string // copies the player has elsewhere, by item
 	elseAt    map[string]time.Time
+	hasOf     map[string][]string // what was found, by kind
+	hasAt     map[string]time.Time
 	addons    *addonList
 	found     []sim.Found
 	detected  time.Time
@@ -121,7 +125,7 @@ func New(cfg Config) *Server {
 	if cfg.Sets != nil {
 		cfg.Sets.Explain = explain
 	}
-	s := &Server{cfg: cfg, tried: map[string]bool{}, elses: map[string]string{}, elseAt: map[string]time.Time{}, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, looking: map[string]bool{}, seen: time.Now()}
+	s := &Server{cfg: cfg, tried: map[string]bool{}, elses: map[string]string{}, elseAt: map[string]time.Time{}, hasOf: map[string][]string{}, hasAt: map[string]time.Time{}, key: rand.Text(), latest: map[string]latest{}, jobs: map[string]*job{}, looking: map[string]bool{}, seen: time.Now()}
 	s.settings = s.loadSettings()
 	return s
 }
@@ -202,6 +206,14 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/check", s.guard(s.check))
 	mux.HandleFunc("POST /api/self/{do}", s.guard(s.self))
 	mux.HandleFunc("POST /api/sets/{folder}/{id}/{do}", s.guard(s.livery))
+	mux.HandleFunc("GET /api/addons", s.guard(func(w http.ResponseWriter, r *http.Request) {
+		list := []sim.Addon{}
+		if community, err := s.cfg.Store.Community(); err == nil && s.cfg.Addons != nil {
+			list = append(list, s.cfg.Addons(filepath.Dir(community))...)
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(list)
+	}))
 	mux.HandleFunc("POST /api/sets/{folder}/adopt", s.guard(func(w http.ResponseWriter, r *http.Request) {
 		if s.cfg.Sets == nil {
 			http.NotFound(w, r)
@@ -255,6 +267,10 @@ type itemState struct {
 	ByHand bool `json:"byHand,omitempty"`
 	// Elsewhere is where the player has another copy.
 	Elsewhere string `json:"elsewhere,omitempty"`
+	// Has are the programs it works with that are on this computer, Lacks those
+	// that are not.
+	Has   []string       `json:"has,omitempty"`
+	Lacks []catalog.Need `json:"lacks,omitempty"`
 	// Checking: the latest version is being looked up.
 	Checking bool `json:"checking,omitempty"`
 	Locked   bool `json:"locked"`
@@ -267,6 +283,7 @@ type itemState struct {
 
 func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	token := s.token()
+	sims := s.sims()
 	items := make([]itemState, len(s.cfg.Items))
 	for i, it := range s.cfg.Items {
 		st := &items[i]
@@ -274,6 +291,13 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 		st.Item, st.Locked = it, it.Access == catalog.Account && token == ""
 		if in := s.cfg.Store.Get(it); in != nil {
 			st.Installed, st.Path = in.Version, s.cfg.Store.Path(it)
+		}
+		for _, n := range it.Needs {
+			if has := s.has(n.Kind, sims); len(has) > 0 {
+				st.Has = append(st.Has, has...)
+			} else {
+				st.Lacks = append(st.Lacks, n)
+			}
 		}
 		if st.Installed == "" {
 			st.Elsewhere = s.elsewhere(it)
@@ -299,7 +323,6 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 	}
 	update := s.selfUpdate()
 	s.auto(items, update)
-	sims := s.sims()
 	own := s.addonsView(token, sims)
 	folders := map[string]string{"tools": s.cfg.Store.Dir}
 	if s.cfg.Store.Community != nil {
@@ -335,6 +358,16 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 			"error":     s.signErr,
 		},
 	})
+}
+
+// has is found.Find, looked up twice a minute.
+func (s *Server) has(kind string, sims []sim.Found) []string {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if time.Since(s.hasAt[kind]) > 30*time.Second {
+		s.hasOf[kind], s.hasAt[kind] = found.Find(kind, sims), time.Now()
+	}
+	return s.hasOf[kind]
 }
 
 // elsewhere is Store.Elsewhere, looked up twice a minute.

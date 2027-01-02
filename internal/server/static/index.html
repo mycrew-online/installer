@@ -19,11 +19,12 @@
     <button data-view="games" hidden>Games</button>
     <button data-view="mycrew">MyCrew</button>
     <button data-view="settings" id="to-settings">Settings</button>
+    <button data-view="help">Help</button>
   </nav>
   <div class="foot">
     <button id="to-account" class="main" hidden>Sign in</button>
     <button id="quit">Quit</button>
-    <span class="version small">{{.Version}}</span>
+    <span class="version small">{{.Version}}<br>© WANTED.solutions s.r.o.</span>
   </div>
 </aside>
 <main id="pane" tabindex="-1">
@@ -45,6 +46,7 @@
     <div id="sims-row" class="row"><h3>Simulators on this PC</h3></div>
     <dl id="sims-list"></dl>
     <p id="sims-note" class="small">Everything here is made for Microsoft Flight Simulator; the liveries are for 2024.</p>
+    <details id="found"><summary>Add-ons in your simulator</summary><p id="found-text" class="small">Looking…</p><ul id="found-list"></ul></details>
     <div class="row"><h3>This installer</h3></div>
     <dl>
       <dt>Version</dt><dd>{{.Version}}</dd>
@@ -74,6 +76,27 @@
     <p id="sets-note" class="note" hidden></p>
     <ul id="sets" class="cards"></ul>
   </section>
+  <section id="view-help" hidden>
+    <h2>Help</h2>
+    <div class="row"><h3>Support</h3></div>
+    <ul class="cards">
+      <li><div class="what"><h3>Write to us</h3><p>Questions about the installer, the tools or the liveries.</p></div><p><a href="mailto:hello@dreambuiltsim.com">hello@dreambuiltsim.com</a></p></li>
+      <li><div class="what"><h3>Report a problem</h3><p>Opens the public list of problems on GitHub. You need a GitHub account.</p></div><p><a href="https://github.com/mycrew-online/installer/issues" target="_blank" rel="noreferrer">Report it on GitHub</a></p></li>
+      <li><div class="what"><h3>Details for support</h3><p>Versions of the installer, your tools and your simulators. Nothing is sent: you paste it into your message.</p></div><div class="actions"><button id="copy-details">Copy details</button></div></li>
+    </ul>
+    <div class="row"><h3>Guides</h3></div>
+    <ul class="more">
+      <li><a href="https://simconnect.mrlm.net/docs/simvar-cli" target="_blank" rel="noreferrer">SimVar CLI</a></li>
+      <li><a href="https://simconnect-mcp.mrlm.net" target="_blank" rel="noreferrer">SimConnect MCP</a></li>
+      <li><a href="https://github.com/mycrew-online/liveries" target="_blank" rel="noreferrer">Liveries</a></li>
+    </ul>
+    <div class="row"><h3>About</h3></div>
+    <p class="strong">© 2026–2027 WANTED.solutions s.r.o.</p>
+    <p>DreamBuiltSim and MyCrew are operated by WANTED.solutions s.r.o. Company ID 21451460, VAT CZ21451460.</p>
+    <p class="gap">The installer’s code is under the Apache License 2.0 and its fonts under the SIL Open Font License. Each tool and livery has its own licence, shown in its details. Names, logos, liveries and the crew characters: all rights reserved.</p>
+    <p class="gap">Microsoft Flight Simulator belongs to Microsoft, and the aircraft add-ons to their makers. We are not affiliated with them.</p>
+    <p class="gap links"><a href="https://dreambuiltsim.com" target="_blank" rel="noreferrer">dreambuiltsim.com</a> <a href="https://dreambuiltsim.com/privacy/" target="_blank" rel="noreferrer">Website privacy notice</a> <a href="https://github.com/mycrew-online/installer" target="_blank" rel="noreferrer">Source code</a></p>
+  </section>
   <section id="view-mycrew" class="mycrew" hidden>
     <div class="pitch">
       <p class="stamp">Coming 2027</p>
@@ -102,6 +125,10 @@
     </div>
   </section>
 </main>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <img id="viewer-img" alt="">
+  <div class="bar"><h3 id="viewer-title"></h3><span id="viewer-count" class="small"></span><button id="viewer-prev">Previous</button><button id="viewer-next">Next</button><button id="viewer-close" class="main">Close</button></div>
+</dialog>
 <footer>
   <span id="sims"></span>
   <progress id="work" aria-label="Download" hidden></progress>

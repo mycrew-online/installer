@@ -74,12 +74,13 @@ jobs:
           CLIENT_ID: ${{ vars.OIDC_CLIENT_ID }}
           SCOPES: ${{ vars.OIDC_SCOPES }}
           API: ${{ vars.MYCREW_API }}
+          SIGN_IN: ${{ vars.SIGN_IN }} # "on" shows the sign-in
         run: |
           v="${GITHUB_REF_NAME#v}"
           case "$v" in *-*) v="${v%%-*}.${v##*.}" ;; *) v="$v.0" ;; esac # Windows wants four numbers
           go run github.com/tc-hib/go-winres@v0.3.3 make --in winres/winres.json --arch amd64 --product-version "$v" --file-version "$v"
           mkdir dist
-          go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$GITHUB_REF_NAME -X main.issuer=$ISSUER -X main.clientID=$CLIENT_ID -X 'main.scopes=$SCOPES' -X main.apiBase=$API" -o dist/mycrew-installer.exe .
+          go build -trimpath -ldflags "-s -w -H windowsgui -X main.version=$GITHUB_REF_NAME -X main.signIn=${SIGN_IN:-off} -X main.issuer=$ISSUER -X main.clientID=$CLIENT_ID -X 'main.scopes=$SCOPES' -X main.apiBase=$API" -o dist/mycrew-installer.exe .
       - name: Sign
         env:
           SIGN_PFX_B64: ${{ secrets.SIGN_PFX_B64 }}

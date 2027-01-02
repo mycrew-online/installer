@@ -45,6 +45,9 @@ type Item struct {
 	// Exe is the program in the zip; Console: it needs a terminal window.
 	Exe     string `json:"exe,omitempty"`
 	Console bool   `json:"console,omitempty"`
+	// Needs are looked for on this computer, to suggest the entry or to say what
+	// is missing.
+	Needs []Need `json:"needs,omitempty"`
 	// Files, instead of a program, are handed to the application they belong to,
 	// OpensWith, which asks the player what to do with them.
 	Files     []File `json:"files,omitempty"`
@@ -71,6 +74,15 @@ type Item struct {
 	// the processor in Asset; without an entry for it, it is not offered there.
 	On         map[string]json.RawMessage `json:"on,omitempty"`
 	LicenceURL string                     `json:"licenceUrl,omitempty"`
+}
+
+// Need is something else an entry works with. Kind is one of package found;
+// For is what it is needed for, when the entry is of use without it.
+type Need struct {
+	Kind string `json:"kind"`
+	Name string `json:"name"`
+	For  string `json:"for,omitempty"`
+	URL  string `json:"url,omitempty"` // how to get it
 }
 
 // File is one of an entry's files: Label is its button, under the heading Group.

@@ -68,6 +68,14 @@ Officer Berg offer a short tour; it is in Settings afterwards. Downloads can be
 cancelled, and **Update all** takes every update at once. Starting the installer while
 it is open shows the open window. Closing the window lets a running download finish.
 
+## What is on your computer
+
+The installer looks for what its entries work with: the simulator, the SimConnect SDK, AI
+assistants and add-on aircraft. It then suggests what fits, or says what else you need.
+This only reads files, and nothing about your computer is sent anywhere. Add-ons are read
+with [pkg/addons](https://github.com/mrlm-net/simconnect) of our SimConnect SDK, which is
+under its own licence (BSL 1.1).
+
 ## What you added yourself
 
 Liveries of ours that you put into Community by hand are found and left alone.
@@ -123,16 +131,19 @@ bin/mycrew-installer.exe
 | `-addr` | loopback address of the window (default: a free port) |
 | `-no-browser` | print the address instead of opening the window |
 
-Account mode is set at build time with `-ldflags "-X main.issuer=… -X
+Sign-in is off unless a build turns it on: `-ldflags "-X main.signIn=on -X main.issuer=… -X
 main.clientID=… -X main.scopes=… -X main.apiBase=…"`. None of these is a secret.
 The release workflow reads them from the repository variables `OIDC_ISSUER`,
-`OIDC_CLIENT_ID`, `OIDC_SCOPES` and `MYCREW_API`.
+`OIDC_CLIENT_ID`, `OIDC_SCOPES`, `MYCREW_API` and `SIGN_IN`.
 
 ## Licence
+
+Copyright 2026–2027 WANTED.solutions s.r.o.
 
 The installer's code is under the Apache License 2.0 ([LICENSE](LICENSE)). The
 fonts are under the SIL Open Font License (`OFL.txt` beside each). The MyCrew
 and DreamBuiltSim names and logos,
-and the crew characters in `internal/server/static/crew`, are not covered: all
+the crew characters in `internal/server/static/crew` and the livery pictures in
+`internal/server/static/liveries` are not covered: all
 rights reserved. Microsoft Flight Simulator belongs to Microsoft;
 this project is not affiliated with it.

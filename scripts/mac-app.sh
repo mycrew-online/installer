@@ -10,7 +10,7 @@ name="DreamBuiltSim.com Installer"
 app="dist/$name.app"
 rm -rf "$app" dist/mac dist/mycrew-installer-macos.zip
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" dist/mac/icon.iconset
-flags="-s -w -X main.version=$version -X main.issuer=${ISSUER:-} -X main.clientID=${CLIENT_ID:-} -X 'main.scopes=${SCOPES:-}' -X main.apiBase=${API:-}"
+flags="-s -w -X main.version=$version -X main.signIn=${SIGN_IN:-off} -X main.issuer=${ISSUER:-} -X main.clientID=${CLIENT_ID:-} -X 'main.scopes=${SCOPES:-}' -X main.apiBase=${API:-}"
 for arch in arm64 amd64; do
   CGO_ENABLED=0 GOOS=darwin GOARCH=$arch go build -trimpath -ldflags "$flags" -o "dist/mac/$arch" .
 done

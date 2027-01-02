@@ -108,6 +108,68 @@ function folds(id, label, cls) {
   return d;
 }
 
+const listed = (l) => new Intl.ListFormat('en').format(l);
+
+// needs says why an entry is suggested, or what else has to be there for it.
+function needs(it) {
+  const out = [], lacks = it.lacks || [];
+  if (!it.installed && !it.elsewhere && !it.blocked && !it.soon && it.has && !lacks.some((n) => !n.for)) out.push(el('p', 'Suggested for you: you have ' + listed(it.has) + '.', 'suggested'));
+  for (const n of lacks) {
+    const p = el('p', 'You also need ' + n.name + (n.for ? ' for ' + n.for : '') + '. It was not found on this ' + (mac ? 'Mac' : 'PC') + '. ', 'note');
+    if (n.url) p.append(link('How to get it', n.url));
+    out.push(p);
+  }
+  return out;
+}
+
+// pics are the pictures of liveries, by the id of an entry: file and title.
+let pics = {};
+fetch('/static/liveries/index.json').then((r) => r.json()).then((p) => {
+  pics = p;
+  for (const k in made) delete made[k];
+  last = '';
+  refresh();
+}).catch(() => {}); // the lists work without them
+
+const shots = (id, title) => (pics[id] || []).map(([file, name]) => ({ src: '/static/liveries/' + file, title: name ? title + ', ' + name : title }));
+
+// picture is a small one that opens the viewer on all of them.
+function picture(all, n, key) {
+  const b = el('button', '', 'pic'), i = el('img');
+  b.dataset.key = key + '/pic' + n;
+  b.setAttribute('aria-label', 'Show ' + all[n].title);
+  i.src = all[n].src;
+  i.alt = '';
+  i.loading = 'lazy';
+  b.append(i);
+  b.onclick = () => look(all, n);
+  return b;
+}
+
+// strip is a row of pictures, one for each livery.
+function strip(all, at, key) {
+  const d = el('div', '', 'strip');
+  d.append(...at.map((n) => picture(all, n, key)));
+  return d;
+}
+
+let shown = [], shownAt = 0;
+function look(all, n) {
+  shown = all;
+  shownAt = (n + all.length) % all.length;
+  $('viewer-img').src = all[shownAt].src;
+  $('viewer-img').alt = all[shownAt].title;
+  $('viewer-title').textContent = all[shownAt].title;
+  $('viewer-count').textContent = shownAt + 1 + ' of ' + all.length;
+  $('viewer-prev').hidden = $('viewer-next').hidden = all.length < 2;
+  if (!$('viewer').open) $('viewer').showModal();
+}
+$('viewer-prev').onclick = () => look(shown, shownAt - 1);
+$('viewer-next').onclick = () => look(shown, shownAt + 1);
+$('viewer-close').onclick = () => $('viewer').close();
+$('viewer').onclick = (e) => { if (e.target === $('viewer')) $('viewer').close(); };
+$('viewer').onkeydown = (e) => { if (e.key === 'ArrowLeft') look(shown, shownAt - 1); else if (e.key === 'ArrowRight') look(shown, shownAt + 1); };
+
 // card is one application's row: what it is, how it stands, what can be done.
 function card(it) {
   const li = el('li'), what = el('div', '', 'what'), acts = el('div', '', 'actions');
@@ -119,6 +181,7 @@ function card(it) {
   if (it.checking) v.push('Looking for the latest version…');
   if (v.length) what.append(el('p', v.join(' · '), 'version'));
   if (it.elsewhere) what.append(el('p', 'You already have this ' + it.elsewhere + '. Installing it here adds a second copy.', 'note'));
+  what.append(...needs(it));
   if (it.problem) what.append(el('p', it.problem, 'err'));
   if (it.blocked) what.append(el('p', it.blocked, 'note'));
   if (it.job && it.job.error) what.append(el('p', it.job.error, 'err'));
@@ -132,6 +195,8 @@ function card(it) {
   if (it.requires) more.append(el('p', 'Needs ' + it.requires + '.'));
   more.append(el('p', 'Licence: ' + it.licence + '.'));
   if (it.path) more.append(el('p', it.path + (it.exe ? (mac ? '/' : '\\') + it.exe : ''), 'path'));
+  const own = shots(it.id, it.name);
+  if (own.length) what.append(strip(own, own.map((_, n) => n), it.id));
   const links = el('p', '', 'links');
   if (it.docs) links.append(link('Documentation', it.docs));
   if (it.licenceUrl) links.append(link('Licence', it.licenceUrl));
@@ -159,12 +224,22 @@ function card(it) {
   return li;
 }
 
+const homes = { fenix: 'https://fenixsim.com/', fbw: 'https://flybywiresim.com/', fsltl: 'https://www.fslivetrafficliveries.com/' };
+
 function setCard(p, blocked) {
   const li = el('li');
   const have = p.items.filter((i) => i.installed).length;
   li.append(el('h3', p.title));
   li.append(el('p', p.items.length + (p.items.length === 1 ? ' package' : ' liveries') + (have ? ', ' + have + ' installed' : ''), 'version'));
-  if (p.missing) li.append(el('p', 'Needs ' + p.missing.join(' and ') + ', which was not found in your simulator.', 'note'));
+  // Every picture of the set, and where each livery's first one is in it.
+  const all = [], first = {};
+  for (const i of p.items) { const s = shots(i.id, i.title); if (s.length) first[i.id] = all.length; all.push(...s); }
+  if (p.missing) {
+    const n = el('p', 'You also need ' + listed(p.missing) + '. It was not found in your simulator. ', 'note'), home = Object.entries(homes).find(([k]) => p.folder.includes(k));
+    if (home) n.append(link('How to get it', home[1]));
+    li.append(n);
+  } else if (p.needs && !have && !p.blocked && !blocked) li.append(el('p', 'Suggested for you: you have ' + listed(p.needs) + '.', 'suggested'));
+  if (all.length) li.append(strip(all, p.items.length > 1 ? Object.values(first).slice(0, 4) : all.slice(0, 4).map((_, n) => n), p.folder));
   if (p.blocked) {
     li.append(el('p', p.blocked, 'note'));
     if (p.byHand && !blocked) {
@@ -179,6 +254,7 @@ function setCard(p, blocked) {
   for (const i of p.items) {
     const row = el('li'), name = el('span', i.title), at = '/api/sets/' + p.folder + '/' + i.id + '/';
     name.append(el('small', [i.type, i.size ? mb(i.size) : i.id === 'added-by-hand' ? '' : 'No longer listed', i.busy ? '' : i.waiting ? 'Waiting' : i.outdated ? 'Update available' : i.installed ? 'Installed' : ''].filter(Boolean).join(' · ')));
+    if (i.id in first) row.append(picture(all, first[i.id], p.folder + '/' + i.id));
     row.append(name);
     const say = (b, what) => { b.setAttribute('aria-label', what + ' ' + i.title); return b; };
     if (i.cancel) row.append(say(button('Cancel', at + 'cancel'), 'Cancel'));
@@ -202,7 +278,7 @@ let mac = false;
 function onMac() {
   mac = true;
   document.querySelector('[data-view=liveries]').hidden = true;
-  for (const id of ['sims', 'sims-row', 'sims-list', 'sims-note', 'community-label', 'community-dir']) $(id).hidden = true;
+  for (const id of ['sims', 'sims-row', 'sims-list', 'sims-note', 'found', 'community-label', 'community-dir']) $(id).hidden = true;
   $('updateTools-note').textContent = 'When you open the installer.';
 }
 
@@ -228,6 +304,28 @@ function drawAddons(a) {
     return li;
   }));
 }
+
+// The details for support leave out folders: they hold the player's name.
+$('copy-details').onclick = async () => {
+  const b = $('copy-details');
+  try {
+    const s = await (await call('GET', '/api/state')).json();
+    const lines = ['DreamBuiltSim.com Installer ' + document.querySelector('.foot .version').firstChild.textContent, navigator.userAgent, ...(s.sims || []).map((f) => f.name + (f.store ? ', ' + f.store : '')), ...s.items.filter((i) => i.installed).map((i) => i.name + ' ' + i.installed + (i.job && i.job.error ? ' (' + i.job.error + ')' : '')), ...((s.sets && s.sets.sets) || []).flatMap((p) => p.items.filter((i) => i.installed).map((i) => i.title))];
+    await navigator.clipboard.writeText(lines.join('\n'));
+    b.textContent = 'Copied';
+    setTimeout(() => { b.textContent = 'Copy details'; }, 2000);
+  } catch (e) { say('Could not copy the details: ' + e.message); }
+};
+
+// What is in the simulator, read each time the list is opened.
+$('found').ontoggle = async () => {
+  if (!$('found').open) return;
+  try {
+    const own = (await (await call('GET', '/api/addons')).json()).filter((a) => a.community);
+    $('found-text').textContent = own.length ? own.length + ' in your Community folder.' : 'None in your Community folder.';
+    $('found-list').replaceChildren(...own.map((a) => { const li = el('li'), n = el('span', a.title); if (a.creator) n.append(el('small', a.creator)); li.title = a.folder; li.append(n, el('span', (a.version || '').split('-')[0])); return li; }));
+  } catch (e) { $('found-text').textContent = 'The add-ons could not be read: ' + e.message; }
+};
 
 const branchNames = { stable: 'Stable', experimental: 'Experimental', development: 'Development' };
 
@@ -394,7 +492,7 @@ $('quit').onclick = async () => {
 $('message-close').onclick = () => say('');
 
 // turnTo changes the page, each keeping its place.
-const views = ['tools', 'liveries', 'games', 'mycrew', 'settings'], places = {}, pane = $('pane');
+const views = ['tools', 'liveries', 'games', 'mycrew', 'settings', 'help'], places = {}, pane = $('pane');
 let view = 'tools';
 function turnTo(next) {
   if (next === view) return;

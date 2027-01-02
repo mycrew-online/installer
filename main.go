@@ -25,9 +25,10 @@ import (
 	"github.com/mycrew-online/installer/internal/sim"
 )
 
-// Set by the release build (-ldflags -X). Without an issuer and a client id
-// the installer is guest only.
+// Set by the release build (-ldflags -X). The installer is guest only unless
+// signIn is "on" and there is an issuer, a client id and a server.
 var (
+	signIn   = "off"
 	version  = "dev"
 	issuer   = ""
 	clientID = ""
@@ -120,7 +121,7 @@ func run(addr, dir string, quiet bool) error {
 	ctx, quit := context.WithCancel(context.Background())
 	defer quit()
 	acc := auth.Config{Issuer: issuer, ClientID: clientID, Scopes: strings.Fields(scopes)}
-	if apiBase == "" {
+	if signIn != "on" || apiBase == "" {
 		acc = auth.Config{} // nothing to ask with the sign-in
 	}
 	store := install.New(dir)
@@ -133,13 +134,20 @@ func run(addr, dir string, quiet bool) error {
 	}
 	var sets *install.Sets
 	if runtime.GOOS == "windows" { // the simulators are
-		sets = &install.Sets{Store: store, URL: install.SetsURL}
+		sets = &install.Sets{Store: store, URL: install.SetsURL, Installed: func(packages string) []string {
+			var out []string
+			for _, a := range sim.Addons(packages) {
+				out = append(out, a.Folder)
+			}
+			return out
+		}}
 	}
 	finder := release.New(apiBase)
 	finder.GitHubToken = os.Getenv("INSTALLER_GITHUB_TOKEN") // for tests on shared machines
 	s := server.New(server.Config{
 		Setup:   self,
 		Detect:  sim.Detect,
+		Addons:  sim.Addons,
 		Version: version,
 		Host:    ln.Addr().String(),
 		Items:   items,

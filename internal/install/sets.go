@@ -39,9 +39,12 @@ const (
 
 // Sets installs single liveries out of packages too large to take whole.
 type Sets struct {
-	Store   *Store
-	URL     string
-	Explain func(error) string // an error in words for the screen
+	// Installed names the folders of the add-ons under a packages folder; nil:
+	// they are not looked for.
+	Installed func(packages string) []string
+	Store     *Store
+	URL       string
+	Explain   func(error) string // an error in words for the screen
 
 	mu      sync.Mutex
 	sets    []set
@@ -111,6 +114,7 @@ type SetView struct {
 	Blocked string       `json:"blocked,omitempty"`
 	ByHand  bool         `json:"byHand,omitempty"` // it can be taken over
 	Missing []string     `json:"missing,omitempty"`
+	Needs   []string     `json:"needs,omitempty"` // all the add-ons it needs
 	Items   []LiveryView `json:"items"`
 }
 
@@ -180,8 +184,11 @@ func (s *Sets) View() SetsView {
 	if s.Store.Community != nil {
 		community, _ = s.Store.Community()
 	}
-	if community != "" && time.Since(s.checked) > 30*time.Second {
-		s.missing, s.checked = missing(filepath.Dir(community), s.sets), time.Now()
+	if community != "" && time.Since(s.checked) > time.Minute {
+		if s.Installed != nil {
+			s.missing = missing(s.Installed(filepath.Dir(community)), s.sets)
+		}
+		s.checked = time.Now()
 		s.own = nil
 		files, _ := filepath.Glob(filepath.Join(community, "*", setState))
 		for _, f := range files {
@@ -194,6 +201,9 @@ func (s *Sets) View() SetsView {
 	}
 	for _, p := range sets {
 		pv := SetView{Folder: p.Folder, Title: p.Title, Missing: s.missing[p.Folder]}
+		for _, r := range p.Requires {
+			pv.Needs = append(pv.Needs, r.Name)
+		}
 		var rec setRecord
 		if community != "" {
 			var err error
@@ -353,26 +363,14 @@ func parseSets(b []byte, from string) ([]set, error) {
 	return out, nil
 }
 
-// missing finds, for each set, the required add-ons that packages does not have.
-func missing(packages string, sets []set) map[string][]string {
-	var names []string
-	add := func(dir string) {
-		es, _ := os.ReadDir(dir)
-		for _, e := range es {
-			names = append(names, strings.ToLower(e.Name()))
-		}
-	}
-	add(filepath.Join(packages, "Community"))
-	add(filepath.Join(packages, "Community2024"))
-	stores, _ := filepath.Glob(filepath.Join(packages, "Official*", "*"))
-	for _, d := range stores {
-		add(d)
-	}
+// missing finds, for each set, the required add-ons that are not among the
+// folders named.
+func missing(names []string, sets []set) map[string][]string {
 	out := map[string][]string{}
 	for _, p := range sets {
 		for _, r := range p.Requires {
 			if !slices.ContainsFunc(names, func(n string) bool {
-				return slices.ContainsFunc(r.Folders, func(f string) bool { return strings.HasPrefix(n, strings.ToLower(f)) })
+				return slices.ContainsFunc(r.Folders, func(f string) bool { return strings.HasPrefix(strings.ToLower(n), strings.ToLower(f)) })
 			}) {
 				out[p.Folder] = append(out[p.Folder], r.Name)
 			}

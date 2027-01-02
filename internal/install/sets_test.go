@@ -40,7 +40,7 @@ func newSets(t *testing.T, zips map[string][]byte) *setsWorld {
 	st := New(t.TempDir())
 	st.Community = func() (string, error) { return w.community, nil }
 	st.SimRunning = func() bool { return w.running }
-	w.Sets = &Sets{Store: st, URL: srv.URL + "/catalog.json", Explain: func(err error) string { return err.Error() }}
+	w.Sets = &Sets{Store: st, URL: srv.URL + "/catalog.json", Installed: folders, Explain: func(err error) string { return err.Error() }}
 	w.reload(t)
 	return w
 }
@@ -185,4 +185,14 @@ func TestParseSetsRefuses(t *testing.T) {
 			t.Errorf("accepted %s", r[1])
 		}
 	}
+}
+
+// folders are those in Community.
+func folders(packages string) []string {
+	var out []string
+	es, _ := os.ReadDir(filepath.Join(packages, "Community"))
+	for _, e := range es {
+		out = append(out, e.Name())
+	}
+	return out
 }

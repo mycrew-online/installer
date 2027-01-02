@@ -7,3 +7,6 @@ func Running() bool { return false }
 
 // Detect finds none here.
 func Detect() []Found { return nil }
+
+// Addons finds none here.
+func Addons(packages string) []Addon { return nil }

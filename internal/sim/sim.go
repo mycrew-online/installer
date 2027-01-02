@@ -71,3 +71,12 @@ type Found struct {
 	Dir       string `json:"dir,omitempty"`       // its program folder, where known
 	Running   bool   `json:"running,omitempty"`
 }
+
+// Addon is a package installed in the simulator.
+type Addon struct {
+	Folder    string `json:"folder"`
+	Title     string `json:"title"`
+	Creator   string `json:"creator,omitempty"`
+	Version   string `json:"version,omitempty"`
+	Community bool   `json:"community,omitempty"` // the player put it there
+}
