@@ -6,11 +6,14 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/mycrew-online/installer/internal/catalog"
 )
 
 func TestCache(t *testing.T) {
@@ -58,4 +61,34 @@ func TestCache(t *testing.T) {
 	if _, err := f.Latest(context.Background(), gh, Stable, ""); !errors.Is(err, ErrNone) {
 		t.Fatal(err)
 	}
+}
+
+// Without GitHub and without a file, the built-in answers are used, for every entry.
+func TestSeed(t *testing.T) {
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(403) }))
+	defer s.Close()
+	to, _ := url.Parse(s.URL)
+	f := New(s.URL)
+	f.HTTP = &http.Client{Transport: refused{to}}
+	items, err := catalog.Load("windows", "amd64")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, it := range items {
+		if it.Source != catalog.GitHub {
+			continue
+		}
+		if r, err := f.Latest(context.Background(), it, Stable, ""); err != nil || !r.Old || r.URL == "" {
+			t.Errorf("%s: %+v %v", it.ID, r, err)
+		}
+	}
+}
+
+// refused sends every request to a server that refuses it.
+type refused struct{ to *url.URL }
+
+func (r refused) RoundTrip(q *http.Request) (*http.Response, error) {
+	q = q.Clone(q.Context())
+	q.URL.Scheme, q.URL.Host = r.to.Scheme, r.to.Host
+	return http.DefaultTransport.RoundTrip(q)
 }

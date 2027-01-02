@@ -2,6 +2,7 @@ package release
 
 import (
 	"context"
+	_ "embed"
 	"encoding/json"
 	"errors"
 	"os"
@@ -13,6 +14,12 @@ import (
 // keep is how long GitHub's answer is used before it is asked again. Without a
 // sign-in it answers 60 requests an hour to everybody on one network.
 const keep = 15 * time.Minute
+
+// seed is what GitHub said when this installer was built, see scripts/seed.mjs:
+// with it the first start works even when GitHub does not answer.
+//
+//go:embed seed.json
+var seed []byte
 
 // cache holds GitHub's answers, for entries that share a repository and for
 // when GitHub cannot be asked.
@@ -35,9 +42,19 @@ func (f *Finder) ask(ctx context.Context, u string, into any) (at time.Time, old
 	c.mu.Lock()
 	if !c.loaded {
 		c.loaded, c.answers, c.asking = true, map[string]answer{}, map[string]*sync.Mutex{}
+		json.Unmarshal(seed, &c.answers)
+		for u, a := range c.answers {
+			a.At = a.At.Add(-keep) // asked about at the first start, however new
+			c.answers[u] = a
+		}
 		if b, err := os.ReadFile(f.Cache); err == nil {
-			if json.Unmarshal(b, &c.answers) != nil || c.answers == nil {
-				c.answers = map[string]answer{}
+			var kept map[string]answer
+			if json.Unmarshal(b, &kept) == nil {
+				for u, a := range kept {
+					if a.At.After(c.answers[u].At) {
+						c.answers[u] = a
+					}
+				}
 			}
 		}
 	}

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/app.js" defer></script>
 <script src="/static/tour.js" defer></script>
+<script src="/static/intro.js" defer></script>
 </head>
 <body>
 <aside class="top">
@@ -76,7 +77,7 @@
         <dt>Tools are in</dt><dd id="tools-dir" class="path"></dd>
       </dl>
       <p class="lead-in gap">Captain Hale and First Officer Berg show you around the installer.</p>
-      <p class="actions"><button id="tour-start">Take the tour</button></p>
+      <p class="actions"><button id="tour-start">Take the tour</button> <button id="intro-again">Watch the intro</button></p>
     </div>
   </section>
   <section id="view-tools" hidden>
@@ -183,6 +184,12 @@
   <span id="updates-text" role="status"></span>
   <button id="updates-button" class="main" hidden>Update all</button>
 </footer>
+<dialog id="intro" aria-label="Intro">
+  <div id="intro-stage"></div>
+  <div id="intro-marks" aria-hidden="true"></div>
+  <div id="intro-words" aria-live="polite"></div>
+  <button id="intro-skip">Skip intro</button>
+</dialog>
 <div id="tour-frame" aria-hidden="true" hidden></div>
 <div id="tour" class="mycrew" role="dialog" aria-labelledby="tour-name" aria-describedby="tour-text" tabindex="-1" hidden>
   <img id="tour-face" alt="">

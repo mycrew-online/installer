@@ -1,0 +1,1572 @@
+{
+ "https://api.github.com/repos/mrlm-net/simconnect/releases/latest": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": {
+   "tag_name": "v0.246.0",
+   "prerelease": false,
+   "assets": [
+    {
+     "name": "airport-map-v0.246.0-windows-amd64.zip",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.246.0/airport-map-v0.246.0-windows-amd64.zip",
+     "digest": "sha256:aca7a192a3df6fd80bcd9d6684d0497ed8384fb80c63e5fcaf2ccaa3ac441abe",
+     "size": 9134302
+    },
+    {
+     "name": "simvar-cli-v0.246.0-windows-amd64.zip",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.246.0/simvar-cli-v0.246.0-windows-amd64.zip",
+     "digest": "sha256:b7cf4383c52b7cc25db08f10da3a9d0732cf768a35dd11bfe9553d909e5cdade",
+     "size": 1438355
+    }
+   ]
+  }
+ },
+ "https://api.github.com/repos/mrlm-net/simconnect/releases?per_page=50": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": [
+   {
+    "tag_name": "v0.246.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.246.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.246.0/airport-map-v0.246.0-windows-amd64.zip",
+      "digest": "sha256:aca7a192a3df6fd80bcd9d6684d0497ed8384fb80c63e5fcaf2ccaa3ac441abe",
+      "size": 9134302
+     },
+     {
+      "name": "simvar-cli-v0.246.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.246.0/simvar-cli-v0.246.0-windows-amd64.zip",
+      "digest": "sha256:b7cf4383c52b7cc25db08f10da3a9d0732cf768a35dd11bfe9553d909e5cdade",
+      "size": 1438355
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.245.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.245.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.245.0/airport-map-v0.245.0-windows-amd64.zip",
+      "digest": "sha256:fbdb2dbc577e28172be4c57b7c786b7fc2cddb32f1a2f9413de8a5c6c5e9bda0",
+      "size": 9134313
+     },
+     {
+      "name": "simvar-cli-v0.245.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.245.0/simvar-cli-v0.245.0-windows-amd64.zip",
+      "digest": "sha256:5a7d01147e78cfb0cf3813e6fe47ecdb53af3f2e0140050164fc1cc71f11a540",
+      "size": 1438357
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.244.3",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.244.3-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.244.3/airport-map-v0.244.3-windows-amd64.zip",
+      "digest": "sha256:30f0bee6c1739a7092098117ff281b6997c6880781c4d19a18f030c085669e92",
+      "size": 9127775
+     },
+     {
+      "name": "simvar-cli-v0.244.3-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.244.3/simvar-cli-v0.244.3-windows-amd64.zip",
+      "digest": "sha256:010065a72c1c8d406f62de64bdc7313e34f0b3babeed22476aaf99f2021ee886",
+      "size": 1438357
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.244.2",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.244.2-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.244.2/airport-map-v0.244.2-windows-amd64.zip",
+      "digest": "sha256:ac54e4a681dac53478af650f050cc0fbc35f7885a8c29a5b3b219752bf97afba",
+      "size": 9124385
+     },
+     {
+      "name": "simvar-cli-v0.244.2-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.244.2/simvar-cli-v0.244.2-windows-amd64.zip",
+      "digest": "sha256:6cd6f3d2391d5b1e83cd5c6fdb58c8d597a5a11be5873beec3cbe50281bc60eb",
+      "size": 1438356
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.244.1",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.244.1-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.244.1/airport-map-v0.244.1-windows-amd64.zip",
+      "digest": "sha256:2f084aa16f093f5f868220d047954516d0427236585266a06559daf163ebeb34",
+      "size": 9124379
+     },
+     {
+      "name": "simvar-cli-v0.244.1-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.244.1/simvar-cli-v0.244.1-windows-amd64.zip",
+      "digest": "sha256:4a9f0c2b1972854ade07a0cd1951b69fdddcf378fc0a9ebd8d6f9b114d93ac8d",
+      "size": 1438354
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.244.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.244.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.244.0/airport-map-v0.244.0-windows-amd64.zip",
+      "digest": "sha256:70ce8a3dcdd6ae09b2d8aa335929d9160bf10c6ed0d7bd53245e85306c86eadc",
+      "size": 9119484
+     },
+     {
+      "name": "simvar-cli-v0.244.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.244.0/simvar-cli-v0.244.0-windows-amd64.zip",
+      "digest": "sha256:d8a560456aafce7e9e694b555fd9570accd72e4a23b5f73dc4eccc6705315ca8",
+      "size": 1438355
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.243.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.243.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.243.0/airport-map-v0.243.0-windows-amd64.zip",
+      "digest": "sha256:ba15d12368883e43cc8c2159d408a6cab4d69fe252d07627f5e08591a31e0ead",
+      "size": 9119490
+     },
+     {
+      "name": "simvar-cli-v0.243.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.243.0/simvar-cli-v0.243.0-windows-amd64.zip",
+      "digest": "sha256:118fb2b6ae08ccdb0537c24b8704741daded69543bcfb5f6e56672bfc8f71abd",
+      "size": 1438357
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.242.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.242.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.242.0/airport-map-v0.242.0-windows-amd64.zip",
+      "digest": "sha256:b9a36ee4a0bb769b7384fc00a171c09eed3bdfc5685dc84e8a7540142963cfa3",
+      "size": 9114072
+     },
+     {
+      "name": "simvar-cli-v0.242.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.242.0/simvar-cli-v0.242.0-windows-amd64.zip",
+      "digest": "sha256:b762622e66cdff38d278daa8ee87ab4aef48a950b5820c9a8b16f2e109959d7f",
+      "size": 1438353
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.241.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.241.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.241.0/airport-map-v0.241.0-windows-amd64.zip",
+      "digest": "sha256:445a1eac32294942ec6af40503e3dcec5b1d682bdeb34f92338b09e9876eaefe",
+      "size": 9107696
+     },
+     {
+      "name": "simvar-cli-v0.241.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.241.0/simvar-cli-v0.241.0-windows-amd64.zip",
+      "digest": "sha256:af1587c04dd9bbb2ea09337bb00930406cb62cafa951eda622288b413125c0dd",
+      "size": 1438358
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.240.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "airport-map-v0.240.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.240.0/airport-map-v0.240.0-windows-amd64.zip",
+      "digest": "sha256:5f0c1c944f8bbd4b56748410522e238b49c3d0ba39e749ec6351dc500dbe1c8d",
+      "size": 9107708
+     },
+     {
+      "name": "simvar-cli-v0.240.0-windows-amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect/releases/download/v0.240.0/simvar-cli-v0.240.0-windows-amd64.zip",
+      "digest": "sha256:3b1928c4f524dbcd9f316ef2c6880836430271c705824e59059660507d1f6a51",
+      "size": 1438349
+     }
+    ]
+   }
+  ]
+ },
+ "https://api.github.com/repos/mrlm-net/simconnect-mcp/releases/latest": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": {
+   "tag_name": "v0.19.1",
+   "prerelease": false,
+   "assets": [
+    {
+     "name": "checksums.txt",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/checksums.txt",
+     "digest": "sha256:0f4d687cadb2936e1e242e8736364ee04639ccd9adb79de601c7b703a30cf5be",
+     "size": 536
+    },
+    {
+     "name": "marketplace.json",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/marketplace.json",
+     "digest": "sha256:c1dce746ee5ed00a4c0ed8f4e4cbf330b8342789e09f2dcd3fe8339cc0b603f1",
+     "size": 545
+    },
+    {
+     "name": "simconnect-mcp_0.19.1_darwin_amd64.tar.gz",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_darwin_amd64.tar.gz",
+     "digest": "sha256:1815ebb6c5ca887007fabd10453bcb04c185f3ca24fe0be2d3b5f7deda905059",
+     "size": 4446495
+    },
+    {
+     "name": "simconnect-mcp_0.19.1_darwin_arm64.tar.gz",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_darwin_arm64.tar.gz",
+     "digest": "sha256:6d60fcb445cb84aa5f5b36853c87451d1e87ae070305590e5700e2200114e934",
+     "size": 4171249
+    },
+    {
+     "name": "simconnect-mcp_0.19.1_linux_amd64.tar.gz",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_linux_amd64.tar.gz",
+     "digest": "sha256:e3b94d10383da3ffc4f34d97bedb83afd52833389f7c924df2bd4c39387c3162",
+     "size": 4366836
+    },
+    {
+     "name": "simconnect-mcp_0.19.1_linux_arm64.tar.gz",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_linux_arm64.tar.gz",
+     "digest": "sha256:ae9ae669b819c4d7445e8383ca76f4cf82e84a3bb71ede879882c5d62e1d4b46",
+     "size": 3996823
+    },
+    {
+     "name": "simconnect-mcp_0.19.1_windows_amd64.zip",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_windows_amd64.zip",
+     "digest": "sha256:8feaf4409a0521b0e09a68dbf1ee6a01f5f0bdcd917bf1591654baaafed92b2d",
+     "size": 9957086
+    },
+    {
+     "name": "simconnect-plugin_0.19.1.zip",
+     "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-plugin_0.19.1.zip",
+     "digest": "sha256:d8996b37606eec06c5188bdeb1c3a68132becdccb7b9167cfc48913433ff8df6",
+     "size": 9836862
+    }
+   ]
+  }
+ },
+ "https://api.github.com/repos/mrlm-net/simconnect-mcp/releases?per_page=50": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": [
+   {
+    "tag_name": "v0.19.1",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/checksums.txt",
+      "digest": "sha256:0f4d687cadb2936e1e242e8736364ee04639ccd9adb79de601c7b703a30cf5be",
+      "size": 536
+     },
+     {
+      "name": "marketplace.json",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/marketplace.json",
+      "digest": "sha256:c1dce746ee5ed00a4c0ed8f4e4cbf330b8342789e09f2dcd3fe8339cc0b603f1",
+      "size": 545
+     },
+     {
+      "name": "simconnect-mcp_0.19.1_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_darwin_amd64.tar.gz",
+      "digest": "sha256:1815ebb6c5ca887007fabd10453bcb04c185f3ca24fe0be2d3b5f7deda905059",
+      "size": 4446495
+     },
+     {
+      "name": "simconnect-mcp_0.19.1_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_darwin_arm64.tar.gz",
+      "digest": "sha256:6d60fcb445cb84aa5f5b36853c87451d1e87ae070305590e5700e2200114e934",
+      "size": 4171249
+     },
+     {
+      "name": "simconnect-mcp_0.19.1_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_linux_amd64.tar.gz",
+      "digest": "sha256:e3b94d10383da3ffc4f34d97bedb83afd52833389f7c924df2bd4c39387c3162",
+      "size": 4366836
+     },
+     {
+      "name": "simconnect-mcp_0.19.1_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_linux_arm64.tar.gz",
+      "digest": "sha256:ae9ae669b819c4d7445e8383ca76f4cf82e84a3bb71ede879882c5d62e1d4b46",
+      "size": 3996823
+     },
+     {
+      "name": "simconnect-mcp_0.19.1_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-mcp_0.19.1_windows_amd64.zip",
+      "digest": "sha256:8feaf4409a0521b0e09a68dbf1ee6a01f5f0bdcd917bf1591654baaafed92b2d",
+      "size": 9957086
+     },
+     {
+      "name": "simconnect-plugin_0.19.1.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.1/simconnect-plugin_0.19.1.zip",
+      "digest": "sha256:d8996b37606eec06c5188bdeb1c3a68132becdccb7b9167cfc48913433ff8df6",
+      "size": 9836862
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.19.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.0/checksums.txt",
+      "digest": "sha256:d9d32b0a93dfc9bb2864b0142831751a12c3512bccd7aa576e24c0472bebea0e",
+      "size": 536
+     },
+     {
+      "name": "marketplace.json",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.0/marketplace.json",
+      "digest": "sha256:449b483ce9ef94d4452cc2779685bddbcbd32c49bfb9194f27bc464f5974b17f",
+      "size": 545
+     },
+     {
+      "name": "simconnect-mcp_0.19.0_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.0/simconnect-mcp_0.19.0_darwin_amd64.tar.gz",
+      "digest": "sha256:b92b3b5111a5912f19f254376f91fa7049d4aafe4a812acd75b45210145a6651",
+      "size": 4444572
+     },
+     {
+      "name": "simconnect-mcp_0.19.0_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.0/simconnect-mcp_0.19.0_darwin_arm64.tar.gz",
+      "digest": "sha256:767b94dd5aed0e43d8aa4f3d6c3ef64901512d23fb01851e6dad9b3f589c9748",
+      "size": 4170231
+     },
+     {
+      "name": "simconnect-mcp_0.19.0_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.0/simconnect-mcp_0.19.0_linux_amd64.tar.gz",
+      "digest": "sha256:753b71d1ad449ef23a7e95144eda3410ed414c1ee3b8ff6cafe58c8d9850209d",
+      "size": 4364585
+     },
+     {
+      "name": "simconnect-mcp_0.19.0_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.0/simconnect-mcp_0.19.0_linux_arm64.tar.gz",
+      "digest": "sha256:744c1a658bc393f23c9ffea3744558b903969dfc9b9ccc9f2c96f81165630fe3",
+      "size": 3994838
+     },
+     {
+      "name": "simconnect-mcp_0.19.0_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.0/simconnect-mcp_0.19.0_windows_amd64.zip",
+      "digest": "sha256:4072e3c80e4476a216e53ca93308742f5808018d6d65c6ea49dda7fde484cbed",
+      "size": 9892698
+     },
+     {
+      "name": "simconnect-plugin_0.19.0.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.19.0/simconnect-plugin_0.19.0.zip",
+      "digest": "sha256:2063dbf98a41f72bfcf01099b4f215acfafc4aad12796c900b051d00108235f3",
+      "size": 9780174
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.18.1",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.1/checksums.txt",
+      "digest": "sha256:95996bc0c328ed8937c7beefabf77c4c0cc9bc1329580ea3b01e8909538f0fbc",
+      "size": 536
+     },
+     {
+      "name": "marketplace.json",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.1/marketplace.json",
+      "digest": "sha256:77936a69543a415b2828688fcd2fb2be4c8e8a1fae586e3c0d5ffc2759d21ca1",
+      "size": 545
+     },
+     {
+      "name": "simconnect-mcp_0.18.1_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.1/simconnect-mcp_0.18.1_darwin_amd64.tar.gz",
+      "digest": "sha256:855aea08ca213efc3ed374a99ccf2e92fa8dc7a896f2099807d285c32bd43092",
+      "size": 4444074
+     },
+     {
+      "name": "simconnect-mcp_0.18.1_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.1/simconnect-mcp_0.18.1_darwin_arm64.tar.gz",
+      "digest": "sha256:207900ef107521e1a3b931ea4b99e0d2e463e8c5adcf45402cee6f01702ebab2",
+      "size": 4169073
+     },
+     {
+      "name": "simconnect-mcp_0.18.1_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.1/simconnect-mcp_0.18.1_linux_amd64.tar.gz",
+      "digest": "sha256:0ce8cad788b9c4d6371e4ccc8f717eba283b362b57c6ba32c8ce5c5ad4252f53",
+      "size": 4364072
+     },
+     {
+      "name": "simconnect-mcp_0.18.1_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.1/simconnect-mcp_0.18.1_linux_arm64.tar.gz",
+      "digest": "sha256:d5954a7570bc5cb48837712450a9737e7277d529af60738ad75aa5a545ae8e64",
+      "size": 3993815
+     },
+     {
+      "name": "simconnect-mcp_0.18.1_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.1/simconnect-mcp_0.18.1_windows_amd64.zip",
+      "digest": "sha256:e1c78a52d9c1c6685bdc8fe7645db924fb94a91a8746859ded9d395b6adb4bb5",
+      "size": 9727985
+     },
+     {
+      "name": "simconnect-plugin_0.18.1.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.1/simconnect-plugin_0.18.1.zip",
+      "digest": "sha256:20f5232cfe08c2887708010021bb098cf92addf7791cf53d913235536c366667",
+      "size": 9609310
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.18.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.0/checksums.txt",
+      "digest": "sha256:c8e418640c0a4695e09534a58dd50c255c27da49b78f68512d6d6ae169362af0",
+      "size": 536
+     },
+     {
+      "name": "marketplace.json",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.0/marketplace.json",
+      "digest": "sha256:be8ee651cc481e6ff9dd98b203327fb4d82d8f4d142054f9d60b0cccccdabbc3",
+      "size": 545
+     },
+     {
+      "name": "simconnect-mcp_0.18.0_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.0/simconnect-mcp_0.18.0_darwin_amd64.tar.gz",
+      "digest": "sha256:adff205a62e071aff5a6dacc29cd0e5cc6c9a7eec9dbbb390824bbe1724b8715",
+      "size": 4443991
+     },
+     {
+      "name": "simconnect-mcp_0.18.0_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.0/simconnect-mcp_0.18.0_darwin_arm64.tar.gz",
+      "digest": "sha256:586ed9609582c0935efa05c55d223d59ec0b1cf394bc03afe52c3c2eb9dc60d3",
+      "size": 4169011
+     },
+     {
+      "name": "simconnect-mcp_0.18.0_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.0/simconnect-mcp_0.18.0_linux_amd64.tar.gz",
+      "digest": "sha256:7c32bba6cfc26dd761f848d4c8a93d14b1a240526ebb4647fdb6aa46856db6e1",
+      "size": 4363991
+     },
+     {
+      "name": "simconnect-mcp_0.18.0_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.0/simconnect-mcp_0.18.0_linux_arm64.tar.gz",
+      "digest": "sha256:e15f6430bbd8551eea00883b7059d3b398e2479ea066f2b1f849fd209eeb79cc",
+      "size": 3993780
+     },
+     {
+      "name": "simconnect-mcp_0.18.0_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.0/simconnect-mcp_0.18.0_windows_amd64.zip",
+      "digest": "sha256:8c23694d6cb96ac5dfbb3453fe4107604bd95132e198d39e23ca3ec1a6f764d1",
+      "size": 9727903
+     },
+     {
+      "name": "simconnect-plugin_0.18.0.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.18.0/simconnect-plugin_0.18.0.zip",
+      "digest": "sha256:12c9e16d9740f87e9683dbcc1db6f2757f5cb73375567d1e97efe0f1873c9435",
+      "size": 9609311
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.17.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.17.0/checksums.txt",
+      "digest": "sha256:07962138afcf9c482d949466d83972dd409fd913a86cef7c1ac6d9abccb72244",
+      "size": 536
+     },
+     {
+      "name": "simconnect-mcp_0.17.0_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.17.0/simconnect-mcp_0.17.0_darwin_amd64.tar.gz",
+      "digest": "sha256:0211adfa25b8bfcc9c3c4430bc2ac1144cb86f4117909665cdf0a8fe327d3cf8",
+      "size": 4404220
+     },
+     {
+      "name": "simconnect-mcp_0.17.0_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.17.0/simconnect-mcp_0.17.0_darwin_arm64.tar.gz",
+      "digest": "sha256:900c07e5b62bd3b8f24621733bed42c10ac581b4bb1d941f940be2566935fc1d",
+      "size": 4133641
+     },
+     {
+      "name": "simconnect-mcp_0.17.0_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.17.0/simconnect-mcp_0.17.0_linux_amd64.tar.gz",
+      "digest": "sha256:e4ff5783f8e99bb364dd245d44b2053e65ae9d823387b6123b86bfb9aaa37df4",
+      "size": 4324378
+     },
+     {
+      "name": "simconnect-mcp_0.17.0_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.17.0/simconnect-mcp_0.17.0_linux_arm64.tar.gz",
+      "digest": "sha256:2f8b5d58599f5f4f9338cf502fcd00cb5b467d94de735b2ed7aefbaefed11b74",
+      "size": 3956324
+     },
+     {
+      "name": "simconnect-mcp_0.17.0_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.17.0/simconnect-mcp_0.17.0_windows_amd64.zip",
+      "digest": "sha256:e152396bf0c99b36eb37ae2a831c558dcc61712258e41fa6c3164ccaf6390e44",
+      "size": 9236921
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.16.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.16.0/checksums.txt",
+      "digest": "sha256:b57404f495861aba6a180387f9b2b6f9c1f03cea9d88266634bacaa015ed8704",
+      "size": 536
+     },
+     {
+      "name": "simconnect-mcp_0.16.0_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.16.0/simconnect-mcp_0.16.0_darwin_amd64.tar.gz",
+      "digest": "sha256:e79ccc2687be1535a9a02b5dd0a43f8f3b0650299c0049235b1e099d7b3fb36b",
+      "size": 4401031
+     },
+     {
+      "name": "simconnect-mcp_0.16.0_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.16.0/simconnect-mcp_0.16.0_darwin_arm64.tar.gz",
+      "digest": "sha256:8c23c233cd3c141aac5b70dae014d74babb5922b54618b3c36646f33e06cfc4e",
+      "size": 4128997
+     },
+     {
+      "name": "simconnect-mcp_0.16.0_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.16.0/simconnect-mcp_0.16.0_linux_amd64.tar.gz",
+      "digest": "sha256:e3a155cd70654804cafc2db00dd6c84667238d10620a9df56ea728a00c839a32",
+      "size": 4322084
+     },
+     {
+      "name": "simconnect-mcp_0.16.0_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.16.0/simconnect-mcp_0.16.0_linux_arm64.tar.gz",
+      "digest": "sha256:fbd3cdbb69e0a8a4185258766f52a93d3c763dcbe9257592856ccde345a9106c",
+      "size": 3951978
+     },
+     {
+      "name": "simconnect-mcp_0.16.0_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.16.0/simconnect-mcp_0.16.0_windows_amd64.zip",
+      "digest": "sha256:8f3757f5b91ad236336022b316e2c7a4a6db5076bc411e4ef561324ba23cf2cc",
+      "size": 9179552
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.15.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.15.0/checksums.txt",
+      "digest": "sha256:00b836a94e04a6584188c3e08ec5bf2996ceda0cfb7a1f872e077364800ba4c9",
+      "size": 536
+     },
+     {
+      "name": "simconnect-mcp_0.15.0_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.15.0/simconnect-mcp_0.15.0_darwin_amd64.tar.gz",
+      "digest": "sha256:d952013407b6d376a651e8004fd13d58dd179a1fd7f3549cfbb36184def3c744",
+      "size": 4396497
+     },
+     {
+      "name": "simconnect-mcp_0.15.0_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.15.0/simconnect-mcp_0.15.0_darwin_arm64.tar.gz",
+      "digest": "sha256:b1271b7405af4cb6a7d8fd396e4c51bc0e79917b9901b60ef49812fc41d49365",
+      "size": 4120606
+     },
+     {
+      "name": "simconnect-mcp_0.15.0_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.15.0/simconnect-mcp_0.15.0_linux_amd64.tar.gz",
+      "digest": "sha256:1dc2602e9fc1b9ccbcf79d966712b73a1d804647b285235a4a62d00b1e555ed5",
+      "size": 4316486
+     },
+     {
+      "name": "simconnect-mcp_0.15.0_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.15.0/simconnect-mcp_0.15.0_linux_arm64.tar.gz",
+      "digest": "sha256:90fdec70db2a68e02101ccd44f30dcee951ad987e7683ccf6b082674c4bb560b",
+      "size": 3946163
+     },
+     {
+      "name": "simconnect-mcp_0.15.0_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.15.0/simconnect-mcp_0.15.0_windows_amd64.zip",
+      "digest": "sha256:dc2458b7f11f23fbe48ed56c6d3beccac2498297b5b25722ef94dee8da4edec8",
+      "size": 8900872
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.14.4",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.4/checksums.txt",
+      "digest": "sha256:3dfe482bdd482d54659b289cf45897222b710abe15ee1cdeee587a1aed143639",
+      "size": 536
+     },
+     {
+      "name": "simconnect-mcp_0.14.4_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.4/simconnect-mcp_0.14.4_darwin_amd64.tar.gz",
+      "digest": "sha256:78612c5f80f511362163c229afa69ac8acce3ce0a15dcb43f50d26f7a77c493b",
+      "size": 4369384
+     },
+     {
+      "name": "simconnect-mcp_0.14.4_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.4/simconnect-mcp_0.14.4_darwin_arm64.tar.gz",
+      "digest": "sha256:2d1f8a5ab2c9fc3d20514fcf3a6eca279e132babd10dd4391d8027ac08ae89aa",
+      "size": 4097817
+     },
+     {
+      "name": "simconnect-mcp_0.14.4_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.4/simconnect-mcp_0.14.4_linux_amd64.tar.gz",
+      "digest": "sha256:e540bedef4b6730fbd0509c72dc298590d6b6885d1ac65286c06d8b5793910bb",
+      "size": 4288428
+     },
+     {
+      "name": "simconnect-mcp_0.14.4_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.4/simconnect-mcp_0.14.4_linux_arm64.tar.gz",
+      "digest": "sha256:74fa1e69f5ef9c0968dddc4857cb8ef7d794402ef6b20c061a522d9187063004",
+      "size": 3923681
+     },
+     {
+      "name": "simconnect-mcp_0.14.4_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.4/simconnect-mcp_0.14.4_windows_amd64.zip",
+      "digest": "sha256:a821b33fbfd6c6350efc46b83a50f0e2ba341e790886e08c20adf4fefc28e4e3",
+      "size": 8386652
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.14.3",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.3/checksums.txt",
+      "digest": "sha256:5cc790e880553855b3c8097b4b6e09d566bfbf16c428a1f93b876a31c7edb38b",
+      "size": 536
+     },
+     {
+      "name": "simconnect-mcp_0.14.3_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.3/simconnect-mcp_0.14.3_darwin_amd64.tar.gz",
+      "digest": "sha256:d4ffe801eaee5e77127caf52ccc925ec4cddb9b91ff813b72df1624e8619c9ae",
+      "size": 4369431
+     },
+     {
+      "name": "simconnect-mcp_0.14.3_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.3/simconnect-mcp_0.14.3_darwin_arm64.tar.gz",
+      "digest": "sha256:0f02c792ec20946aa00196a8cd8fbc944e5cc1717fc55732e404eb6a592b6f9c",
+      "size": 4097737
+     },
+     {
+      "name": "simconnect-mcp_0.14.3_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.3/simconnect-mcp_0.14.3_linux_amd64.tar.gz",
+      "digest": "sha256:36adc66fa08a6ee0930c7515b3847d62f542f08c0ba218591776d2b896958bae",
+      "size": 4288245
+     },
+     {
+      "name": "simconnect-mcp_0.14.3_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.3/simconnect-mcp_0.14.3_linux_arm64.tar.gz",
+      "digest": "sha256:90c36ac8516f95593cbbc03068235f12828e011c55213e4a3d669d004d6e6398",
+      "size": 3923612
+     },
+     {
+      "name": "simconnect-mcp_0.14.3_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.3/simconnect-mcp_0.14.3_windows_amd64.zip",
+      "digest": "sha256:f33dd3e8ba10bfe59c95bb314c1f762b15a181b9aa706d4135cff9d795f6048f",
+      "size": 8386554
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.14.2",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.2/checksums.txt",
+      "digest": "sha256:5054af6afa3b38197931d33ad0248a1b04ea6cb12f139302160a0890bcafbd7b",
+      "size": 536
+     },
+     {
+      "name": "simconnect-mcp_0.14.2_darwin_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.2/simconnect-mcp_0.14.2_darwin_amd64.tar.gz",
+      "digest": "sha256:9e5d043f4456d6764d31a6d62e7260f7f747485d07da635f8b9f8f6b69f3a0ad",
+      "size": 4363205
+     },
+     {
+      "name": "simconnect-mcp_0.14.2_darwin_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.2/simconnect-mcp_0.14.2_darwin_arm64.tar.gz",
+      "digest": "sha256:71a767543a0cdcd48dd6848f0abe0bd14704c20adb002a81f493133c9ace0fc7",
+      "size": 4093134
+     },
+     {
+      "name": "simconnect-mcp_0.14.2_linux_amd64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.2/simconnect-mcp_0.14.2_linux_amd64.tar.gz",
+      "digest": "sha256:cb420fc7059a643d4efcaf735a02348d62d348eae5ef2f7bf248a2087c864d4b",
+      "size": 4282324
+     },
+     {
+      "name": "simconnect-mcp_0.14.2_linux_arm64.tar.gz",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.2/simconnect-mcp_0.14.2_linux_arm64.tar.gz",
+      "digest": "sha256:585316b15d31375b12b0dac19adf0e402f96dfa5c1f37e955e55b6cf5c2bafd9",
+      "size": 3918792
+     },
+     {
+      "name": "simconnect-mcp_0.14.2_windows_amd64.zip",
+      "browser_download_url": "https://github.com/mrlm-net/simconnect-mcp/releases/download/v0.14.2/simconnect-mcp_0.14.2_windows_amd64.zip",
+      "digest": "sha256:fefcce56d2618172c002c2bc3082d0f227f16ba691b2bb077d68d9a3afe05a23",
+      "size": 8380535
+     }
+    ]
+   }
+  ]
+ },
+ "https://api.github.com/repos/mycrew-online/fenix-a319-czech-airforce-liveries/releases/latest": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": {
+   "tag_name": "v1.0.0",
+   "prerelease": false,
+   "assets": [
+    {
+     "name": "fenix-a319-czech-airforce.zip",
+     "browser_download_url": "https://github.com/mycrew-online/fenix-a319-czech-airforce-liveries/releases/download/v1.0.0/fenix-a319-czech-airforce.zip",
+     "digest": "sha256:7b55f9fda6e30e021d6ca7e92ee730d0ea398cc282ca50bac24b74bebbb8d46e",
+     "size": 767333559
+    }
+   ]
+  }
+ },
+ "https://api.github.com/repos/mycrew-online/fenix-a319-czech-airforce-liveries/releases?per_page=50": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": [
+   {
+    "tag_name": "v1.0.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "fenix-a319-czech-airforce.zip",
+      "browser_download_url": "https://github.com/mycrew-online/fenix-a319-czech-airforce-liveries/releases/download/v1.0.0/fenix-a319-czech-airforce.zip",
+      "digest": "sha256:7b55f9fda6e30e021d6ca7e92ee730d0ea398cc282ca50bac24b74bebbb8d46e",
+      "size": 767333559
+     }
+    ]
+   }
+  ]
+ },
+ "https://api.github.com/repos/mycrew-online/installer/releases/latest": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": {
+   "tag_name": "v0.7.0",
+   "prerelease": false,
+   "assets": [
+    {
+     "name": "checksums.txt",
+     "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.7.0/checksums.txt",
+     "digest": "sha256:fc0b824c01d8fee039e2061cc419c25531c4552a5a1661a4aa81db107b79bd3c",
+     "size": 87
+    },
+    {
+     "name": "mycrew-installer.exe",
+     "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.7.0/mycrew-installer.exe",
+     "digest": "sha256:c21f2eff87b9195d30ee1eb538abe351143cff0e3abf2ca1f49d92449c5f01e8",
+     "size": 11027744
+    }
+   ]
+  }
+ },
+ "https://api.github.com/repos/mycrew-online/installer/releases?per_page=50": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": [
+   {
+    "tag_name": "v0.7.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.7.0/checksums.txt",
+      "digest": "sha256:fc0b824c01d8fee039e2061cc419c25531c4552a5a1661a4aa81db107b79bd3c",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.7.0/mycrew-installer.exe",
+      "digest": "sha256:c21f2eff87b9195d30ee1eb538abe351143cff0e3abf2ca1f49d92449c5f01e8",
+      "size": 11027744
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.6.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.6.0/checksums.txt",
+      "digest": "sha256:e0667835d5345284cb80ba43e0f7ed2bd9e590bd01224b286d10f66f2eb1a024",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.6.0/mycrew-installer.exe",
+      "digest": "sha256:1237e44282c4554056ba199bc4a2a569ee770787ce9d1feeaa4f8db03cb939e4",
+      "size": 11010840
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.5.1",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.5.1/checksums.txt",
+      "digest": "sha256:88bf7ff62b603cadd5f228728f075a88325896bc0d9cdfb7cb69dd3d76ced92d",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.5.1/mycrew-installer.exe",
+      "digest": "sha256:afe1d2e2f99ba9394600eab7e6325b0176c79b1dbb872490e19c4ffc58fdaf6b",
+      "size": 10762520
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.5.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.5.0/checksums.txt",
+      "digest": "sha256:520548e23b88bd394a6eaf95cafc4f2b10df46e7b2217b86e31af46600a480a6",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.5.0/mycrew-installer.exe",
+      "digest": "sha256:8f592f88d0ab64310b796c276c9b625cf220e3517878c4c89826d052d69ef3ba",
+      "size": 10755072
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.4.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.4.0/checksums.txt",
+      "digest": "sha256:fd805fc49f1b580937e11d1de4b4ff50bcae3b4db29227f924903fba5e4ac9d4",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.4.0/mycrew-installer.exe",
+      "digest": "sha256:c6e80a8b922ea21e04c74394b2c97096771ab80529751f3748467e2e86f9dffc",
+      "size": 10713088
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.3.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.3.0/checksums.txt",
+      "digest": "sha256:3de589467117552f18b0984c44c66db394521597e2e9bcabe61a9d69b9bfadf5",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.3.0/mycrew-installer.exe",
+      "digest": "sha256:5313c160f09aeddbed9453a8f215850bda64a2e3aa57ad7d520748b7e9392fd1",
+      "size": 10594816
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.2.1",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.2.1/checksums.txt",
+      "digest": "sha256:36c7e5983b92529233d12c70ad5242076837db9187812da8ebd585c5cb483f7d",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.2.1/mycrew-installer.exe",
+      "digest": "sha256:83baca01895d9af45bb119240252d1c332f5b36627a91d016c431eef9b6834dc",
+      "size": 10593280
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.2.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.2.0/checksums.txt",
+      "digest": "sha256:f04364965d3faf7975f325378ed086d4956f15951a96cf0015dcbc005037d7d3",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.2.0/mycrew-installer.exe",
+      "digest": "sha256:87c085a27536e396da67e375d64aa40cb968eb4fa9b1807bb7a4632dbaee4586",
+      "size": 10560512
+     }
+    ]
+   },
+   {
+    "tag_name": "v0.1.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "checksums.txt",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.1.0/checksums.txt",
+      "digest": "sha256:c122d390379d5aeb29eae1af818ad71e43a996f144d0eb39064a6e79a980d4e5",
+      "size": 87
+     },
+     {
+      "name": "mycrew-installer.exe",
+      "browser_download_url": "https://github.com/mycrew-online/installer/releases/download/v0.1.0/mycrew-installer.exe",
+      "digest": "sha256:aa2285cd3a58caddd32e28cd400e265dd0490b209cb8ffc0dab629163bfe8691",
+      "size": 10555904
+     }
+    ]
+   }
+  ]
+ },
+ "https://api.github.com/repos/mycrew-online/liveries/releases/latest": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": {
+   "tag_name": "v1.1.0",
+   "prerelease": false,
+   "assets": [
+    {
+     "name": "catalog.json",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/catalog.json",
+     "digest": "sha256:e8a0e58c51688caffd3b6a71c3d8a1f3a9e5e912d6e16292dcdb46dd943c4fde",
+     "size": 23077
+    },
+    {
+     "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-mym.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-mym.zip",
+     "digest": "sha256:6c9f8df76ec8a93d192ed5d93b6493a04a3ca981604aa95fe0ac81e654423507",
+     "size": 73427643
+    },
+    {
+     "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-myn.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-myn.zip",
+     "digest": "sha256:92bb248c575620e1c16c960175ccb18c49439eb230883310082b21d4384c3106",
+     "size": 73424922
+    },
+    {
+     "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-myo.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-myo.zip",
+     "digest": "sha256:477aa0e74b2eabfa409765dc114402d43e7cce3f7bc1f7c4d0567b17a427f988",
+     "size": 73430459
+    },
+    {
+     "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-myp.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-myp.zip",
+     "digest": "sha256:4d9d0bdafc0205de7f889a436924dd7cd9b2a68b60e2ef47c5d134e460a4b14d",
+     "size": 73426391
+    },
+    {
+     "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-myz.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-myz.zip",
+     "digest": "sha256:4733b001057ef4436eb50cdcee60aff6b7c915ac81ecae8f69cb32ed86ae3408",
+     "size": 73427162
+    },
+    {
+     "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-mza.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-mza.zip",
+     "digest": "sha256:e4582c8453aee8db6d16beeb325eb724eb988f1bee76b6ed0a1051f75a3833e9",
+     "size": 73425267
+    },
+    {
+     "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-mzb.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-mzb.zip",
+     "digest": "sha256:65afc19d9d2fe0a971773237eba543421a949207f6f7b9c1d43367dc59b7cc03",
+     "size": 73426176
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-mya.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-mya.zip",
+     "digest": "sha256:90e2137cb46f4f3fec20ed134b1c0dbdbef965eab85ef5e712d43532f73c3e8d",
+     "size": 392053386
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myb.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myb.zip",
+     "digest": "sha256:3b081bef9e999960ee203cb28fee00bc17b1e27111a41735ccb3396151b334f6",
+     "size": 392040498
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myc.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myc.zip",
+     "digest": "sha256:5b42049128bd6de9de2e7f032f0d24360586692d8e74e6a6364dd4028b648a42",
+     "size": 392071900
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myd.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myd.zip",
+     "digest": "sha256:864ba7ebc02a01723848677a0908af42206eebc4fd86249fb66b0d55823b518b",
+     "size": 392048475
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myq.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myq.zip",
+     "digest": "sha256:0a99a40febd0a9b38bd002bc728145a78d97437895165e974bd0defd4074ba0f",
+     "size": 392070106
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myr.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myr.zip",
+     "digest": "sha256:b447f55f49e9c65c17ddd4d6d391b970020f24c5e33d5edacc00812bc8c189aa",
+     "size": 392046182
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-mys.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-mys.zip",
+     "digest": "sha256:d95315b38a2eed30f087619e8148626bea73fa4ca24a52fb75788a11e2a7db60",
+     "size": 392050155
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-mye.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-mye.zip",
+     "digest": "sha256:de32154494babb7246470c3bf75518d15b628f339faeebafb044f585e071a714",
+     "size": 392026074
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myf.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myf.zip",
+     "digest": "sha256:8b05d166ec31aad08d0c5b68607eb922bf1b77eeff3d4528959c19061260d195",
+     "size": 392016694
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myg.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myg.zip",
+     "digest": "sha256:06e40caeb473716546b72f9b9979536c3c475403ba1f66d004edf8dffdb70be2",
+     "size": 392043223
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myh.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myh.zip",
+     "digest": "sha256:ae9e2234b3c9cdd33e0ac4ab93c5efcea7a314cd47ea1a133759b36b36fb3b1e",
+     "size": 392021735
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myt.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myt.zip",
+     "digest": "sha256:466b7e81a4c9ae11c5655a0c91f2685f32b256af00184af892ae83bc5a69539f",
+     "size": 392044354
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myu.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myu.zip",
+     "digest": "sha256:60f54566e5ad7c6aaa35161c7d82e0c28dc64158b091ba2033251b09a8c8d958",
+     "size": 392019761
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myv.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myv.zip",
+     "digest": "sha256:93088a97da84fa73ac9d4d5f277afaa3f8da0cc1ce0a959ca4f3da5e8a3d8a77",
+     "size": 392024094
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myi.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myi.zip",
+     "digest": "sha256:46b14c7b2edaac28a87e6dabc8a8b7a983f09350fa512cfab20a3c8ee16afcac",
+     "size": 481466123
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myj.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myj.zip",
+     "digest": "sha256:2965607965ac1cb270399f072e0354227af208806fc1ea0751b2c889629dcef1",
+     "size": 481458722
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myk.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myk.zip",
+     "digest": "sha256:eeeacd6fdedb3b868f326a7235be0c9f9c000510db1218717cadf9efd5869422",
+     "size": 481481489
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myl.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myl.zip",
+     "digest": "sha256:f04cf67baa104f409247e071198bcd74e0d1c656561936a1c16e7621954137d3",
+     "size": 481462006
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myw.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myw.zip",
+     "digest": "sha256:1221a946f8858fa83d07b47918edc78bd72d495b9d5845d385733d30e560ffd5",
+     "size": 481481796
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myx.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myx.zip",
+     "digest": "sha256:023022737346c8b973dc9be07c60cf0dfba8130d47867badbd5641f1ea850d92",
+     "size": 481461699
+    },
+    {
+     "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myy.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myy.zip",
+     "digest": "sha256:a4af7bdb815d3ae585346685b59e9c4eeb3a2c00bc966f0c50daf052e96b7571",
+     "size": 481465580
+    },
+    {
+     "name": "mycrew-fsltl-traffic--mycrew-fsltl-traffic.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fsltl-traffic--mycrew-fsltl-traffic.zip",
+     "digest": "sha256:c4bb903e6c624a8fa129d7ec9855b0ec9d263c5d5de1263b04a6b28783762cb2",
+     "size": 509350147
+    },
+    {
+     "name": "wanted-fbw-a32nx--wtd_a32nx_ok-wna.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fbw-a32nx--wtd_a32nx_ok-wna.zip",
+     "digest": "sha256:107285532960a6c1b8cf76c85c5aeeae17c91b410cc9bd63d641a615d90c54f7",
+     "size": 73429668
+    },
+    {
+     "name": "wanted-fbw-a32nx--wtd_a32nx_ok-wnb.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fbw-a32nx--wtd_a32nx_ok-wnb.zip",
+     "digest": "sha256:69dc913d21461c3047da0d40fef69919d25d740b4e749a57c14d901af492a84b",
+     "size": 73425931
+    },
+    {
+     "name": "wanted-fbw-a32nx--wtd_a32nx_ok-wnc.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fbw-a32nx--wtd_a32nx_ok-wnc.zip",
+     "digest": "sha256:607b33caad1d624f00380ab308f184965cbade15532bedbc0d8afaa7d6d94a70",
+     "size": 73431233
+    },
+    {
+     "name": "wanted-fbw-a32nx--wtd_a32nx_ok-wnd.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fbw-a32nx--wtd_a32nx_ok-wnd.zip",
+     "digest": "sha256:1e2e8a8c5a7ae4d452157ee7ac1a742d853052c79e88fc4acd7b72615d6f1113",
+     "size": 73427689
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a319-ok-wsa.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a319-ok-wsa.zip",
+     "digest": "sha256:8f7a12dfe405b383e702abe83adb99c6f3da69f91c3431340ba3d7df68e778bb",
+     "size": 392062729
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a319-ok-wsb.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a319-ok-wsb.zip",
+     "digest": "sha256:5484a6b2e05994745fe99c99fdbf20b48f37db538876f7feb347a5b7f9d0b8ee",
+     "size": 392047682
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a319-ok-wsc.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a319-ok-wsc.zip",
+     "digest": "sha256:1247c44311ce3481afb2261d72b5d51c1123c7337813862101ce14ca898d381f",
+     "size": 392079129
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a319-ok-wsd.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a319-ok-wsd.zip",
+     "digest": "sha256:455bdfeeca365af5b11b9c5244fb6413669e5634709609c41f7ccace59b3b944",
+     "size": 392064242
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a320-ok-wse.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a320-ok-wse.zip",
+     "digest": "sha256:217b7e0b86423f50692c83c3740b0f49a3df2a0e2d57be5be9f7ff8c25eb1b0f",
+     "size": 392034487
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a320-ok-wsf.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a320-ok-wsf.zip",
+     "digest": "sha256:c089de947947a46a89b92e835d21a22fb2cc5a8f3ce4995e6841d4abdab7a3f4",
+     "size": 392022216
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a320-ok-wsg.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a320-ok-wsg.zip",
+     "digest": "sha256:74ccfee475cd86b0144c20acb70505a2034e2f026a5085bbbd1ca5bb1058059e",
+     "size": 392050423
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a320-ok-wsh.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a320-ok-wsh.zip",
+     "digest": "sha256:e302c3b67d55bbb6d0ec3582cca9d9ca8f7b03f4c19d84a3b44413e5a32a7bcc",
+     "size": 392034888
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a321-ok-wsi.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a321-ok-wsi.zip",
+     "digest": "sha256:e9effaaf4d9e00def256b4935f33c29c55e87ac06491eb604693fc478eeff946",
+     "size": 481474318
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a321-ok-wsj.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a321-ok-wsj.zip",
+     "digest": "sha256:3bab58dbe2a76d5c6238d3b205e83f354c820c12121402d3ab34608ab6cb8459",
+     "size": 481463013
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a321-ok-wsk.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a321-ok-wsk.zip",
+     "digest": "sha256:3c096b4bb8fa458a67045caef04a83bbb19f9e57de2f015d3ea9eee1c46caa02",
+     "size": 481486998
+    },
+    {
+     "name": "wanted-fenix-a32x-2024--wanted-a321-ok-wsl.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a321-ok-wsl.zip",
+     "digest": "sha256:e4772e9cc66ea9e1f207bfbc6c0bf73b971d864fc1108b2a10fff8abab980cda",
+     "size": 481472329
+    },
+    {
+     "name": "wanted-fsltl-traffic--wanted-fsltl-traffic.zip",
+     "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fsltl-traffic--wanted-fsltl-traffic.zip",
+     "digest": "sha256:6785219ad9806b78363391ce66ac076ffa45308786079c3e0e5b3d62fc02734d",
+     "size": 313504318
+    }
+   ]
+  }
+ },
+ "https://api.github.com/repos/mycrew-online/liveries/releases?per_page=50": {
+  "at": "2027-01-02T13:22:35.872Z",
+  "body": [
+   {
+    "tag_name": "c172-2026-12-16",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "c172-liveries.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/c172-2026-12-16/c172-liveries.zip",
+      "digest": "sha256:42ada278490dc9885c88a79858591e057a5f1bb88b20a278ec29f230d923ebd5",
+      "size": 31191403
+     },
+     {
+      "name": "INSTALL-c172.txt",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/c172-2026-12-16/INSTALL-c172.txt",
+      "digest": "sha256:bbd360e3860898745bcd2c19e5fa46923035079dac764a42bbfc093e648d6da4",
+      "size": 1310
+     },
+     {
+      "name": "knktr-livery-c172.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/c172-2026-12-16/knktr-livery-c172.zip",
+      "digest": "sha256:9f7dad682c9e259094f4e6f4122d99e8473ad922c17027a9fbda7bb62aa45826",
+      "size": 9954669
+     },
+     {
+      "name": "mycrew-livery-c172.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/c172-2026-12-16/mycrew-livery-c172.zip",
+      "digest": "sha256:2c2b41b720a82985170e3329cc39558b8ff469cc185da669c3b8ff4d18425c1a",
+      "size": 21236020
+     }
+    ]
+   },
+   {
+    "tag_name": "v1.1.0",
+    "prerelease": false,
+    "assets": [
+     {
+      "name": "catalog.json",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/catalog.json",
+      "digest": "sha256:e8a0e58c51688caffd3b6a71c3d8a1f3a9e5e912d6e16292dcdb46dd943c4fde",
+      "size": 23077
+     },
+     {
+      "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-mym.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-mym.zip",
+      "digest": "sha256:6c9f8df76ec8a93d192ed5d93b6493a04a3ca981604aa95fe0ac81e654423507",
+      "size": 73427643
+     },
+     {
+      "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-myn.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-myn.zip",
+      "digest": "sha256:92bb248c575620e1c16c960175ccb18c49439eb230883310082b21d4384c3106",
+      "size": 73424922
+     },
+     {
+      "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-myo.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-myo.zip",
+      "digest": "sha256:477aa0e74b2eabfa409765dc114402d43e7cce3f7bc1f7c4d0567b17a427f988",
+      "size": 73430459
+     },
+     {
+      "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-myp.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-myp.zip",
+      "digest": "sha256:4d9d0bdafc0205de7f889a436924dd7cd9b2a68b60e2ef47c5d134e460a4b14d",
+      "size": 73426391
+     },
+     {
+      "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-myz.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-myz.zip",
+      "digest": "sha256:4733b001057ef4436eb50cdcee60aff6b7c915ac81ecae8f69cb32ed86ae3408",
+      "size": 73427162
+     },
+     {
+      "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-mza.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-mza.zip",
+      "digest": "sha256:e4582c8453aee8db6d16beeb325eb724eb988f1bee76b6ed0a1051f75a3833e9",
+      "size": 73425267
+     },
+     {
+      "name": "mycrew-fbw-a32nx--mcr_a32nx_ok-mzb.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fbw-a32nx--mcr_a32nx_ok-mzb.zip",
+      "digest": "sha256:65afc19d9d2fe0a971773237eba543421a949207f6f7b9c1d43367dc59b7cc03",
+      "size": 73426176
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-mya.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-mya.zip",
+      "digest": "sha256:90e2137cb46f4f3fec20ed134b1c0dbdbef965eab85ef5e712d43532f73c3e8d",
+      "size": 392053386
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myb.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myb.zip",
+      "digest": "sha256:3b081bef9e999960ee203cb28fee00bc17b1e27111a41735ccb3396151b334f6",
+      "size": 392040498
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myc.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myc.zip",
+      "digest": "sha256:5b42049128bd6de9de2e7f032f0d24360586692d8e74e6a6364dd4028b648a42",
+      "size": 392071900
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myd.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myd.zip",
+      "digest": "sha256:864ba7ebc02a01723848677a0908af42206eebc4fd86249fb66b0d55823b518b",
+      "size": 392048475
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myq.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myq.zip",
+      "digest": "sha256:0a99a40febd0a9b38bd002bc728145a78d97437895165e974bd0defd4074ba0f",
+      "size": 392070106
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-myr.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-myr.zip",
+      "digest": "sha256:b447f55f49e9c65c17ddd4d6d391b970020f24c5e33d5edacc00812bc8c189aa",
+      "size": 392046182
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a319-ok-mys.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a319-ok-mys.zip",
+      "digest": "sha256:d95315b38a2eed30f087619e8148626bea73fa4ca24a52fb75788a11e2a7db60",
+      "size": 392050155
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-mye.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-mye.zip",
+      "digest": "sha256:de32154494babb7246470c3bf75518d15b628f339faeebafb044f585e071a714",
+      "size": 392026074
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myf.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myf.zip",
+      "digest": "sha256:8b05d166ec31aad08d0c5b68607eb922bf1b77eeff3d4528959c19061260d195",
+      "size": 392016694
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myg.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myg.zip",
+      "digest": "sha256:06e40caeb473716546b72f9b9979536c3c475403ba1f66d004edf8dffdb70be2",
+      "size": 392043223
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myh.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myh.zip",
+      "digest": "sha256:ae9e2234b3c9cdd33e0ac4ab93c5efcea7a314cd47ea1a133759b36b36fb3b1e",
+      "size": 392021735
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myt.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myt.zip",
+      "digest": "sha256:466b7e81a4c9ae11c5655a0c91f2685f32b256af00184af892ae83bc5a69539f",
+      "size": 392044354
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myu.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myu.zip",
+      "digest": "sha256:60f54566e5ad7c6aaa35161c7d82e0c28dc64158b091ba2033251b09a8c8d958",
+      "size": 392019761
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a320-ok-myv.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a320-ok-myv.zip",
+      "digest": "sha256:93088a97da84fa73ac9d4d5f277afaa3f8da0cc1ce0a959ca4f3da5e8a3d8a77",
+      "size": 392024094
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myi.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myi.zip",
+      "digest": "sha256:46b14c7b2edaac28a87e6dabc8a8b7a983f09350fa512cfab20a3c8ee16afcac",
+      "size": 481466123
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myj.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myj.zip",
+      "digest": "sha256:2965607965ac1cb270399f072e0354227af208806fc1ea0751b2c889629dcef1",
+      "size": 481458722
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myk.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myk.zip",
+      "digest": "sha256:eeeacd6fdedb3b868f326a7235be0c9f9c000510db1218717cadf9efd5869422",
+      "size": 481481489
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myl.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myl.zip",
+      "digest": "sha256:f04cf67baa104f409247e071198bcd74e0d1c656561936a1c16e7621954137d3",
+      "size": 481462006
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myw.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myw.zip",
+      "digest": "sha256:1221a946f8858fa83d07b47918edc78bd72d495b9d5845d385733d30e560ffd5",
+      "size": 481481796
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myx.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myx.zip",
+      "digest": "sha256:023022737346c8b973dc9be07c60cf0dfba8130d47867badbd5641f1ea850d92",
+      "size": 481461699
+     },
+     {
+      "name": "mycrew-fenix-a32x-2024--mycrew-a321-ok-myy.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fenix-a32x-2024--mycrew-a321-ok-myy.zip",
+      "digest": "sha256:a4af7bdb815d3ae585346685b59e9c4eeb3a2c00bc966f0c50daf052e96b7571",
+      "size": 481465580
+     },
+     {
+      "name": "mycrew-fsltl-traffic--mycrew-fsltl-traffic.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/mycrew-fsltl-traffic--mycrew-fsltl-traffic.zip",
+      "digest": "sha256:c4bb903e6c624a8fa129d7ec9855b0ec9d263c5d5de1263b04a6b28783762cb2",
+      "size": 509350147
+     },
+     {
+      "name": "wanted-fbw-a32nx--wtd_a32nx_ok-wna.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fbw-a32nx--wtd_a32nx_ok-wna.zip",
+      "digest": "sha256:107285532960a6c1b8cf76c85c5aeeae17c91b410cc9bd63d641a615d90c54f7",
+      "size": 73429668
+     },
+     {
+      "name": "wanted-fbw-a32nx--wtd_a32nx_ok-wnb.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fbw-a32nx--wtd_a32nx_ok-wnb.zip",
+      "digest": "sha256:69dc913d21461c3047da0d40fef69919d25d740b4e749a57c14d901af492a84b",
+      "size": 73425931
+     },
+     {
+      "name": "wanted-fbw-a32nx--wtd_a32nx_ok-wnc.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fbw-a32nx--wtd_a32nx_ok-wnc.zip",
+      "digest": "sha256:607b33caad1d624f00380ab308f184965cbade15532bedbc0d8afaa7d6d94a70",
+      "size": 73431233
+     },
+     {
+      "name": "wanted-fbw-a32nx--wtd_a32nx_ok-wnd.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fbw-a32nx--wtd_a32nx_ok-wnd.zip",
+      "digest": "sha256:1e2e8a8c5a7ae4d452157ee7ac1a742d853052c79e88fc4acd7b72615d6f1113",
+      "size": 73427689
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a319-ok-wsa.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a319-ok-wsa.zip",
+      "digest": "sha256:8f7a12dfe405b383e702abe83adb99c6f3da69f91c3431340ba3d7df68e778bb",
+      "size": 392062729
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a319-ok-wsb.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a319-ok-wsb.zip",
+      "digest": "sha256:5484a6b2e05994745fe99c99fdbf20b48f37db538876f7feb347a5b7f9d0b8ee",
+      "size": 392047682
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a319-ok-wsc.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a319-ok-wsc.zip",
+      "digest": "sha256:1247c44311ce3481afb2261d72b5d51c1123c7337813862101ce14ca898d381f",
+      "size": 392079129
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a319-ok-wsd.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a319-ok-wsd.zip",
+      "digest": "sha256:455bdfeeca365af5b11b9c5244fb6413669e5634709609c41f7ccace59b3b944",
+      "size": 392064242
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a320-ok-wse.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a320-ok-wse.zip",
+      "digest": "sha256:217b7e0b86423f50692c83c3740b0f49a3df2a0e2d57be5be9f7ff8c25eb1b0f",
+      "size": 392034487
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a320-ok-wsf.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a320-ok-wsf.zip",
+      "digest": "sha256:c089de947947a46a89b92e835d21a22fb2cc5a8f3ce4995e6841d4abdab7a3f4",
+      "size": 392022216
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a320-ok-wsg.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a320-ok-wsg.zip",
+      "digest": "sha256:74ccfee475cd86b0144c20acb70505a2034e2f026a5085bbbd1ca5bb1058059e",
+      "size": 392050423
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a320-ok-wsh.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a320-ok-wsh.zip",
+      "digest": "sha256:e302c3b67d55bbb6d0ec3582cca9d9ca8f7b03f4c19d84a3b44413e5a32a7bcc",
+      "size": 392034888
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a321-ok-wsi.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a321-ok-wsi.zip",
+      "digest": "sha256:e9effaaf4d9e00def256b4935f33c29c55e87ac06491eb604693fc478eeff946",
+      "size": 481474318
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a321-ok-wsj.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a321-ok-wsj.zip",
+      "digest": "sha256:3bab58dbe2a76d5c6238d3b205e83f354c820c12121402d3ab34608ab6cb8459",
+      "size": 481463013
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a321-ok-wsk.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a321-ok-wsk.zip",
+      "digest": "sha256:3c096b4bb8fa458a67045caef04a83bbb19f9e57de2f015d3ea9eee1c46caa02",
+      "size": 481486998
+     },
+     {
+      "name": "wanted-fenix-a32x-2024--wanted-a321-ok-wsl.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fenix-a32x-2024--wanted-a321-ok-wsl.zip",
+      "digest": "sha256:e4772e9cc66ea9e1f207bfbc6c0bf73b971d864fc1108b2a10fff8abab980cda",
+      "size": 481472329
+     },
+     {
+      "name": "wanted-fsltl-traffic--wanted-fsltl-traffic.zip",
+      "browser_download_url": "https://github.com/mycrew-online/liveries/releases/download/v1.1.0/wanted-fsltl-traffic--wanted-fsltl-traffic.zip",
+      "digest": "sha256:6785219ad9806b78363391ce66ac076ffa45308786079c3e0e5b3d62fc02734d",
+      "size": 313504318
+     }
+    ]
+   }
+  ]
+ }
+}

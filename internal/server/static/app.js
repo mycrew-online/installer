@@ -173,6 +173,7 @@ $('viewer').onkeydown = (e) => { if (e.key === 'ArrowLeft') look(shown, shownAt 
 // card is one application's row: what it is, how it stands, what can be done.
 function card(it) {
   const li = el('li'), what = el('div', '', 'what'), acts = el('div', '', 'actions');
+  li.dataset.type = it.type || '';
   what.append(el('h3', it.name), el('p', it.summary));
   const v = [];
   if (it.installed) v.push(it.installed === 'added by hand' ? 'Added by you' : 'Installed ' + plain(it.installed));
@@ -277,7 +278,7 @@ const planes = [
 ];
 let plane = '', type = '';
 const setsOf = (p, s) => (s.sets.sets || []).filter((x) => x.folder.includes(p.id));
-const packsOf = (p, s) => (p.id === 'c172' ? s.items.filter((i) => i.community && i.access === 'guest') : []);
+const packsOf = (p, s) => s.items.filter((i) => i.plane === p.id && i.access === 'guest');
 
 // about counts an aircraft's liveries. The packs for the Cessna have one picture for each.
 function about(p, s) {
@@ -333,11 +334,11 @@ function drawLiveries(s) {
   const sets = setsOf(now, s), blocked = s.sets.blocked;
   put($('sets'), sets.map((p) => kept('set/' + p.folder, [p, blocked], () => setCard(p, blocked))));
   // Single types of an aircraft family.
-  const types = [...new Set(sets.flatMap((p) => p.items.map((i) => i.type)).filter(Boolean))];
+  const types = [...new Set([...packsOf(now, s).map((i) => i.type), ...sets.flatMap((p) => p.items.map((i) => i.type))].filter(Boolean))].sort();
   $('types').hidden = types.length < 2;
   if (!types.includes(type)) type = '';
   put($('types'), types.length < 2 ? [] : ['', ...types].map((t) => kept('type/' + t, t === type, () => { const b = el('button', t || 'All'); b.dataset.key = 'type/' + t; if (t === type) b.setAttribute('aria-current', 'true'); b.onclick = () => { type = t; last = ''; refresh(); }; return b; })));
-  for (const t of document.querySelectorAll('.gallery > li')) t.hidden = !!type && t.dataset.type !== type;
+  for (const t of document.querySelectorAll('.gallery > li, #liveries > li')) t.hidden = !!type && t.dataset.type !== type;
 
   // The front page greets the player with what they have.
   const sim = (s.sims || []).find((f) => f.community), b = info.get(best.id), fits = planes.filter((p) => p.short && info.get(p.id).there).map((p) => (p.id === 'fenix' ? 'the Fenix A320 family' : 'the FlyByWire A32NX'));
@@ -543,7 +544,7 @@ function draw(s) {
   $('self-text').textContent = me.state === 'other' ? 'Another version of this installer is installed on this PC.' : mac ? 'Keep this installer: put it into your Applications folder.' : 'Keep this installer: add it to the Start menu.';
   $('self-button').textContent = me.state === 'other' ? 'Replace it with this one' : 'Install the installer';
   const a = s.account, b = $('account-button');
-  if (!s.sets.checking && s.items.every((i) => !i.checking)) offerTour(s.settings.toured);
+  if (!s.sets.checking && s.items.every((i) => !i.checking)) offerIntro(s.settings.intro, () => offerTour(s.settings.toured));
   $('account-text').textContent =
     !a.available ? 'Sign-in for MyCrew comes in a later version. Liveries and tools need no account.' :
     a.signedIn ? 'You are signed in.' :

@@ -95,6 +95,7 @@
     "tagPrefix": "c172-",
     "asset": "mycrew-livery-c172.zip",
     "community": "mycrew-livery-c172",
+    "plane": "c172",
     "docs": "https://github.com/mycrew-online/liveries",
     "needs": [
       {"kind": "msfs2024", "name": "Microsoft Flight Simulator 2024"}
@@ -114,6 +115,7 @@
     "tagPrefix": "c172-",
     "asset": "knktr-livery-c172.zip",
     "community": "knktr-livery-c172",
+    "plane": "c172",
     "docs": "https://github.com/mycrew-online/liveries",
     "needs": [
       {"kind": "msfs2024", "name": "Microsoft Flight Simulator 2024"}
@@ -121,6 +123,26 @@
     "requires": "the simulator's own Cessna 172 (G1000 or Classic)",
     "licence": "Artwork and logos, all rights reserved",
     "licenceUrl": "https://github.com/mycrew-online/liveries#licence"
+  },
+  {
+    "id": "czech-air-force-a319",
+    "name": "Czech Air Force A319",
+    "kind": "MSFS 2024 livery pack",
+    "summary": "The government's two A319CJ from Prague–Kbely, 2801 and 3085, with their cabin announcements.",
+    "access": "guest",
+    "source": "github",
+    "repo": "mycrew-online/fenix-a319-czech-airforce-liveries",
+    "asset": "fenix-a319-czech-airforce.zip",
+    "community": "fnx-aircraft-319-custom-liveries",
+    "plane": "fenix",
+    "type": "A319",
+    "docs": "https://github.com/mycrew-online/fenix-a319-czech-airforce-liveries",
+    "needs": [
+      {"kind": "msfs2024", "name": "Microsoft Flight Simulator 2024"}
+    ],
+    "requires": "the Fenix A319",
+    "licence": "Apache-2.0",
+    "licenceUrl": "https://github.com/mycrew-online/fenix-a319-czech-airforce-liveries/blob/main/LICENSE"
   },
   {
     "id": "mycrew",

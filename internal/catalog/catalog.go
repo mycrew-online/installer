@@ -42,6 +42,10 @@ type Item struct {
 	// Community, when set, is the simulator package in the zip: that folder goes
 	// into the simulator's Community folder, and there is no program to open.
 	Community string `json:"community,omitempty"`
+	// Plane is the aircraft a livery pack is shown with, an id of the page's
+	// list, and Type the one of its family.
+	Plane string `json:"plane,omitempty"`
+	Type  string `json:"type,omitempty"`
 	// Exe is the program in the zip; Console: it needs a terminal window.
 	Exe     string `json:"exe,omitempty"`
 	Console bool   `json:"console,omitempty"`
@@ -152,6 +156,8 @@ func check(items []Item) error {
 			return fmt.Errorf("catalog: %s needs a name and a licence", it.ID)
 		case it.Page != "" && !strings.HasPrefix(it.Page, "http://127.0.0.1:"):
 			return fmt.Errorf("catalog: %s: page must be on this computer", it.ID)
+		case (it.Community == "") != (it.Plane == ""):
+			return fmt.Errorf("catalog: %s: a livery pack needs its plane, and only that has one", it.ID)
 		case it.Community != "" && (it.Exe != "" || !idPattern.MatchString(it.Community)):
 			return fmt.Errorf("catalog: %s: community must be a plain folder name, without an exe", it.ID)
 		case len(it.Files) > 0 && (it.Exe != "" || it.Community != "" || it.OpensWith == "" || slices.ContainsFunc(it.Files, func(f File) bool { return f.Label == "" || f.Name == "" || filepath.Base(f.Name) != f.Name })):

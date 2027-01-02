@@ -23,6 +23,8 @@ type settings struct {
 	UpdateTools bool `json:"updateTools"`
 	// Toured: the tour was taken or declined, so it no longer starts by itself.
 	Toured bool `json:"toured"`
+	// Intro is the intro that was last seen; a new one plays once.
+	Intro string `json:"intro"`
 	// Branch is where versions come from, and Branches where they do for single
 	// applications, by id; "installer" is the installer itself.
 	Branch   string            `json:"branch"`
@@ -52,6 +54,9 @@ func (v settings) branch(it catalog.Item) string {
 func (v *settings) tidy() {
 	if !slices.Contains(release.Branches, v.Branch) {
 		v.Branch = release.Stable
+	}
+	if len(v.Intro) > 40 {
+		v.Intro = ""
 	}
 	maps.DeleteFunc(v.Branches, func(id, b string) bool { return !slices.Contains(release.Branches, b) })
 }
