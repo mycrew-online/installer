@@ -37,8 +37,8 @@ var static embed.FS
 // KeyHeader carries the run's key.
 const KeyHeader = "X-Installer-Key"
 
-// fresh is how long an answer about the latest build is kept (GitHub allows 60
-// requests an hour without a sign-in).
+// fresh is how long an answer about the latest build is kept. GitHub's own
+// answers are kept by the finder, see release.Finder.
 const fresh = 10 * time.Minute
 
 // retry is how long a failed answer is kept: a short network drop must not
@@ -80,6 +80,9 @@ type latest struct {
 func (l latest) current() bool {
 	if l.err != nil && !errors.Is(l.err, release.ErrRefused) {
 		return time.Since(l.at) < retry
+	}
+	if l.rel.Old {
+		return time.Since(l.at) < fresh/2
 	}
 	return time.Since(l.at) < fresh
 }
@@ -259,6 +262,8 @@ type itemState struct {
 	Latest    string `json:"latest,omitempty"`
 	Size      int64  `json:"size,omitempty"`
 	Problem   string `json:"problem,omitempty"`
+	// AsOf: GitHub cannot be asked now, and Latest was the latest then.
+	AsOf *time.Time `json:"asOf,omitempty"`
 	// Soon: no version is published yet.
 	Soon bool `json:"soon,omitempty"`
 	// Blocked is why it cannot be installed or removed now.
@@ -318,6 +323,9 @@ func (s *Server) state(w http.ResponseWriter, r *http.Request) {
 			st.Problem = explain(l.err)
 		default:
 			st.Latest, st.Size = l.rel.Version, l.rel.Size
+			if l.rel.Old {
+				st.AsOf = &l.rel.At
+			}
 			st.Back = release.Newer(st.Installed, st.Latest)
 		}
 	}

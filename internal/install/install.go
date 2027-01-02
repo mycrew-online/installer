@@ -262,7 +262,7 @@ func (s *Store) Remove(it catalog.Item) error {
 	return nil
 }
 
-var errInUse = errors.New("The installed files are in use. Close the application, and any AI assistant that uses it, then try again.")
+var errInUse = errors.New("The installed files are in use. Close the add-on, and any AI assistant that uses it, then try again.")
 
 const sharingViolation = syscall.Errno(32)
 

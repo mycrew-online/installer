@@ -27,6 +27,9 @@ type Release struct {
 	Size    int64  `json:"size"`
 	// Token, when set, goes with the request for URL and nowhere else.
 	Token string `json:"-"`
+	// At is when GitHub said so; Old, that it could not be asked again since.
+	At  time.Time `json:"-"`
+	Old bool      `json:"-"`
 }
 
 // ErrNone: nothing is published for this entry.
@@ -42,6 +45,9 @@ type Finder struct {
 	GitHub, MyCrew string
 	// GitHubToken, if any, raises the number of requests GitHub answers.
 	GitHubToken string
+	// Cache is the file GitHub's answers are kept in; "" keeps them for this run.
+	Cache string
+	cache cache
 }
 
 // New is a Finder on the public GitHub API and the MyCrew API at mycrew.
@@ -79,13 +85,16 @@ type asset struct {
 
 func (f *Finder) github(ctx context.Context, it catalog.Item, branch string) (Release, error) {
 	var r githubRelease
+	var at time.Time
+	var old bool
+	var err error
 	if it.TagPrefix == "" && !Offers(branch, Experimental) {
-		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases/latest", f.GitHubToken, &r); err != nil {
+		if at, old, err = f.ask(ctx, f.GitHub+"/repos/"+it.Repo+"/releases/latest", &r); err != nil {
 			return Release{}, err
 		}
 	} else {
 		var all []githubRelease // newest first
-		if err := f.get(ctx, f.GitHub+"/repos/"+it.Repo+"/releases?per_page=50", f.GitHubToken, &all); err != nil {
+		if at, old, err = f.ask(ctx, f.GitHub+"/repos/"+it.Repo+"/releases?per_page=50", &all); err != nil {
 			return Release{}, err
 		}
 		for _, x := range all {
@@ -115,7 +124,7 @@ func (f *Finder) github(ctx context.Context, it catalog.Item, branch string) (Re
 		if !sum.MatchString(s) {
 			return Release{}, fmt.Errorf("%s has no SHA-256 checksum", a.Name)
 		}
-		return Release{Version: strings.TrimPrefix(r.Tag, it.TagPrefix), URL: a.URL, SHA256: s, Size: a.Size}, nil
+		return Release{Version: strings.TrimPrefix(r.Tag, it.TagPrefix), URL: a.URL, SHA256: s, Size: a.Size, At: at, Old: old}, nil
 	}
 	return Release{}, ErrNone
 }

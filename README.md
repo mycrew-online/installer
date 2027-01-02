@@ -1,14 +1,14 @@
 # DreamBuiltSim.com Installer
 
-One program that installs and updates our simulator applications and games, for the
-current user and without administrator rights. For Windows; a Mac version is being
+Add-ons for your flight simulator, in one place: it installs our liveries and tools and
+keeps them up to date, without administrator rights. Our own games follow here later. For Windows; a Mac version is being
 built and is not released yet.
 
-![The installer: free simulator tools, MyCrew, and more from DreamBuiltSim](docs/installer.png)
+![The installer: liveries by aircraft, MyCrew and free tools](docs/installer.png)
 
 | Mode | Who | What |
 |---|---|---|
-| Guest | anyone, no account | SimConnect SDK tools and our Cessna 172 liveries, free for non-commercial use |
+| Guest | anyone, no account | our liveries and the SimConnect SDK tools, free for non-commercial use |
 | MyCrew account | signed in (OpenID Connect) | MyCrew itself |
 
 Status: early. Download it from the
@@ -37,7 +37,7 @@ built into the program.
 
 The two SDK tools are source-available under the Business Source License 1.1:
 free for non-commercial use, and commercial use needs a licence from their
-author. Each application keeps its own licence, linked in the installer.
+author. Each add-on keeps its own licence, linked in the installer.
 
 ## How it works
 

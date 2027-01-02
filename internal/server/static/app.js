@@ -346,7 +346,7 @@ function drawLiveries(s) {
     $('hero-text').textContent = 'The liveries and the simulator need Windows.';
   } else if (!s.sets.checking) {
     $('hero-title').textContent = !sim ? 'Liveries and tools for your simulator' : (b.total - b.have ? b.total - b.have + ' liveries for your ' + (best.short || 'Cessna') : 'All painted: your ' + (best.short || 'Cessna') + ' has every livery');
-    $('hero-text').textContent = !sim ? 'Microsoft Flight Simulator was not found on this PC, so liveries cannot be installed yet.' : 'You have ' + sim.name + (fits.length ? ' with ' + listed(fits) : '') + '. Everything here is free for non-commercial use.';
+    $('hero-text').textContent = !sim ? 'Microsoft Flight Simulator was not found on this PC, so liveries cannot be installed yet.' : 'You have ' + sim.name + (fits.length ? ' with ' + listed(fits) : '') + '. Our liveries and tools are free for non-commercial use.';
   }
   setImg('hero-img', best.big);
   $('hero-button').onclick = () => { if (mac) { turnTo('tools'); return; } pick(best.id); turnTo('liveries'); };
@@ -367,7 +367,7 @@ function toolTile(i) {
 let working = new Map();
 function drawDone(s) {
   const now = new Map();
-  for (const i of s.items) if (i.job && i.job.busy) now.set(i.id, !i.installed); else if (working.get(i.id) && i.installed) say(i.name + ' is installed. ' + (i.community ? 'You find it in the simulator, among the liveries of the aircraft.' : i.startedByOthers ? 'Copy its settings into your assistant.' : 'Open it from here whenever you like.'), true);
+  for (const i of s.items) if (i.job && i.job.busy) now.set(i.id, !i.installed); else if (working.get(i.id) && i.installed) say(i.name + ' is installed. ' + (i.community ? 'You find it in the simulator, among the liveries of the aircraft.' : i.startedByOthers ? 'Copy its settings into your assistant.' : 'Open it from Tools whenever you like.'), true);
   for (const p of s.sets.sets || []) for (const i of p.items) {
     const id = p.folder + '/' + i.id;
     if (i.busy || i.waiting) now.set(id, !i.installed); else if (working.get(id) && i.installed) say(i.title + ' is installed. ' + (p.folder.includes('fsltl') ? 'You see it among the AI traffic.' : 'You find it in the simulator, among the liveries of the aircraft.'), true);
@@ -463,6 +463,15 @@ let toAccount = () => {};
 $('to-account').onclick = () => toAccount();
 
 // drawUpdates offers every update that can be made now in one click.
+// upToDate is the status line's word on what is installed.
+function upToDate(mine) {
+  if (mine.some((i) => i.problem)) return 'Updates can’t be checked right now';
+  const then = mine.filter((i) => i.asOf).map((i) => i.asOf).sort()[0];
+  if (!then) return 'Everything is up to date';
+  const d = new Date(then), today = d.toDateString() === new Date().toDateString();
+  return 'Up to date, last checked ' + (today ? 'at ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'on ' + d.toLocaleDateString());
+}
+
 function drawUpdates(s) {
   const todo = { tools: [], liveries: [] };
   let waits = 0;
@@ -484,7 +493,7 @@ function drawUpdates(s) {
   if (total && done < total) { $('work').max = total; $('work').value = done; } else $('work').removeAttribute('value');
   $('updates-button').hidden = !all.length || !!busy;
   const looking = s.items.some((i) => i.checking) || s.sets.checking;
-  $('updates-text').textContent = busy ? busy : [all.length ? n(all.length) + ': ' + all.slice(0, 3).map((x) => x[0]).join(', ') + (all.length > 3 ? ' and ' + (all.length - 3) + ' more' : '') + '' : looking ? 'Checking for updates…' : waits ? '' : s.items.some((i) => i.problem) ? 'Not every version could be checked' : 'Everything is up to date', waits ? n(waits) + ' for liveries, once the simulator is closed' : ''].filter(Boolean).join(' · ');
+  $('updates-text').textContent = busy ? busy : [all.length ? n(all.length) + ': ' + all.slice(0, 3).map((x) => x[0]).join(', ') + (all.length > 3 ? ' and ' + (all.length - 3) + ' more' : '') + '' : looking ? 'Checking for updates…' : waits ? '' : upToDate(s.items.filter((i) => i.installed)), waits ? n(waits) + ' for liveries, once the simulator is closed' : ''].filter(Boolean).join(' · ');
   $('updates-button').onclick = async () => {
     say('');
     const bad = [];
@@ -520,7 +529,7 @@ function draw(s) {
   const me = s.self, job = me.job || {};
   updating = !!job.busy;
   $('update-text').textContent = job.busy ? 'Updating…' + (job.total ? ' ' + mb(job.done) + ' of ' + mb(job.total) : '') :
-    job.error ? job.error : mac ? 'The installer restarts; what you installed stays.' : 'The installer restarts; your tools and liveries stay.' + (me.state === 'none' ? ' It is then also in the Start menu.' : '');
+    job.error ? job.error : mac ? 'The installer restarts; what you installed stays.' : 'The installer restarts; your add-ons stay.' + (me.state === 'none' ? ' It is then also in the Start menu.' : '');
   $('update-button').hidden = !me.state || !!job.busy;
   for (const k of ['updateSelf', 'updateTools']) $(k).checked = s.settings[k];
   $('self-state').textContent = (mac ? { here: 'Installed in Applications. Move it to the Bin to remove it.', same: 'Installed. Open it from Applications; this is the copy you downloaded.', other: 'Another version is installed.', none: 'Not installed; this is the copy you downloaded.' } : { here: 'Installed. Remove it in Windows Settings, under Apps.', same: 'Installed. Open it from the Start menu; this is the file you downloaded.', other: 'Another version is installed.', none: 'Not installed; this is the file you downloaded.' })[me.state] || 'Unknown';
@@ -536,7 +545,7 @@ function draw(s) {
   const a = s.account, b = $('account-button');
   if (!s.sets.checking && s.items.every((i) => !i.checking)) offerTour(s.settings.toured);
   $('account-text').textContent =
-    !a.available ? 'Sign-in for MyCrew comes in a later version. The tools and liveries need no account.' :
+    !a.available ? 'Sign-in for MyCrew comes in a later version. Liveries and tools need no account.' :
     a.signedIn ? 'You are signed in.' :
     a.waiting ? 'Finish signing in on the page that opened in your browser.' :
     a.error ? 'Sign-in failed: ' + a.error :

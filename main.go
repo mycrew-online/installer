@@ -143,6 +143,7 @@ func run(addr, dir string, quiet bool) error {
 		}}
 	}
 	finder := release.New(apiBase)
+	finder.Cache = filepath.Join(dir, "versions.json")
 	finder.GitHubToken = os.Getenv("INSTALLER_GITHUB_TOKEN") // for tests on shared machines
 	s := server.New(server.Config{
 		Setup:   self,

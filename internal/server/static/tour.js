@@ -2,16 +2,16 @@
 // The tour: Captain Hale and First Officer Berg show the installer on the real
 // page. Where they ask for a click, the tour goes on when it is made.
 const steps = [
-  { who: 'hale', face: 'smile', text: 'Welcome aboard. I’m Captain Hale, and this is my first officer, Berg. Shall we show you around? It takes a minute.', next: 'Show me around', end: 'Not now' },
+  { who: 'hale', face: 'smile', text: 'Welcome aboard. I’m Captain Hale, and this is my first officer, Berg. This is where you get add-ons for your simulator. Shall we show you around? It takes a minute.', next: 'Show me around', end: 'Not now' },
   { who: 'berg', at: '[data-view=liveries]', skip: () => mac, ask: true, text: 'Let’s start with new paint for your aircraft. Go ahead, open Liveries.', done: () => view === 'liveries' },
   { who: 'berg', view: 'liveries', at: '#planes', skip: () => mac, text: 'Pick your aircraft up here. Its liveries are below: click a picture to see it large, and install the ones you like.' },
   { who: 'hale', view: 'liveries', skip: () => mac, text: 'One rule from me: close the simulator first. It holds its liveries open while it runs, so nothing can be changed until then.' },
   { who: 'berg', at: '[data-view=mycrew]', ask: true, text: 'And this page is where the two of us come in. Open MyCrew.', done: () => view === 'mycrew' },
-  { who: 'hale', view: 'mycrew', at: '#account-button', skip: () => $('account-button').hidden, face: 'smile', text: 'With a MyCrew account you sign in here, and we join you in the cockpit. The tools and liveries never need one.' },
-  { who: 'hale', view: 'mycrew', skip: () => !$('account-button').hidden, face: 'smile', text: 'Soon you’ll sign in here with a MyCrew account, and we’ll join you in the cockpit. The tools and liveries never need one.' },
-  { who: 'berg', view: 'tools', at: '#tools > li', text: 'Then there are the free tools. Install puts one on this computer. After that, you open and remove it right here.' },
+  { who: 'hale', view: 'mycrew', at: '#account-button', skip: () => $('account-button').hidden, face: 'smile', text: 'With a MyCrew account you sign in here, and we join you in the cockpit. Liveries and tools never need one.' },
+  { who: 'hale', view: 'mycrew', skip: () => !$('account-button').hidden, face: 'smile', text: 'Soon you’ll sign in here with a MyCrew account, and we’ll join you in the cockpit. Liveries and tools never need one.' },
+  { who: 'berg', view: 'tools', at: '#tools > li', text: 'Then there are the free tools, like a live airport map. Install puts one on this computer. After that, you open and remove it right here.' },
   { who: 'berg', at: '#to-settings', ask: true, text: 'Last stop: updates. Open Settings.', done: () => view === 'settings' },
-  { who: 'berg', view: 'settings', at: '#updateTools', box: '.set', text: 'Once it’s installed, the installer keeps itself up to date. Tick the second box, and your tools and liveries follow.' },
+  { who: 'berg', view: 'settings', at: '#updateTools', box: '.set', text: 'Once it’s installed, the installer keeps itself up to date. Tick the second box, and your add-ons follow.' },
   { who: 'hale', view: 'home', at: '#self', skip: () => $('self').hidden, text: 'If you want to keep the installer, this button does it.' },
   { who: 'hale', face: 'smile', text: 'That’s all of it. If you want to go round again, the tour is in Settings, under This installer. Have a good flight!', next: 'Finish' },
 ];
