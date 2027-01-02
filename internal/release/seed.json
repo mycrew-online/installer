@@ -1,6 +1,6 @@
 {
  "https://api.github.com/repos/mrlm-net/simconnect/releases/latest": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": {
    "tag_name": "v0.246.0",
    "prerelease": false,
@@ -21,7 +21,7 @@
   }
  },
  "https://api.github.com/repos/mrlm-net/simconnect/releases?per_page=50": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": [
    {
     "tag_name": "v0.246.0",
@@ -206,7 +206,7 @@
   ]
  },
  "https://api.github.com/repos/mrlm-net/simconnect-mcp/releases/latest": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": {
    "tag_name": "v0.19.1",
    "prerelease": false,
@@ -263,7 +263,7 @@
   }
  },
  "https://api.github.com/repos/mrlm-net/simconnect-mcp/releases?per_page=50": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": [
    {
     "tag_name": "v0.19.1",
@@ -736,7 +736,7 @@
   ]
  },
  "https://api.github.com/repos/mycrew-online/fenix-a319-czech-airforce-liveries/releases/latest": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": {
    "tag_name": "v1.0.0",
    "prerelease": false,
@@ -751,7 +751,7 @@
   }
  },
  "https://api.github.com/repos/mycrew-online/fenix-a319-czech-airforce-liveries/releases?per_page=50": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": [
    {
     "tag_name": "v1.0.0",
@@ -768,7 +768,7 @@
   ]
  },
  "https://api.github.com/repos/mycrew-online/installer/releases/latest": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": {
    "tag_name": "v0.7.0",
    "prerelease": false,
@@ -789,7 +789,7 @@
   }
  },
  "https://api.github.com/repos/mycrew-online/installer/releases?per_page=50": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": [
    {
     "tag_name": "v0.7.0",
@@ -956,7 +956,7 @@
   ]
  },
  "https://api.github.com/repos/mycrew-online/liveries/releases/latest": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": {
    "tag_name": "v1.1.0",
    "prerelease": false,
@@ -1247,7 +1247,7 @@
   }
  },
  "https://api.github.com/repos/mycrew-online/liveries/releases?per_page=50": {
-  "at": "2027-01-02T13:22:35.872Z",
+  "at": "2027-01-02T13:45:49.010Z",
   "body": [
    {
     "tag_name": "c172-2026-12-16",
