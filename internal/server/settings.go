@@ -25,6 +25,12 @@ type settings struct {
 	Toured bool `json:"toured"`
 	// Intro is the intro that was last seen; a new one plays once.
 	Intro string `json:"intro"`
+	// Home is the order of the front page's parts, a hidden one with a "-"
+	// before it, and Quick its shortcuts; nil is the page's own choice.
+	Home  []string `json:"home"`
+	Quick []string `json:"quick"`
+	// Theme is "light" or "dark"; empty follows the system.
+	Theme string `json:"theme"`
 	// Branch is where versions come from, and Branches where they do for single
 	// applications, by id; "installer" is the installer itself.
 	Branch   string            `json:"branch"`
@@ -58,7 +64,19 @@ func (v *settings) tidy() {
 	if len(v.Intro) > 40 {
 		v.Intro = ""
 	}
+	v.Home, v.Quick = short(v.Home), short(v.Quick)
+	if v.Theme != "light" && v.Theme != "dark" {
+		v.Theme = ""
+	}
 	maps.DeleteFunc(v.Branches, func(id, b string) bool { return !slices.Contains(release.Branches, b) })
+}
+
+// short drops a list that the page cannot have written.
+func short(l []string) []string {
+	if len(l) > 40 || slices.ContainsFunc(l, func(s string) bool { return s == "" || len(s) > 40 }) {
+		return nil
+	}
+	return l
 }
 
 func (s *Server) settingsFile() string { return filepath.Join(s.cfg.Store.Dir, "settings.json") }
@@ -76,7 +94,8 @@ func (s *Server) saveSettings(w http.ResponseWriter, r *http.Request) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	v := s.settings
-	v.Branches = maps.Clone(v.Branches) // Decode adds to it
+	// Decode writes into these.
+	v.Branches, v.Home, v.Quick = maps.Clone(v.Branches), slices.Clone(v.Home), slices.Clone(v.Quick)
 	if err := json.NewDecoder(io.LimitReader(r.Body, 4096)).Decode(&v); err != nil {
 		http.Error(w, "The settings could not be read.", http.StatusBadRequest)
 		return

@@ -129,7 +129,29 @@ summary { cursor: pointer; width: fit-content; }
 
 /* Tiles: aircraft to choose, and tools. */
 .planes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 10px; }
-#home-tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#home-parts > * + * { margin-top: 26px; }
+#home-parts .row { margin-top: 0; }
+#home-parts .teaser { margin-top: 0; }
+#home-parts { margin-top: 24px; }
+.shortcuts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.shortcut { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; background: var(--card); border-color: var(--edge); border-left: 3px solid #d4af37; text-align: left; }
+.shortcut:hover { border-color: #d4af37; }
+.shortcut b { font-weight: 500; }
+.shortcut small { font-weight: 400; color: var(--fg); }
+.news { text-decoration: none; color: inherit; }
+.news:hover { border-color: #d4af37; }
+.news img.photo { object-fit: cover; padding: 0; }
+.news strong { position: absolute; z-index: 1; left: 14px; right: 14px; top: 0; aspect-ratio: 2.3; display: grid; place-items: center; text-align: center; font: 500 17px/1.35 Oswald, sans-serif; color: #fff; pointer-events: none; }
+.news { position: relative; }
+.dim img { filter: brightness(.6); }
+.news em { display: block; font: 500 11px/1.3 Poppins, sans-serif; color: light-dark(#7a6212, #d4af37); }
+.news b { display: block; margin-top: 2px; font: 400 18px/1.3 Oswald, sans-serif; color: var(--heading); }
+[data-panel=home] h3 { margin: 22px 0 8px; }
+.choices { list-style: none; margin: 0; padding: 0; }
+.choices > li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--edge); }
+.choices label { display: flex; align-items: center; gap: 10px; cursor: pointer; color: var(--heading); }
+.choices.wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px 20px; }
 .plane { display: flex; flex-direction: column; padding: 0; text-align: left; background: var(--card); border: 1px solid var(--edge); overflow: hidden; }
 .plane img { display: block; width: 100%; aspect-ratio: 2.1; object-fit: contain; padding: 0 6%; background: #b3b8bc; transition: transform .2s; }
 .plane:hover img, .pic:hover img { transform: scale(1.04); }
@@ -225,6 +247,7 @@ summary { cursor: pointer; width: fit-content; }
 #branches li { display: flex; align-items: center; gap: 6px 16px; padding: 6px 0; }
 #branches label { flex: 0 1 240px; color: var(--heading); }
 #branches small { display: block; color: var(--fg); }
+input { accent-color: #d4af37; }
 select { min-width: 220px; padding: 7px 10px; font: 400 14px/1.2 Poppins, system-ui, sans-serif; border: 1px solid var(--line); border-radius: 0; background: var(--card); color: var(--heading); }
 
 footer { display: flex; align-items: center; gap: 14px; min-height: 46px; padding: 6px 28px; border-top: 1px solid var(--edge); background: var(--card); font-size: 13px; }
@@ -264,6 +287,7 @@ progress::-moz-progress-bar { background: var(--btn); }
 .games .front { width: 24%; height: 46%; left: 10%; top: 12%; object-fit: cover; border: 1px solid rgb(212 175 55 / .6); animation: rise .8s .1s both; }
 .games .front:nth-of-type(2) { left: 38%; animation-delay: .25s; }
 .games .front:nth-of-type(3) { left: 66%; animation-delay: .4s; }
+.clip::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(9 13 21 / .85) 0, rgb(9 13 21 / .5) 28%, transparent 55%); }
 #intro-words { position: absolute; left: 6%; right: 6%; bottom: 11%; pointer-events: none; }
 #intro-words h2 { font-size: clamp(32px, 5.4vw, 64px); line-height: 1.1; color: #fff; }
 #intro-words p { margin-top: 8px; font-size: clamp(15px, 1.6vw, 20px); }
@@ -304,7 +328,7 @@ progress::-moz-progress-bar { background: var(--btn); }
   .banner { margin: 14px 0 18px; }
   .hero img { position: static; transform: none; width: 100%; height: 130px; }
   .posters { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
-  .planes, #home-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .planes, .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .foot { margin: 0 0 0 auto; padding: 8px 14px; display: flex; align-items: center; }
   section { padding: 18px 16px; }
   .cards > li { flex-direction: column; }

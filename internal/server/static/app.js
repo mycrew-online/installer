@@ -321,6 +321,7 @@ function drawLiveries(s) {
   // First the aircraft the player has; the Cessna comes with the simulator.
   const best = planes.find((p) => p.id !== 'c172' && p.id !== 'fsltl' && info.get(p.id).there) || planes[0];
   if (!plane && !s.sets.checking) plane = best.id;
+  s.best = best.id;
   const now = planes.find((p) => p.id === (plane || best.id)), a = info.get(now.id);
   put($('planes'), planes.map((p) => planeTile(p, info.get(p.id), 'pick', () => pick(p.id))));
   put($('home-planes'), planes.map((p) => planeTile(p, info.get(p.id), 'home', () => { pick(p.id); turnTo('liveries'); })));
@@ -381,7 +382,7 @@ let mac = false;
 function onMac() {
   mac = true;
   document.querySelector('[data-view=liveries]').hidden = true;
-  for (const id of ['home-liveries', 'tab-simulator', 'sims', 'sims-row', 'sims-list', 'sims-note', 'found', 'community-label', 'community-dir']) $(id).hidden = true;
+  for (const id of ['tab-simulator', 'sims', 'sims-row', 'sims-list', 'sims-note', 'found', 'community-label', 'community-dir']) $(id).hidden = true;
   $('updateTools-note').textContent = 'When you open the installer.';
 }
 
@@ -512,13 +513,14 @@ function draw(s) {
   put($('tools'), show((i) => i.access === 'guest' && !i.community && !i.game));
   const games = show((i) => i.game);
   put($('games'), games);
-  put($('home-tools'), s.items.filter((i) => i.access === 'guest' && !i.community && !i.game).map((i) => kept('home/' + i.id, [i.installed, i.soon], () => toolTile(i))));
+  put($('home-tools-list'), s.items.filter((i) => i.access === 'guest' && !i.community && !i.game).map((i) => kept('home/' + i.id, [i.installed, i.soon], () => toolTile(i))));
   // Nothing to install there until sign-in exists.
   put($('account'), s.account.available ? show((i) => i.access === 'account' && !i.game) : []);
   const sets = s.sets, note = sets.problem || sets.blocked || (sets.checking ? 'Looking for liveries…' : '');
   $('sets-note').textContent = note;
   $('sets-note').hidden = !note;
   drawLiveries(s);
+  drawHome(s);
   drawDone(s);
   for (const i of s.items) if (i.job && i.job.busy) progress(i.id, i.job.done, i.job.total);
   for (const p of sets.sets || []) for (const i of p.items) if (i.busy) progress(p.folder + '/' + i.id, i.done || 0, i.size);
@@ -620,8 +622,6 @@ function turnTo(next) {
 const mark = () => { for (const b of document.querySelectorAll('nav button')) b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); };
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => turnTo(b.dataset.view);
 mark();
-
-$('home-mycrew').onclick = () => turnTo('mycrew');
 
 // The parts of the settings.
 for (const b of $('settings-tabs').children) b.onclick = () => part(b.dataset.tab);

@@ -26,12 +26,12 @@ function playIntro(then) {
 
 function scene(n) {
   if (!film.list[n]) { endIntro(); return; }
-  const s = film.list[n], box = el('div', '', 'scene ' + (s.look || '')), stage = $('intro-stage');
+  const s = film.list[n], box = el('div', '', 'scene ' + (s.video ? 'clip' : s.look || '')), stage = $('intro-stage');
   film.at = n;
   film.t = 0;
   if (s.video) {
     const v = el('video');
-    Object.assign(v, { src: '/static/promo/' + s.video, muted: true, playsInline: true, autoplay: true });
+    Object.assign(v, { src: '/static/promo/' + s.video, muted: true, playsInline: true, autoplay: !calm.matches });
     v.className = 'back';
     box.append(v);
   } else if (s.back) {

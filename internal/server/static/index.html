@@ -8,6 +8,7 @@
 <link rel="icon" href="/static/icon.svg">
 <link rel="stylesheet" href="/static/app.css">
 <script src="/static/app.js" defer></script>
+<script src="/static/home.js" defer></script>
 <script src="/static/tour.js" defer></script>
 <script src="/static/intro.js" defer></script>
 </head>
@@ -39,26 +40,36 @@
       <div class="words"><h2 id="hero-title">Add-ons for your simulator</h2><p id="hero-text">Looking at what you have…</p><button id="hero-button" class="main">Browse liveries</button></div>
       <img id="hero-img" alt="" hidden>
     </div>
-    <div id="home-liveries">
-      <div class="row"><h3>Liveries by aircraft</h3></div>
-      <div id="home-planes" class="planes"></div>
+    <div id="home-parts">
+      <div id="home-quick"><div class="row"><h3>Quick access</h3></div><div id="home-quick-list" class="shortcuts"></div></div>
+      <div id="home-news"><div class="row"><h3>From DreamBuiltSim</h3></div><div id="home-news-list" class="planes three"></div></div>
+      <div id="home-liveries"><div class="row"><h3>Liveries by aircraft</h3></div><div id="home-planes" class="planes"></div></div>
+      <div id="home-mycrew"><button id="home-mycrew-go" class="teaser">
+        <span class="words"><b>MyCrew</b> A captain and a first officer beside you in the cockpit. <small>Coming 2027</small></span>
+        <span class="faces" aria-hidden="true"><img src="/static/crew/hale.webp" alt=""><img src="/static/crew/berg.webp" alt=""></span>
+      </button></div>
+      <div id="home-tools"><div class="row"><h3>Tools</h3></div><div id="home-tools-list" class="planes three"></div></div>
     </div>
-    <button id="home-mycrew" class="teaser">
-      <span class="words"><b>MyCrew</b> A captain and a first officer beside you in the cockpit. <small>Coming 2027</small></span>
-      <span class="faces" aria-hidden="true"><img src="/static/crew/hale.webp" alt=""><img src="/static/crew/berg.webp" alt=""></span>
-    </button>
-    <div class="row"><h3>Tools</h3></div>
-    <div id="home-tools" class="planes"></div>
+    <p class="actions"><button id="home-change">Change this page</button></p>
   </section>
   <section id="settings" hidden>
     <h2 id="settings-title" tabindex="-1">Settings</h2>
     <div class="tabs" id="settings-tabs">
-      <button data-tab="updates">Updates</button><button data-tab="branches">Branches</button><button data-tab="simulator" id="tab-simulator">Simulator</button><button data-tab="installer">This installer</button>
+      <button data-tab="updates">Updates</button><button data-tab="home">Home page</button><button data-tab="branches">Branches</button><button data-tab="simulator" id="tab-simulator">Simulator</button><button data-tab="installer">This installer</button>
     </div>
     <div data-panel="updates">
       <label class="set"><input type="checkbox" id="updateSelf"> <span>Update this installer automatically <small>When you open it. It restarts once. Only once it is installed on this PC.</small></span></label>
       <label class="set"><input type="checkbox" id="updateTools"> <span>Update add-ons automatically <small id="updateTools-note">Your tools and liveries, when you open the installer. Liveries only while the simulator is closed.</small></span></label>
       <p class="actions"><button id="check">Check for updates now</button></p>
+    </div>
+    <div data-panel="home" hidden>
+      <h3>Parts of the page</h3>
+      <ul id="home-order" class="choices"></ul>
+      <h3>In quick access</h3>
+      <div id="quick-choice" class="choices wrap"></div>
+      <h3><label for="theme">Colours</label></h3>
+      <p><select id="theme"><option value="">As in the system</option><option value="light">Light</option><option value="dark">Dark</option></select></p>
+      <p class="actions"><button id="home-reset">Put everything back</button></p>
     </div>
     <div data-panel="branches" hidden>
       <p class="lead-in">Stable is tested and right for most. Experimental has new things to try early. Development is the newest work and can break. When a branch has nothing newer, you get the steadier version.</p>
