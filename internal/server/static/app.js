@@ -502,7 +502,6 @@ function draw(s) {
   put($('tools'), show((i) => i.access === 'guest' && !i.community && !i.game));
   const games = show((i) => i.game);
   put($('games'), games);
-  document.querySelector('[data-view=games]').hidden = !games.length;
   put($('home-tools'), s.items.filter((i) => i.access === 'guest' && !i.community && !i.game).map((i) => kept('home/' + i.id, [i.installed, i.soon], () => toolTile(i))));
   // Nothing to install there until sign-in exists.
   put($('account'), s.account.available ? show((i) => i.access === 'account' && !i.game) : []);
@@ -595,7 +594,7 @@ $('quit').onclick = async () => {
 $('message-close').onclick = () => say('');
 
 // turnTo changes the page, each keeping its place.
-const views = ['home', 'liveries', 'tools', 'games', 'mycrew', 'settings', 'help'], places = {}, pane = $('pane');
+const views = ['home', 'liveries', 'mycrew', 'tools', 'games', 'settings', 'help'], places = {}, pane = $('pane');
 let view = 'home';
 function turnTo(next) {
   if (next === view) return;
@@ -609,6 +608,8 @@ function turnTo(next) {
 const mark = () => { for (const b of document.querySelectorAll('nav button')) b.dataset.view === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); };
 for (const b of document.querySelectorAll('nav button')) b.onclick = () => turnTo(b.dataset.view);
 mark();
+
+$('home-mycrew').onclick = () => turnTo('mycrew');
 
 // The parts of the settings.
 for (const b of $('settings-tabs').children) b.onclick = () => part(b.dataset.tab);

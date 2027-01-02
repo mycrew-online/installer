@@ -196,3 +196,18 @@ func folders(packages string) []string {
 	}
 	return out
 }
+
+func TestLiveriesAreNotTheAddon(t *testing.T) {
+	var p set
+	p.Folder = "s"
+	p.Requires = append(p.Requires, struct {
+		Name    string   `json:"name"`
+		Folders []string `json:"folders"`
+	}{"Plane", []string{"abc-aircraft"}})
+	if m := missing([]string{"abc-aircraft-319-custom-liveries"}, []set{p}); len(m["s"]) != 1 {
+		t.Fatal(m)
+	}
+	if m := missing([]string{"ABC-aircraft-common"}, []set{p}); len(m["s"]) != 0 {
+		t.Fatal(m)
+	}
+}

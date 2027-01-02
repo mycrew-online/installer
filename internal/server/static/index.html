@@ -16,9 +16,9 @@
   <nav aria-label="Pages">
     <button data-view="home">Home</button>
     <button data-view="liveries">Liveries <b id="n-liveries" hidden></b></button>
-    <button data-view="tools">Tools <b id="n-tools" hidden></b></button>
-    <button data-view="games" hidden>Games</button>
     <button data-view="mycrew">MyCrew</button>
+    <button data-view="tools">Tools <b id="n-tools" hidden></b></button>
+    <button data-view="games">Games</button>
     <span class="push"></span>
     <button data-view="settings" id="to-settings">Settings</button>
     <button data-view="help">Help</button>
@@ -42,6 +42,10 @@
       <div class="row"><h3>Liveries by aircraft</h3></div>
       <div id="home-planes" class="planes"></div>
     </div>
+    <button id="home-mycrew" class="teaser">
+      <span class="words"><b>MyCrew</b> A captain and a first officer beside you in the cockpit. <small>Coming 2027</small></span>
+      <span class="faces" aria-hidden="true"><img src="/static/crew/hale.webp" alt=""><img src="/static/crew/berg.webp" alt=""></span>
+    </button>
     <div class="row"><h3>Tools</h3></div>
     <div id="home-tools" class="planes"></div>
   </section>
@@ -84,7 +88,20 @@
   </section>
   <section id="view-games" hidden>
     <h2>Games</h2>
+    <p>For everyone who loves aviation. They are still in the hangar.</p>
     <ul id="games" class="cards"></ul>
+    <ul class="gallery posters">
+      <li><div class="poster"><img src="/static/promo/teaser-vector.webp" alt=""><span class="stamp">Coming 2027</span></div><div class="name">Vector<small>Work a real tower position, right in your browser.</small></div></li>
+      <li><div class="poster"><img src="/static/promo/teaser-vector-pro.webp" alt=""><span class="stamp">Coming 2027</span></div><div class="name">Vector.pro<small>The tower in 3D: look out of the cab, work the traffic.</small></div></li>
+      <li><div class="poster"><img src="/static/promo/teaser-airport-manager.webp" alt=""><span class="stamp">Coming 2027</span></div><div class="name">Airport Manager<small>Build an airport anywhere on Earth, then run its day.</small></div></li>
+    </ul>
+    <p class="actions"><a class="button main" href="https://dreambuiltsim.com/#games" target="_blank" rel="noreferrer">Tell me when they’re out</a></p>
+    <div class="row"><h3>More from DreamBuiltSim</h3></div>
+    <ul class="more">
+      <li><a href="https://dreambuiltsim.com/#simulator" target="_blank" rel="noreferrer">Fly our simulator in Prague</a></li>
+      <li><a href="https://simconnect.mrlm.net/docs/games" target="_blank" rel="noreferrer">Build your own sim game with our SDK</a></li>
+      <li><a href="https://dreambuiltsim.com/journal/" target="_blank" rel="noreferrer">Read the Hangar Journal</a></li>
+    </ul>
   </section>
   <section id="view-liveries" hidden>
     <h2 tabindex="-1">Liveries</h2>
@@ -120,30 +137,39 @@
     <p class="gap links"><a href="https://dreambuiltsim.com" target="_blank" rel="noreferrer">dreambuiltsim.com</a> <a href="https://dreambuiltsim.com/privacy/" target="_blank" rel="noreferrer">Website privacy notice</a> <a href="https://github.com/mycrew-online/installer" target="_blank" rel="noreferrer">Source code</a></p>
   </section>
   <section id="view-mycrew" class="mycrew" hidden>
-    <div class="pitch">
-      <p class="stamp">Coming 2027</p>
-      <p class="label gold">MyCrew</p>
-      <h2>A virtual crew for SimConnect sims</h2>
-      <p class="lead">A captain and a first officer beside you in MSFS 2024 and 2020.</p>
-      <p id="account-text"></p>
-      <button id="account-button" class="main" hidden></button>
-      <ul id="account" class="cards"></ul>
-      <div id="addons" hidden>
-        <h3>Your add-ons</h3>
-        <p id="addons-text"></p>
-        <ul id="addons-list"></ul>
+    <div class="cover">
+      <div class="words">
+        <p class="stamp">Coming 2027</p>
+        <h2>Fly with a crew. <span>Every flight.</span></h2>
+        <p class="lead">MyCrew is a virtual crew for your simulator. It flies with you instead of watching you fly.</p>
+        <p class="actions"><a class="button main" href="https://dreambuiltsim.com/#games" target="_blank" rel="noreferrer">Tell me when it’s out</a></p>
       </div>
-      <h3 class="more-title">More from DreamBuiltSim</h3>
-  <ul class="more">
-    <li><a href="https://dreambuiltsim.com/#simulator" target="_blank" rel="noreferrer"><span>Fly our simulator in Prague</span> <b>See it</b></a></li>
-    <li><a href="https://dreambuiltsim.com/#games" target="_blank" rel="noreferrer"><span>ATC games and apps, coming in 2027</span> <b>Get notified</b></a></li>
-    <li><a href="https://simconnect.mrlm.net/docs/games" target="_blank" rel="noreferrer"><span>Build your own sim game with our SDK</span> <b>Read the guide</b></a></li>
-    <li><a href="https://dreambuiltsim.com/journal/" target="_blank" rel="noreferrer"><span>Hangar Journal</span> <b>Read</b></a></li>
-  </ul>
     </div>
-    <div class="crew" aria-hidden="true">
-      <img src="/static/crew/hale.webp" alt="">
-      <img src="/static/crew/berg.webp" alt="">
+    <h3 class="title">Who comes along</h3>
+    <ul class="people">
+        <li><img src="/static/crew/berg-smile.webp" alt=""><div><h3>Your copilot</h3><p>Reads the checklists with you and makes the callouts on take-off and landing.</p></div></li>
+        <li><img src="/static/promo/face-purser-costa.webp" alt=""><div><h3>Your cabin crew</h3><p>Welcome the passengers, make the announcements and call you on the intercom.</p></div></li>
+        <li><img src="/static/promo/face-ramp-vogel.webp" alt=""><div><h3>Your ground crew</h3><p>Look after the aircraft at the stand, from fuel and boarding to the pushback.</p></div></li>
+    </ul>
+    <div class="around">
+      <img src="/static/promo/mycrew-stand.webp" alt="An airliner at its stand in the simulator, with stairs and ground equipment around it">
+      <div>
+        <h3 class="title">And a world around you</h3>
+        <p><b>Air traffic control</b> answers on the frequency you tune.</p>
+        <p><b>Other traffic</b> flies, taxis and parks at the airports around you.</p>
+        <p><b>The voices</b> run on your own PC.</p>
+      </div>
+    </div>
+    <div class="join">
+      <img src="/static/crew/hale-smile.webp" alt="">
+      <div><h3 class="title">Your MyCrew account</h3><p id="account-text"></p></div>
+      <button id="account-button" class="main" hidden></button>
+    </div>
+    <ul id="account" class="cards"></ul>
+    <div id="addons" hidden>
+      <h3 class="title">Your add-ons</h3>
+      <p id="addons-text"></p>
+      <ul id="addons-list"></ul>
     </div>
   </section>
 </main>

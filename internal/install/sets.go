@@ -366,6 +366,8 @@ func parseSets(b []byte, from string) ([]set, error) {
 // missing finds, for each set, the required add-ons that are not among the
 // folders named.
 func missing(names []string, sets []set) map[string][]string {
+	// Liveries are often named after the add-on they are for.
+	names = slices.DeleteFunc(slices.Clone(names), func(n string) bool { return strings.Contains(strings.ToLower(n), "liver") })
 	out := map[string][]string{}
 	for _, p := range sets {
 		for _, r := range p.Requires {
