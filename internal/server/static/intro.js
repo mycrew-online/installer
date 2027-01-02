@@ -2,11 +2,11 @@
 // The intro: a short film the first time the installer is opened, and once more
 // whenever it is a new one: give INTRO a new name then. A scene is a picture or
 // a clip (video: 'name.mp4' in /static/promo/) with words over it, for ms.
-const INTRO = '2027-01';
+const INTRO = '2027-01-clips';
 const scenes = [
-  { ms: 4200, back: 'mycrew-sunset.webp', title: 'Welcome to DreamBuiltSim', text: 'Add-ons for your simulator, from a flight-sim studio near Prague.' },
+  { ms: 4000, video: 'innsbruck-takeoff.mp4', title: 'Welcome to DreamBuiltSim', text: 'Add-ons for your simulator, from a flight-sim studio near Prague.' },
   { ms: 4200, look: 'fleet', front: ['/static/liveries/wanted-a320-ok-wse-2.webp', '/static/liveries/mycrew-livery-c172-1.webp', '/static/liveries/czech-air-force-a319-1.webp'], title: 'New paint for your aircraft', text: 'Liveries for the Cessna 172, the Fenix family and the FlyByWire A32NX.', mac: false },
-  { ms: 3600, back: 'mycrew-stand.webp', title: 'Free tools', text: 'A live map of your airport, and more for builders.' },
+  { ms: 5000, video: 'innsbruck-valley.mp4', title: 'Free tools', text: 'A live map of your airport, and more for builders.' },
   { ms: 4200, look: 'duo', front: ['/static/crew/hale.webp', '/static/crew/berg.webp'], title: 'Fly with a crew', text: 'MyCrew, coming in 2027.' },
   { ms: 4200, look: 'games', front: ['/static/promo/teaser-vector.webp', '/static/promo/teaser-vector-pro.webp', '/static/promo/teaser-airport-manager.webp'], title: 'And games of our own', text: 'Vector, Vector.pro and Airport Manager, coming in 2027.' },
 ];
