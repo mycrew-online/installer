@@ -563,6 +563,7 @@ function draw(s) {
 function end(text) {
   stopped = true;
   clearTimeout(timer);
+  say(''); // while its place is still there
   const s = el('section');
   s.append(el('p', text));
   document.querySelector('main').replaceChildren(s);
@@ -571,7 +572,6 @@ function end(text) {
   step = -1;
   $('tour').remove();
   $('tour-frame').remove();
-  say('');
   window.close(); // works in the installer's own window; a browser tab may stay
 }
 
@@ -581,12 +581,14 @@ async function refresh() {
   let wait = updating ? 500 : 5000;
   try {
     const s = await (await call('GET', '/api/state')).json();
+    if (stopped) return;
     if (lost) say('');
     const now = JSON.stringify(s);
     // Drawn only on a change, so the keyboard focus stays where it is.
     if (now !== last) { last = now; draw(s); }
     if (s.account.waiting || s.sets.checking || (s.addons && s.addons.checking) || (s.self.job && s.self.job.busy) || (s.sets.sets || []).some((p) => p.items.some((i) => i.busy)) || s.items.some((i) => i.checking || (i.job && i.job.busy))) wait = 500;
   } catch (e) {
+    if (stopped) return;
     if (updating && e instanceof TypeError) { end('The new version is starting. You can close this window.'); return; }
     const off = e instanceof TypeError;
     say(off ? 'The installer is not running. Start it again.' : e.message);
